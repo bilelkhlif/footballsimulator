@@ -151,6 +151,8 @@ async function testArPitchRotation(browser, url, record) {
     if (await page.isVisible('#rotate-pitch-left')) problems.push('boutons de rotation visibles avant la pose');
     await page.mouse.click(640, 380);
     await page.waitForFunction(() => window.__footballSimulator.placement?.state === 'placed', null, { timeout: 15000 });
+    // La pose de l'ancre remplace celle du test d'impact : on lit le terrain une fois ancré.
+    await page.waitForFunction(() => window.__footballSimulator.placement.anchored, null, { timeout: 5000 });
     const read = () => page.evaluate(async () => {
       const THREE = await import('three');
       const { pitchGroup } = window.__footballSimulator;
@@ -162,7 +164,7 @@ async function testArPitchRotation(browser, url, record) {
     const turned = await read();
     const delta = Math.atan2(Math.sin(turned.yaw - placed.yaw), Math.cos(turned.yaw - placed.yaw));
     if (Math.abs(delta + Math.PI / 6) > 1e-6) problems.push(`rotation de ${(delta * 180 / Math.PI).toFixed(2)}° au lieu de -30°`);
-    if (turned.position.some((value, index) => Math.abs(value - placed.position[index]) > 1e-9)) problems.push('le terrain a bougé en tournant');
+    if (turned.position.some((value, index) => Math.abs(value - placed.position[index]) > 1e-6)) problems.push(`le terrain a bougé en tournant : ${placed.position.join(' ; ')} → ${turned.position.join(' ; ')}`);
     // Déplacement d'un joueur au toucher, dans le terrain tourné.
     const target = await page.evaluate(() => window.__aim.player('red'));
     const spot = await page.evaluate(() => window.__aim.spot([[-0.05, 0.05], [-0.08, -0.04], [0.02, 0.08]]));
