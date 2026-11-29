@@ -18,13 +18,21 @@ Mesures sur des images réparties régulièrement dans le clip (au moins une par
 
 | Mesure | Définition | Seuil |
 | --- | --- | --- |
-| Alignement des lignes | Part des points des lignes du terrain (105 × 68 m, marquages de la loi 1), projetés tous les 20 cm par la calibration, qui tombent à 4 px au plus d'une ligne blanche détectée dans l'image ; points hors de l'image, hors de la pelouse ou sur un joueur exclus ; image comptée si au moins 200 points sont visibles | médiane ≥ 0,60 sur les images acceptées |
+| Alignement des lignes | Moyenne harmonique de deux parts, à 4 px près : les points des marquages du terrain (105 × 68 m, loi 1), projetés tous les 20 cm par la calibration, qui tombent sur une ligne blanche détectée (précision), et les pixels de ligne détectés qu'une ligne projetée explique (rappel) ; points hors de l'image, hors de la pelouse ou sur un joueur exclus ; image comptée si au moins 200 points sont visibles | médiane ≥ 0,60 sur les images acceptées |
 | Calibrations acceptées | Part des images analysées dont la calibration est affichée | ≥ 60 % |
-| Calibrations fausses acceptées | Images acceptées dont l'alignement est inférieur à 0,30 | ≤ 5 % |
+| Calibrations fausses acceptées | Images acceptées dont une confusion connue s'aligne à 0,10 près aussi bien que la calibration : décalage de 52,5 m le long du terrain (ligne médiane prise pour une ligne de but) ou de 41,5 m (rond central pris pour un arc de réparation) | ≤ 5 % |
 | Contrôle visuel | Lignes du terrain projetées sur au moins cinq images, regardées une à une | aucune erreur de repère (ligne médiane prise pour une ligne de but, surface pour le rond central, terrain retourné) |
 
-L'alignement ne demande aucune annotation : il compare la géométrie projetée aux lignes visibles, et il
-chute quand la calibration confond deux repères (le rond central projeté sur une pelouse sans ligne).
+L'alignement ne demande aucune annotation : il compare la géométrie projetée aux lignes visibles. Outil :
+[`analysis/validation/line_alignment.py`](../../analysis/validation/line_alignment.py), testé sur une image
+synthétique à vérité connue (`analysis/tests/test_line_alignment.py`).
+
+**Amendement du 29 novembre 2026, avant toute mesure sur une vraie vidéo.** La première définition (précision
+seule, fausse si inférieure à 0,30) a échoué à la validation de l'outil sur l'image synthétique : la confusion
+de la ligne médiane et de la ligne de but y obtient 0,59 de précision, plus qu'un décalage de 1 m (0,48),
+parce que les lignes de touche restent alignées. L'alignement retenu est la moyenne harmonique de la précision
+et du rappel (1,00 pour la vraie calibration, 0,53 pour un décalage de 1 m, 0,45 pour la confusion), et une
+calibration est fausse quand une confusion connue s'aligne aussi bien qu'elle. Le seuil de 0,60 est inchangé.
 
 ## 3. Équipes
 
