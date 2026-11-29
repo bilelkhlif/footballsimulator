@@ -53,7 +53,10 @@ styles/                 app.css (application), visualizer.css (visualiseur)
 Le [serveur d'analyse](../analysis/README.md) est indépendant du tableau tactique. Pour suivre la validation,
 voir le [contrôle PnLCalib](../analysis/football_analysis/pnlcalib.py), les [indices de rôle](../analysis/football_analysis/role_evidence.py)
 et leur [relecture sur les mêmes détections](../analysis/validation/compare_role_evidence.py).
-L'[audit des rôles](visualiseur/visualiseur-audit-roles.md) explique les résultats et le seuil qui empêche la publication.
+L'[audit historique des rôles](visualiseur/visualiseur-audit-roles.md) couvre l'expérience géométrique.
+Le [banc multi-matchs](visualiseur/visualiseur-banc-roles.md) renvoie à son
+[script d'annotation et d'évaluation](../analysis/validation/benchmark_roles.py), à ses résultats et aux
+choix de modèles et de licences.
 
 **Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `src/vendor/three-r187/`), charge
 `styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
@@ -185,7 +188,9 @@ Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mo
 
 ### Visualiseur de match (extension IA) — [`src/visualizer/`](../src/visualizer/)
 
-Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés, d'après des démonstrations publiées ou une analyse locale par le serveur Python (`analysis/`). Commencer par [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs).
+Extension distincte du tableau AR. `visualizer-main.mjs` synchronise vidéo et terrain 3D pour les analyses
+locales et les exports statiques. Le catalogue livré est vide. Les tests rejouent les exports archivés.
+Commencer par [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs).
 
 | Module | Rôle | Tests unitaires |
 | --- | --- | --- |

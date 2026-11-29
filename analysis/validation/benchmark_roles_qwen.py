@@ -9,7 +9,9 @@ from time import perf_counter
 import numpy as np
 from PIL import Image
 
-from benchmark_roles import CLASSES, digest, metrics, read_annotations, read_json, selective_predictions, verified, write_json
+from benchmark_roles import (
+    CLASSES, metrics, read_annotations, read_json, selective_predictions, text_digest, verified, write_json,
+)
 
 REVISION = "2fc06364715b967f1860aea9cf38778875588b17"
 HASHES = {
@@ -84,7 +86,7 @@ def evaluate(directory, annotations, snapshot):
             subsets.setdefault(key, []).append(index)
     result = {
         "revision": REVISION, "sha256": HASHES, "prompt": QUESTION, "classes": CLASSES,
-        "annotationSha256": digest(annotations), "cohortSha256": digest(directory / "cohort.json"),
+        "annotationSha256": text_digest(annotations), "cohortSha256": text_digest(directory / "cohort.json"),
         "torch": torch.__version__, "transformers": transformers.__version__, "device": torch.cuda.get_device_name(),
         "resources": {"tracks": len(fixed_rows), "loadSeconds": round(loaded - start, 3),
                       "inferenceSeconds": round(perf_counter() - loaded, 3),

@@ -1,6 +1,10 @@
 # Démonstrations sur de vraies vidéos
 
-## État au 26 novembre 2026 : galerie de sept matchs, équipes contrôlées
+Les résultats ci-dessous documentent l'ancienne galerie. Les sept exports sont archivés pour la recherche
+et les tests. Le catalogue public reste vide jusqu'à ce qu'une vidéo réponde à tous les
+[critères de référence](visualiseur-criteres-demonstration.md).
+
+## Historique du 26 novembre 2026 : galerie de sept matchs, équipes contrôlées
 
 La galerie propose six vidéos réelles de Wikimedia Commons et le match synthétique. Trois vidéos ont été
 ajoutées pour montrer le classement des joueurs en deux équipes : Samsunspor contre Trabzonspor (corner),

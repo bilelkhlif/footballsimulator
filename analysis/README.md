@@ -8,7 +8,10 @@ Ce dossier analyse une vidéo de match : il détecte et suit les joueurs, les cl
 - Segments, reprise, mémoire et migration `.mjs` : [analyse incrémentale](../docs/visualiseur/analyse-incrementale.md).
 - Références sportives étudiées : [recherche et licences](../docs/visualiseur/sports-analytics-references.md).
 
-L'application AR reste une PWA statique. Le visualiseur lit la démo publique sans ce serveur ; seule l'analyse de vos vidéos utilise le serveur local et votre matériel. La démonstration est publiée avec l'application sur GitHub Pages. [Licences et distribution](../docs/academic/licences-et-distribution.md).
+L'application AR reste une PWA statique. Le catalogue public est vide jusqu'à la validation d'une
+démonstration de référence. L'analyse de vos vidéos utilise ce serveur local et votre matériel.
+[Licences et distribution](../docs/academic/licences-et-distribution.md) ·
+[Banc de reconnaissance des rôles](../docs/visualiseur/visualiseur-banc-roles.md).
 
 ## Matériel
 

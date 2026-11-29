@@ -38,7 +38,7 @@ et d'attribution).
 
 ## 3. Résultats vérifiables
 
-### Tests automatisés (29 novembre 2026, PC Windows, Chrome, après la réorganisation)
+### Tests historiques (29 novembre 2026, PC Windows, Chrome, après la réorganisation)
 
 | Suite | Résultat | Commande |
 |---|---|---|
@@ -56,7 +56,10 @@ Les tests vérifient aussi que les erreurs sont détectées : erreurs introduite
 et 6, toutes détectées. Les vérifications « AR » sont émulées (session WebXR de Chrome, IWER) : **elles ne
 remplacent pas un essai sur téléphone.**
 
-### Mesures
+Les [résultats du banc multi-matchs](visualiseur/visualiseur-banc-roles.md) donnent les vérifications de
+la version actuelle. Le catalogue public est vide. Les mesures de galerie ci-dessous sont historiques.
+
+### Mesures historiques
 
 | Mesure | Valeur | Conditions |
 |---|---|---|

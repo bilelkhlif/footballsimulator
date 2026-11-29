@@ -1,5 +1,8 @@
 # Audit des rôles et de la démonstration réelle du 29 novembre 2026
 
+Cette page conserve les résultats de la PR #44. Le
+[banc multi-matchs](visualiseur-banc-roles.md) décrit l'état actuel de la galerie et les essais de reconnaissance.
+
 Le remplacement de la démonstration reste bloqué. Sur le journal Altınordu de la PR #43, la règle
 hors terrain réduit de neuf à une les trajectoires de non-joueurs attribuées à une équipe. Le seuil
 reste zéro. Les [critères initiaux](visualiseur-criteres-demonstration.md) s'appliquent à tous les candidats.

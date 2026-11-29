@@ -1,4 +1,7 @@
-"""Match-separated role benchmark on verified, frozen static exports."""
+"""Match-separated role benchmark on verified, frozen static exports.
+
+Assistance à l'implémentation : voir ATTRIBUTION.md.
+"""
 import argparse
 import csv
 from collections import defaultdict
@@ -35,12 +38,16 @@ def digest(path):
         return file_digest(source, "sha256").hexdigest()
 
 
+def text_digest(path):
+    return sha256(path.read_text(encoding="utf-8-sig").encode()).hexdigest()
+
+
 def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def verified(path, expected):
@@ -153,7 +160,7 @@ def prepare(directory):
                 raise OSError(f"Cannot write {match} contact sheet")
     write_json(directory / "cohort.json", {"rows": cohort, "historicalProcessing": history})
     with (directory / "template.csv").open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, FIELDS)
+        writer = csv.DictWriter(file, FIELDS, lineterminator="\n")
         writer.writeheader()
         for row in cohort:
             writer.writerow({field: row[field] for field in FIELDS[:3]})
@@ -161,7 +168,9 @@ def prepare(directory):
 
 
 def read_annotations(path, cohort):
-    expected = {(row["match"], row["track"]): row["split"] for row in cohort}
+    expected = {(row["match"], row["track"]): MATCHES[row["match"]] for row in cohort}
+    if len(expected) != len(cohort) or any(expected[row["match"], row["track"]] != row["split"] for row in cohort):
+        raise ValueError("Cohort must preserve the frozen match partition and unique tracks")
     annotations = {}
     with path.open(encoding="utf-8-sig", newline="") as file:
         reader = csv.DictReader(file)
@@ -251,6 +260,7 @@ def metrics(rows, labels, predictions, gate):
     admitted = [row["team"] in (0, 1) and (not gate or guess in ("player", "unknown"))
                 for row, guess in zip(rows, predictions, strict=True)]
     assigned_player_obs = sum(rows[i]["assignedObservations"] for i in players)
+    player_obs = sum(rows[i]["observations"] for i in players)
     rejected_player_obs = sum(rows[i]["assignedObservations"] for i in players if not admitted[i])
     present = [i for i, label in enumerate(CLASSES) if label in labels or label in predictions]
     return {
@@ -267,6 +277,9 @@ def metrics(rows, labels, predictions, gate):
         "nonPlayerTeamTracks": sum(admitted[i] for i in nonplayers),
         "nonPlayerTracks": len(nonplayers),
         "nonPlayerTeamObservations": sum(rows[i]["assignedObservations"] for i in nonplayers if admitted[i]),
+        "nonPlayerTeamTrackRate": round(sum(admitted[i] for i in nonplayers) / len(nonplayers), 6)
+        if nonplayers else None,
+        "playerObservations": player_obs,
         "playerTeamObservations": assigned_player_obs,
         "rejectedPlayerTeamObservations": rejected_player_obs,
         "rejectedPlayerTeamObservationRate": round(rejected_player_obs / assigned_player_obs, 6)
@@ -286,22 +299,24 @@ def evaluate(directory, annotations, dinov2, device):
     cohort = data["rows"]
     labels = read_annotations(annotations, cohort)
     train = [i for i, row in enumerate(cohort) if row["split"] == "train" and labels[i] != "unknown"]
-    result = {"classes": CLASSES, "annotationSha256": digest(annotations),
-              "cohortSha256": digest(directory / "cohort.json"),
+    result = {"classes": CLASSES, "annotationSha256": text_digest(annotations),
+              "cohortSha256": text_digest(directory / "cohort.json"),
               "python": platform.python_version(), "torch": torch.__version__,
               "transformers": transformers.__version__, "sklearn": sklearn.__version__,
               "device": torch.cuda.get_device_name() if device == "cuda" else "cpu",
               "trainSupport": {label: sum(labels[i] == label for i in train) for label in CLASSES},
               "historicalProcessing": data["historicalProcessing"], "models": {}}
     predictions = {"roboflow-siglip": [row["baseline"] for row in cohort]}
-    resources = {}
+    resources, forced_predictions = {}, {}
     for name in ("siglip", "dinov2"):
         vectors, resources[name] = encode(name, dinov2, directory, cohort, device)
         start = perf_counter()
         head = LogisticRegression(C=1, class_weight="balanced", max_iter=1000, random_state=0)
         head.fit(vectors[train], [labels[i] for i in train])
         resources[name]["headSeconds"] = round(perf_counter() - start, 4)
-        predictions[name] = selective_predictions(head.classes_, head.predict_proba(vectors))
+        probabilities = head.predict_proba(vectors)
+        predictions[name] = selective_predictions(head.classes_, probabilities)
+        forced_predictions[name] = [str(label) for label in head.classes_[probabilities.argmax(axis=1)]]
         if device == "cuda":
             torch.cuda.empty_cache()
         print(f"{name}: {resources[name]}", flush=True)
@@ -315,6 +330,12 @@ def evaluate(directory, annotations, dinov2, device):
                                     [guesses[i] for i in indices], gate=name != "roboflow-siglip")
                        for key, indices in subsets.items()},
         }
+        if name in forced_predictions:
+            result["models"][name]["forcedChoiceDiagnostic"] = {
+                key: metrics([cohort[i] for i in indices], [labels[i] for i in indices],
+                             [forced_predictions[name][i] for i in indices], gate=False)
+                for key, indices in subsets.items()
+            }
     result["selectedOnDev"] = min(resources, key=lambda name: (-result["models"][name]["scores"]["dev"]["macroF1"], name))
     write_json(directory / "results.json", result)
     write_json(directory / "predictions.json", [

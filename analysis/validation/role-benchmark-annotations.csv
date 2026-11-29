@@ -1,0 +1,217 @@
+match,track,split,role,reviewer,note
+samsunspor-altinordu-2023,1,train,player,Codex,
+samsunspor-altinordu-2023,7,train,player,Codex,
+samsunspor-altinordu-2023,8,train,player,Codex,
+samsunspor-altinordu-2023,13,train,referee,Codex,
+samsunspor-altinordu-2023,14,train,player,Codex,
+samsunspor-altinordu-2023,15,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-altinordu-2023,26,train,other,Codex,
+samsunspor-altinordu-2023,30,train,player,Codex,
+samsunspor-altinordu-2023,32,train,player,Codex,
+samsunspor-altinordu-2023,34,train,referee,Codex,
+samsunspor-altinordu-2023,39,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-altinordu-2023,40,train,referee,Codex,
+samsunspor-altinordu-2023,41,train,goalkeeper,Codex,
+samsunspor-altinordu-2023,45,train,other,Codex,
+samsunspor-altinordu-2023,46,train,other,Codex,
+samsunspor-altinordu-2023,57,train,player,Codex,
+samsunspor-altinordu-2023,58,train,player,Codex,
+samsunspor-altinordu-2023,60,train,player,Codex,
+samsunspor-altinordu-2023,62,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-altinordu-2023,64,train,player,Codex,
+samsunspor-altinordu-2023,66,train,goalkeeper,Codex,
+samsunspor-altinordu-2023,67,train,referee,Codex,
+samsunspor-altinordu-2023,80,train,player,Codex,
+samsunspor-altinordu-2023,82,train,player,Codex,
+samsunspor-altinordu-2023,83,train,other,Codex,
+samsunspor-altinordu-2023,85,train,player,Codex,
+samsunspor-altinordu-2023,91,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-altinordu-2023,97,train,player,Codex,
+samsunspor-altinordu-2023,101,train,referee,Codex,
+samsunspor-altinordu-2023,102,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-altinordu-2023,103,train,player,Codex,
+samsunspor-altinordu-2023,104,train,player,Codex,
+samsunspor-altinordu-2023,107,train,goalkeeper,Codex,
+samsunspor-altinordu-2023,111,train,player,Codex,
+samsunspor-altinordu-2023,112,train,player,Codex,
+samsunspor-altinordu-2023,116,train,other,Codex,
+samsunspor-rizespor-2024,1,train,player,Codex,
+samsunspor-rizespor-2024,2,train,player,Codex,
+samsunspor-rizespor-2024,3,train,player,Codex,
+samsunspor-rizespor-2024,4,train,referee,Codex,
+samsunspor-rizespor-2024,5,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-rizespor-2024,6,train,player,Codex,
+samsunspor-rizespor-2024,7,train,player,Codex,
+samsunspor-rizespor-2024,8,train,player,Codex,
+samsunspor-rizespor-2024,9,train,player,Codex,
+samsunspor-rizespor-2024,10,train,player,Codex,
+samsunspor-rizespor-2024,11,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-rizespor-2024,12,train,player,Codex,
+samsunspor-rizespor-2024,13,train,player,Codex,
+samsunspor-rizespor-2024,14,train,player,Codex,
+samsunspor-rizespor-2024,15,train,player,Codex,
+samsunspor-rizespor-2024,17,train,referee,Codex,
+samsunspor-rizespor-2024,18,train,other,Codex,
+samsunspor-rizespor-2024,19,train,player,Codex,
+samsunspor-rizespor-2024,20,train,goalkeeper,Codex,
+samsunspor-rizespor-2024,21,train,player,Codex,
+samsunspor-rizespor-2024,22,train,player,Codex,
+samsunspor-rizespor-2024,24,train,player,Codex,
+samsunspor-rizespor-2024,25,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-rizespor-2024,27,train,goalkeeper,Codex,
+samsunspor-rizespor-2024,28,train,other,Codex,
+samsunspor-rizespor-2024,29,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-rizespor-2024,30,train,player,Codex,
+samsunspor-rizespor-2024,33,train,player,Codex,
+samsunspor-rizespor-2024,34,train,player,Codex,
+samsunspor-rizespor-2024,35,train,player,Codex,
+samsunspor-rizespor-2024,37,train,player,Codex,
+samsunspor-rizespor-2024,38,train,player,Codex,
+samsunspor-rizespor-2024,39,train,player,Codex,
+samsunspor-rizespor-2024,40,train,other,Codex,
+samsunspor-rizespor-2024,41,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-rizespor-2024,43,train,player,Codex,
+bresil-afrique-du-sud-2016,6,train,player,Codex,
+bresil-afrique-du-sud-2016,10,train,player,Codex,
+bresil-afrique-du-sud-2016,15,train,player,Codex,
+bresil-afrique-du-sud-2016,22,train,player,Codex,
+bresil-afrique-du-sud-2016,32,train,other,Codex,
+bresil-afrique-du-sud-2016,35,train,other,Codex,
+bresil-afrique-du-sud-2016,42,train,other,Codex,
+bresil-afrique-du-sud-2016,47,train,player,Codex,
+bresil-afrique-du-sud-2016,59,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,67,train,other,Codex,
+bresil-afrique-du-sud-2016,70,train,player,Codex,
+bresil-afrique-du-sud-2016,76,train,player,Codex,
+bresil-afrique-du-sud-2016,79,train,player,Codex,
+bresil-afrique-du-sud-2016,80,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,83,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,84,train,player,Codex,
+bresil-afrique-du-sud-2016,85,train,referee,Codex,
+bresil-afrique-du-sud-2016,86,train,referee,Codex,
+bresil-afrique-du-sud-2016,87,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,93,train,other,Codex,
+bresil-afrique-du-sud-2016,97,train,player,Codex,
+bresil-afrique-du-sud-2016,102,train,player,Codex,
+bresil-afrique-du-sud-2016,106,train,other,Codex,
+bresil-afrique-du-sud-2016,110,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,116,train,other,Codex,
+bresil-afrique-du-sud-2016,117,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,118,train,player,Codex,
+bresil-afrique-du-sud-2016,139,train,player,Codex,
+bresil-afrique-du-sud-2016,142,train,player,Codex,
+bresil-afrique-du-sud-2016,145,train,player,Codex,
+bresil-afrique-du-sud-2016,148,train,unknown,Codex,"mixed, occluded or unclear across the three crops"
+bresil-afrique-du-sud-2016,150,train,player,Codex,
+bresil-afrique-du-sud-2016,160,train,player,Codex,
+bresil-afrique-du-sud-2016,162,train,goalkeeper,Codex,
+bresil-afrique-du-sud-2016,169,train,player,Codex,
+bresil-afrique-du-sud-2016,176,train,player,Codex,
+samsunspor-trabzonspor-2025,1,dev,player,Codex,
+samsunspor-trabzonspor-2025,6,dev,player,Codex,
+samsunspor-trabzonspor-2025,9,dev,player,Codex,
+samsunspor-trabzonspor-2025,10,dev,player,Codex,
+samsunspor-trabzonspor-2025,13,dev,player,Codex,
+samsunspor-trabzonspor-2025,14,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,15,dev,player,Codex,
+samsunspor-trabzonspor-2025,20,dev,referee,Codex,
+samsunspor-trabzonspor-2025,23,dev,player,Codex,
+samsunspor-trabzonspor-2025,30,dev,player,Codex,
+samsunspor-trabzonspor-2025,54,dev,player,Codex,
+samsunspor-trabzonspor-2025,60,dev,player,Codex,
+samsunspor-trabzonspor-2025,68,dev,player,Codex,
+samsunspor-trabzonspor-2025,74,dev,player,Codex,
+samsunspor-trabzonspor-2025,80,dev,player,Codex,
+samsunspor-trabzonspor-2025,81,dev,player,Codex,
+samsunspor-trabzonspor-2025,85,dev,player,Codex,
+samsunspor-trabzonspor-2025,89,dev,player,Codex,
+samsunspor-trabzonspor-2025,98,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,99,dev,player,Codex,
+samsunspor-trabzonspor-2025,100,dev,player,Codex,
+samsunspor-trabzonspor-2025,102,dev,player,Codex,
+samsunspor-trabzonspor-2025,103,dev,player,Codex,
+samsunspor-trabzonspor-2025,105,dev,referee,Codex,
+samsunspor-trabzonspor-2025,109,dev,player,Codex,
+samsunspor-trabzonspor-2025,123,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,124,dev,player,Codex,
+samsunspor-trabzonspor-2025,143,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,144,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,146,dev,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-trabzonspor-2025,150,dev,player,Codex,
+samsunspor-trabzonspor-2025,152,dev,goalkeeper,Codex,
+samsunspor-trabzonspor-2025,154,dev,player,Codex,
+samsunspor-trabzonspor-2025,156,dev,player,Codex,
+samsunspor-trabzonspor-2025,161,dev,player,Codex,
+samsunspor-trabzonspor-2025,162,dev,player,Codex,
+samsunspor-fenerbahce-2025,1,test,player,Codex,
+samsunspor-fenerbahce-2025,2,test,player,Codex,
+samsunspor-fenerbahce-2025,4,test,player,Codex,
+samsunspor-fenerbahce-2025,6,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,7,test,referee,Codex,
+samsunspor-fenerbahce-2025,9,test,player,Codex,
+samsunspor-fenerbahce-2025,13,test,player,Codex,
+samsunspor-fenerbahce-2025,14,test,player,Codex,
+samsunspor-fenerbahce-2025,16,test,player,Codex,
+samsunspor-fenerbahce-2025,20,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,21,test,player,Codex,
+samsunspor-fenerbahce-2025,24,test,player,Codex,
+samsunspor-fenerbahce-2025,25,test,player,Codex,
+samsunspor-fenerbahce-2025,30,test,player,Codex,
+samsunspor-fenerbahce-2025,40,test,goalkeeper,Codex,
+samsunspor-fenerbahce-2025,41,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,43,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,47,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,49,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,51,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,56,test,player,Codex,
+samsunspor-fenerbahce-2025,58,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,59,test,goalkeeper,Codex,
+samsunspor-fenerbahce-2025,60,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,63,test,player,Codex,
+samsunspor-fenerbahce-2025,66,test,player,Codex,
+samsunspor-fenerbahce-2025,68,test,other,Codex,
+samsunspor-fenerbahce-2025,69,test,player,Codex,
+samsunspor-fenerbahce-2025,72,test,player,Codex,
+samsunspor-fenerbahce-2025,74,test,player,Codex,
+samsunspor-fenerbahce-2025,82,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,83,test,player,Codex,
+samsunspor-fenerbahce-2025,88,test,player,Codex,
+samsunspor-fenerbahce-2025,95,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,96,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+samsunspor-fenerbahce-2025,97,test,player,Codex,
+france-allemagne-2018,1,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,2,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,3,test,player,Codex,
+france-allemagne-2018,4,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,5,test,player,Codex,
+france-allemagne-2018,6,test,player,Codex,
+france-allemagne-2018,7,test,player,Codex,
+france-allemagne-2018,10,test,player,Codex,
+france-allemagne-2018,11,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,12,test,player,Codex,
+france-allemagne-2018,13,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,15,test,player,Codex,
+france-allemagne-2018,16,test,referee,Codex,
+france-allemagne-2018,18,test,player,Codex,
+france-allemagne-2018,20,test,player,Codex,
+france-allemagne-2018,22,test,referee,Codex,
+france-allemagne-2018,23,test,player,Codex,
+france-allemagne-2018,26,test,player,Codex,
+france-allemagne-2018,27,test,player,Codex,
+france-allemagne-2018,28,test,other,Codex,
+france-allemagne-2018,29,test,referee,Codex,
+france-allemagne-2018,33,test,referee,Codex,
+france-allemagne-2018,34,test,player,Codex,
+france-allemagne-2018,35,test,player,Codex,
+france-allemagne-2018,37,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,38,test,player,Codex,
+france-allemagne-2018,39,test,player,Codex,
+france-allemagne-2018,41,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,42,test,player,Codex,
+france-allemagne-2018,43,test,unknown,Codex,"mixed, occluded or unclear across the three crops"
+france-allemagne-2018,45,test,player,Codex,
+france-allemagne-2018,47,test,goalkeeper,Codex,
+france-allemagne-2018,49,test,player,Codex,
+france-allemagne-2018,50,test,player,Codex,
+france-allemagne-2018,51,test,player,Codex,
+france-allemagne-2018,53,test,referee,Codex,
