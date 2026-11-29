@@ -30,6 +30,7 @@ d'ici : ce README → le [guide du code](docs/guide-du-code.md) → le module ; 
 | 10. Qui a fait quoi ? | contributions d'après Git et les PR | [Matrice des contributions](docs/matrice-contributions-academiques.md) · [ATTRIBUTION.md](ATTRIBUTION.md) |
 | 11. Comment l'IA a-t-elle été utilisée ? | déclaration par composant, déclarations des coauteurs à confirmer | [ATTRIBUTION.md, §4](ATTRIBUTION.md#4-déclaration-de-lusage-des-assistants-ia-copilot-chatgpt-claude) |
 | 12. Comment reproduire la démonstration ? | parcours de soutenance, protocole sur téléphone | [Guide de démonstration](docs/guide-demonstration-soutenance.md) · [recette](docs/validation/recette.md) · [manuel](docs/guides/manuel-utilisateur.md) |
+| 13. Comment évaluer les rôles de football ? | six matchs, comparaison par trajectoire et planches relisibles | [Modèles, licences et résultats](docs/visualiseur/visualiseur-banc-roles.md) · [protocole par match](docs/visualiseur/visualiseur-protocole-roles.md) |
 
 Pour une lecture d'ensemble : le [dossier d'évaluation](docs/dossier-evaluation.md) (résultats, preuves,
 limites) et l'[index de la documentation](docs/README.md).
@@ -55,14 +56,20 @@ le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 | Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
 | Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
 
-**Nouveautés du 25 novembre.** Interface « verre » originale, thèmes clair, sombre et automatique, sans perte
+**État de la galerie dans cette version.** Le catalogue statique affiche qu'aucun match de référence
+ne remplit les critères. Les six clips réels et la simulation sont archivés avec leurs preuves et
+restent utilisés en test. « Analyser ma vidéo » fonctionne avec le serveur local. Le
+[banc de rôles](docs/visualiseur/visualiseur-banc-roles.md) explique les limites mesurées et la décision
+sur la démonstration.
+
+**Historique du 25 novembre.** Interface « verre » originale, thèmes clair, sombre et automatique, sans perte
 de fonctionnalité ([captures avant / après](docs/images/glass/)). Visualiseur de match (Bêta) : galerie de
 trois vraies vidéos aux droits vérifiés et d'un match synthétique ; calibration stabilisée (déplacements
 invraisemblables ramenés de 70,6 % à 11,2 % sur France–Allemagne, de 29,2 % à 5,0 % sur Samsunspor–Altınordu) ;
 calibrations fausses détectées par contrôle visuel et masquées plutôt qu'affichées
 ([explication](docs/visualiseur/stabilisation-homographie.md)).
 
-**Nouveautés du 26 novembre.** Trois vidéos de plus, choisies pour leur classement des joueurs en deux
+**Historique du 26 novembre.** Trois vidéos de plus, choisies pour leur classement des joueurs en deux
 équipes (Samsunspor contre Trabzonspor, Rizespor et Fenerbahçe) : 93 à 96 % des observations de joueurs
 ont une équipe ; au contrôle visuel, affiché sur chaque carte de la galerie, 1 à 3 erreurs nettes par
 vidéo, plus 1 à 4 trajectoires qui passent d'un joueur à l'autre.
@@ -92,7 +99,7 @@ testé sur téléphone et fusionné : tout est déclaré dans [ATTRIBUTION.md](A
 - **Espaces de coaching.** Rail sombre compact et sept espaces fonctionnels : Accueil, Équipes et formations, Outils tactiques, Animation et séquences, Réalité augmentée, Plus d'outils, Réglages et aide. Une seule scène, un seul tableau et un seul historique sont conservés entre les espaces. Navigation basse en portrait, panneaux défilants et contrôles de vue persistants. L'[inventaire, l'architecture, les correspondances et les captures avant / après](docs/architecture/espaces-coaching.md) détaillent cette évolution.
 - **Testé.** 369 tests automatisés sur PC le 24 novembre 2026 : 229 unitaires et 140 de bout en bout, dont le parcours complet d'un entraîneur de la 3D vers l'AR émulée, tous réussis sans cas ignoré ([revue critique, mesures et limites](docs/archives/revue-finale-pr17.md)). Les anciens essais physiques du 12 et du 14 novembre concernent des versions précédentes : AR WebGPU sur TECNO POVA 6 Pro 5G, mode test WebGL sur Galaxy S10e. Cette nouvelle interface n'a pas été testée sur téléphone réel. Restent à mesurer : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde ([recette](docs/validation/recette.md)).
 
-- **Analyse de match intégrée.** Le visualiseur Bêta s'ouvre depuis le rail principal ou Plus d'outils, dans un nouvel onglet : la tactique en cours reste intacte. Sa galerie propose [six vraies vidéos](docs/visualiseur/visualiseur-demos-reelles.md) de Wikimedia Commons, créditées sous CC BY-SA 4.0, et la démo synthétique de 36 s ; Samsunspor–Altınordu s'ouvre par défaut, seule calibration qui passe le contrôle visuel. Sur les cinq autres, la calibration automatique est fausse : positions, vitesses et distances y sont masquées, mais détections, suivi et équipes restent visibles sur la vidéo. Chaque carte indique aussi le contrôle visuel des équipes. Les deux se lisent sans Python ni calcul IA hébergé. Vos propres vidéos utilisent le serveur local, ses poids vérifiés et votre matériel. Vérification indépendante du matin du 25 novembre : 277 unitaires, 224 contrôles Chrome, 129 tests Python, 50 contrôles de perte GPU et 12 étapes CUDA ; le soir, après l'interface verre et les nouvelles démos : **285 unitaires, 226 contrôles Chrome, 144 tests Python**, tous réussis sans cas ignoré. Les limites de précision, le risque résiduel de PyTorch et les décisions de licence sont détaillés dans le [rapport de livraison](docs/visualiseur/visualiseur-livraison-2026-11-25.md). L'application académique attend toujours l'accord de licence des coauteurs ([LICENSING.md](LICENSING.md)).
+- **Analyse de match intégrée.** Le visualiseur Bêta s'ouvre dans un nouvel onglet depuis le rail principal ou Plus d'outils. Vos vidéos utilisent le serveur local, ses poids vérifiés et votre matériel. Les [essais historiques](docs/visualiseur/visualiseur-demos-reelles.md) conservent les limites de calibration, d'affectation d'équipe et de suivi. L'accord de licence des coauteurs reste à obtenir pour l'application académique ([LICENSING.md](LICENSING.md)).
 
 ## Aperçu
 
@@ -327,9 +334,12 @@ La vidéo d'origine s'affiche annotée. Le terrain 3D de l'application, en WebGP
 
 L'analyse réutilise des composants libres (Roboflow Sports, Ultralytics, ByteTrack, PySceneDetect, OpenCV). Elle tourne sur un serveur Python local ([analysis/](analysis/README.md)), avec un GPU NVIDIA de préférence. L'application AR n'en dépend pas : elle n'y ajoute qu'un lien, masqué pendant une session AR. Le visualiseur n'est pas dans la coquille hors ligne de l'application.
 
-Deux modes, une seule interface : **Explorer la démo** lit les exports statiques de `demo/` (trois vrais extraits de 26 à 30 s sous CC BY-SA 4.0, analysés sur PC, et un match synthétique de 36 s, sans Python ni serveur d'analyse, compatibles GitHub Pages ; chaque carte de la galerie affiche le verdict du contrôle visuel de sa calibration et ses indicateurs de qualité) ; **Analyser ma vidéo** utilise le serveur local (téléversement, progression, résultats partiels, interruption et reprise).
+**Explorer la démo** lit le catalogue statique. Il est vide dans cette version. **Analyser ma vidéo** utilise
+le serveur local pour le téléversement, la progression, les résultats partiels, l'interruption et la reprise.
 
-Pour essayer la démonstration, ouvrez [visualizer.html sur le site publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) ou sur un serveur statique local : aucun serveur Python n'est nécessaire. Pour analyser vos vidéos, installez le serveur local sur un PC avec GPU NVIDIA ([analysis/README.md](analysis/README.md) : environnement, vérification des modèles, sécurité), lancez `python -m football_analysis serve`, puis ouvrez l'adresse affichée.
+Pour analyser vos vidéos, installez le serveur local sur un PC avec GPU NVIDIA en suivant
+[analysis/README.md](analysis/README.md), lancez `python -m football_analysis serve`, puis ouvrez l'adresse affichée.
+Les parcours vidéo des tests utilisent les [exports archivés](tests/fixtures/archive-demo/).
 
 - Démonstration, export statique, analyse locale, sécurité et licences de redistribution : [docs/visualiseur/visualiseur-modes.md](docs/visualiseur/visualiseur-modes.md)
 - Licences, composants livrés et décisions réservées au propriétaire : [docs/academic/licences-et-distribution.md](docs/academic/licences-et-distribution.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

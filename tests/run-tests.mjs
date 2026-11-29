@@ -34,7 +34,7 @@ import { runServiceWorkerMediaTests } from './service-worker-media-tests.mjs';
 import { testMatchVisualizer } from './visualizer-tests.mjs';
 import { testVisualizerGpuReset, testVisualizerModes } from './visualizer-modes-tests.mjs';
 import { runVisualizerReviewTests } from './visualizer-review-tests.mjs';
-import { testRealDemo } from './visualizer-real-demo-tests.mjs';
+import { testRealDemo, testPublicEmptyGallery } from './visualizer-real-demo-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -2403,8 +2403,8 @@ async function testServiceWorkerMigration(browser) {
  */
 async function main() {
   const browser = await chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS });
-  const root = await startServer();
-  const subPath = await startServer({ basePath: '/footballsimulator/' });
+  const root = await startServer({ demoFixtures: true });
+  const subPath = await startServer({ basePath: '/footballsimulator/', demoFixtures: true });
   const slow = await startServer();
   try {
     await testLoading(browser, root.url, 'bureau, 1280 × 800', DESKTOP);
@@ -2436,6 +2436,7 @@ async function main() {
     await testVisualizerModes(browser, { root: root.url, subPath: subPath.url }, record);
     await runVisualizerReviewTests(browser, root.url, record);
     await testRealDemo(browser, { root: root.url, subPath: subPath.url }, record);
+    await testPublicEmptyGallery(browser, slow.url, record);
     await testVisualizerGpuReset(() => chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS }), root.url, record);
     await testShellVersioning(browser);
     await testServiceWorkerMigration(browser);

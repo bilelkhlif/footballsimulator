@@ -1,0 +1,3302 @@
+{
+  "classes": [
+    "player",
+    "goalkeeper",
+    "referee",
+    "staff",
+    "ball_boy",
+    "other",
+    "unknown"
+  ],
+  "annotationSha256": "e479e2b13065a10d3a9b1e2a4ab466cc603ed6bf77236a2d0717fd74772538e4",
+  "cohortSha256": "e4eee1f68b692df32b4adc1d399baa6127726386afa17cc3a18dcf1528243a5c",
+  "python": "3.11.9",
+  "torch": "2.14.1+cu126",
+  "transformers": "5.13.0",
+  "sklearn": "1.6.1",
+  "device": "NVIDIA GeForce RTX 2050",
+  "trainSupport": {
+    "player": 61,
+    "goalkeeper": 6,
+    "referee": 9,
+    "staff": 0,
+    "ball_boy": 0,
+    "other": 15,
+    "unknown": 0
+  },
+  "historicalProcessing": {
+    "samsunspor-altinordu-2023": {
+      "shots": 1,
+      "analysedFrames": 447,
+      "analysedFramesPerSecond": 3.34,
+      "device": "cuda:0",
+      "identitySeconds": 16.25,
+      "peakGpuMb": 627,
+      "peakRamMb": 2495,
+      "pipelineFramesPerSecond": 2.24,
+      "processingSeconds": 199.65,
+      "seconds": {
+        "frames": 134.02,
+        "models": 1.7,
+        "teams": 63.93
+      },
+      "slowdown": 6.7,
+      "videoFramesPerSecond": 30.0,
+      "videoSeconds": 29.8
+    },
+    "samsunspor-rizespor-2024": {
+      "shots": 1,
+      "analysedFrames": 234,
+      "analysedFramesPerSecond": 3.27,
+      "device": "cuda:0",
+      "identitySeconds": 9.17,
+      "peakGpuMb": 627,
+      "peakRamMb": 2547,
+      "pipelineFramesPerSecond": 1.94,
+      "processingSeconds": 120.73,
+      "seconds": {
+        "frames": 71.67,
+        "models": 1.7,
+        "teams": 47.36
+      },
+      "slowdown": 6.19,
+      "videoFramesPerSecond": 24.0,
+      "videoSeconds": 19.5
+    },
+    "bresil-afrique-du-sud-2016": {
+      "shots": 1,
+      "analysedFrames": 392,
+      "analysedFramesPerSecond": 3.51,
+      "device": "cuda:0",
+      "identitySeconds": 10.11,
+      "peakGpuMb": 627,
+      "peakRamMb": 2473,
+      "pipelineFramesPerSecond": 2.35,
+      "processingSeconds": 166.63,
+      "seconds": {
+        "frames": 111.76,
+        "models": 1.75,
+        "teams": 53.12
+      },
+      "slowdown": 6.38,
+      "videoFramesPerSecond": 30.0,
+      "videoSeconds": 26.1
+    },
+    "samsunspor-trabzonspor-2025": {
+      "shots": 1,
+      "analysedFrames": 230,
+      "analysedFramesPerSecond": 3.28,
+      "device": "cuda:0",
+      "identitySeconds": 18.48,
+      "peakGpuMb": 627,
+      "peakRamMb": 2473,
+      "pipelineFramesPerSecond": 1.67,
+      "processingSeconds": 137.5,
+      "seconds": {
+        "frames": 70.05,
+        "models": 1.65,
+        "teams": 65.8
+      },
+      "slowdown": 8.99,
+      "videoFramesPerSecond": 30.0,
+      "videoSeconds": 15.3
+    },
+    "samsunspor-fenerbahce-2025": {
+      "shots": 1,
+      "analysedFrames": 341,
+      "analysedFramesPerSecond": 3.46,
+      "device": "cuda:0",
+      "identitySeconds": 27.4,
+      "peakGpuMb": 627,
+      "peakRamMb": 2529,
+      "pipelineFramesPerSecond": 2.01,
+      "processingSeconds": 169.47,
+      "seconds": {
+        "frames": 98.63,
+        "models": 1.63,
+        "teams": 69.21
+      },
+      "slowdown": 7.47,
+      "videoFramesPerSecond": 30.0,
+      "videoSeconds": 22.7
+    },
+    "france-allemagne-2018": {
+      "shots": 2,
+      "analysedFrames": 325,
+      "analysedFramesPerSecond": 3.36,
+      "device": "cuda:0",
+      "identitySeconds": 6.88,
+      "peakGpuMb": 627,
+      "peakRamMb": 2488,
+      "pipelineFramesPerSecond": 2.3,
+      "processingSeconds": 141.38,
+      "seconds": {
+        "frames": 96.81,
+        "models": 1.68,
+        "teams": 42.89
+      },
+      "slowdown": 5.44,
+      "videoFramesPerSecond": 25.0,
+      "videoSeconds": 26.0
+    }
+  },
+  "models": {
+    "roboflow-siglip": {
+      "resources": null,
+      "scores": {
+        "dev": {
+          "tracks": 36,
+          "macroF1": 0.425,
+          "perClass": {
+            "player": {
+              "precision": 0.818182,
+              "recall": 1.0,
+              "f1": 0.9,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.666667,
+              "recall": 1.0,
+              "f1": 0.8,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              27,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "test": {
+          "tracks": 72,
+          "macroF1": 0.410495,
+          "perClass": {
+            "player": {
+              "precision": 0.633333,
+              "recall": 0.926829,
+              "f1": 0.752475,
+              "support": 41
+            },
+            "goalkeeper": {
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8,
+              "support": 3
+            },
+            "referee": {
+              "precision": 0.4,
+              "recall": 0.666667,
+              "f1": 0.5,
+              "support": 6
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 20
+            }
+          },
+          "confusionMatrix": [
+            [
+              38,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              19,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 4,
+          "nonPlayerTracks": 11,
+          "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.363636,
+          "playerObservations": 4348,
+          "playerTeamObservations": 4122,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-trabzonspor-2025": {
+          "tracks": 36,
+          "macroF1": 0.425,
+          "perClass": {
+            "player": {
+              "precision": 0.818182,
+              "recall": 1.0,
+              "f1": 0.9,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.666667,
+              "recall": 1.0,
+              "f1": 0.8,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              27,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-fenerbahce-2025": {
+          "tracks": 36,
+          "macroF1": 0.487179,
+          "perClass": {
+            "player": {
+              "precision": 0.625,
+              "recall": 1.0,
+              "f1": 0.769231,
+              "support": 20
+            },
+            "goalkeeper": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "referee": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.666667,
+              "support": 1
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 12
+            }
+          },
+          "confusionMatrix": [
+            [
+              20,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 4,
+          "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.5,
+          "playerObservations": 2150,
+          "playerTeamObservations": 2150,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "france-allemagne-2018": {
+          "tracks": 36,
+          "macroF1": 0.239246,
+          "perClass": {
+            "player": {
+              "precision": 0.642857,
+              "recall": 0.857143,
+              "f1": 0.734694,
+              "support": 21
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.375,
+              "recall": 0.6,
+              "f1": 0.461538,
+              "support": 5
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 8
+            }
+          },
+          "confusionMatrix": [
+            [
+              18,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              3,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              7,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 7,
+          "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.285714,
+          "playerObservations": 2198,
+          "playerTeamObservations": 1972,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        }
+      }
+    },
+    "siglip": {
+      "resources": {
+        "encodeSeconds": 27.818,
+        "crops": 648,
+        "peakAllocatedMiB": 491.12,
+        "peakReservedMiB": 578.0,
+        "headSeconds": 0.0236
+      },
+      "scores": {
+        "dev": {
+          "tracks": 36,
+          "macroF1": 0.071429,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.166667,
+              "recall": 1.0,
+              "f1": 0.285714,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              27
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "test": {
+          "tracks": 72,
+          "macroF1": 0.086957,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 41
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 3
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "unknown": {
+              "precision": 0.277778,
+              "recall": 1.0,
+              "f1": 0.434783,
+              "support": 20
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              41
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "unknown": 72,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 4,
+          "nonPlayerTracks": 11,
+          "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.363636,
+          "playerObservations": 4348,
+          "playerTeamObservations": 4122,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-trabzonspor-2025": {
+          "tracks": 36,
+          "macroF1": 0.071429,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.166667,
+              "recall": 1.0,
+              "f1": 0.285714,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              27
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-fenerbahce-2025": {
+          "tracks": 36,
+          "macroF1": 0.1,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 20
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.333333,
+              "recall": 1.0,
+              "f1": 0.5,
+              "support": 12
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 4,
+          "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.5,
+          "playerObservations": 2150,
+          "playerTeamObservations": 2150,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "france-allemagne-2018": {
+          "tracks": 36,
+          "macroF1": 0.072727,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 21
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 5
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.222222,
+              "recall": 1.0,
+              "f1": 0.363636,
+              "support": 8
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              21
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 7,
+          "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.285714,
+          "playerObservations": 2198,
+          "playerTeamObservations": 1972,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        }
+      },
+      "forcedChoiceDiagnostic": {
+        "dev": {
+          "tracks": 36,
+          "macroF1": 0.107317,
+          "perClass": {
+            "player": {
+              "precision": 0.785714,
+              "recall": 0.407407,
+              "f1": 0.536585,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              11,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              2,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "test": {
+          "tracks": 72,
+          "macroF1": 0.436263,
+          "perClass": {
+            "player": {
+              "precision": 0.659574,
+              "recall": 0.756098,
+              "f1": 0.704545,
+              "support": 41
+            },
+            "goalkeeper": {
+              "precision": 0.166667,
+              "recall": 0.333333,
+              "f1": 0.222222,
+              "support": 3
+            },
+            "referee": {
+              "precision": 0.3125,
+              "recall": 0.833333,
+              "f1": 0.454545,
+              "support": 6
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.666667,
+              "recall": 1.0,
+              "f1": 0.8,
+              "support": 2
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 20
+            }
+          },
+          "confusionMatrix": [
+            [
+              31,
+              1,
+              8,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              14,
+              4,
+              2,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 4,
+          "nonPlayerTracks": 11,
+          "nonPlayerTeamObservations": 139,
+          "nonPlayerTeamTrackRate": 0.363636,
+          "playerObservations": 4348,
+          "playerTeamObservations": 4122,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
+        },
+        "samsunspor-trabzonspor-2025": {
+          "tracks": 36,
+          "macroF1": 0.107317,
+          "perClass": {
+            "player": {
+              "precision": 0.785714,
+              "recall": 0.407407,
+              "f1": 0.536585,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              11,
+              8,
+              8,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              2,
+              1,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "samsunspor-fenerbahce-2025": {
+          "tracks": 36,
+          "macroF1": 0.421274,
+          "perClass": {
+            "player": {
+              "precision": 0.619048,
+              "recall": 0.65,
+              "f1": 0.634146,
+              "support": 20
+            },
+            "goalkeeper": {
+              "precision": 0.166667,
+              "recall": 0.5,
+              "f1": 0.25,
+              "support": 2
+            },
+            "referee": {
+              "precision": 0.125,
+              "recall": 1.0,
+              "f1": 0.222222,
+              "support": 1
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 12
+            }
+          },
+          "confusionMatrix": [
+            [
+              13,
+              1,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              4,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 4,
+          "nonPlayerTeamObservations": 59,
+          "nonPlayerTeamTrackRate": 0.5,
+          "playerObservations": 2150,
+          "playerTeamObservations": 2150,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "france-allemagne-2018": {
+          "tracks": 36,
+          "macroF1": 0.409602,
+          "perClass": {
+            "player": {
+              "precision": 0.692308,
+              "recall": 0.857143,
+              "f1": 0.765957,
+              "support": 21
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.5,
+              "recall": 0.8,
+              "f1": 0.615385,
+              "support": 5
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.666667,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 8
+            }
+          },
+          "confusionMatrix": [
+            [
+              18,
+              0,
+              2,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              4,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 7,
+          "nonPlayerTeamObservations": 80,
+          "nonPlayerTeamTrackRate": 0.285714,
+          "playerObservations": 2198,
+          "playerTeamObservations": 1972,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
+        }
+      }
+    },
+    "dinov2": {
+      "resources": {
+        "encodeSeconds": 6.173,
+        "crops": 648,
+        "peakAllocatedMiB": 192.67,
+        "peakReservedMiB": 226.0,
+        "headSeconds": 0.0197
+      },
+      "scores": {
+        "dev": {
+          "tracks": 36,
+          "macroF1": 0.071429,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.166667,
+              "recall": 1.0,
+              "f1": 0.285714,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              27
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "test": {
+          "tracks": 72,
+          "macroF1": 0.086957,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 41
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 3
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "unknown": {
+              "precision": 0.277778,
+              "recall": 1.0,
+              "f1": 0.434783,
+              "support": 20
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              41
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ],
+          "unknown": 72,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 4,
+          "nonPlayerTracks": 11,
+          "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.363636,
+          "playerObservations": 4348,
+          "playerTeamObservations": 4122,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-trabzonspor-2025": {
+          "tracks": 36,
+          "macroF1": 0.071429,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.166667,
+              "recall": 1.0,
+              "f1": 0.285714,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              27
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "samsunspor-fenerbahce-2025": {
+          "tracks": 36,
+          "macroF1": 0.1,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 20
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.333333,
+              "recall": 1.0,
+              "f1": 0.5,
+              "support": 12
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              12
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 4,
+          "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
+          "nonPlayerTeamTrackRate": 0.5,
+          "playerObservations": 2150,
+          "playerTeamObservations": 2150,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        },
+        "france-allemagne-2018": {
+          "tracks": 36,
+          "macroF1": 0.072727,
+          "perClass": {
+            "player": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 21
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 5
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.222222,
+              "recall": 1.0,
+              "f1": 0.363636,
+              "support": 8
+            }
+          },
+          "confusionMatrix": [
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              21
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              5
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              8
+            ]
+          ],
+          "unknown": 36,
+          "unknownRate": 1.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 7,
+          "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
+          "nonPlayerTeamTrackRate": 0.285714,
+          "playerObservations": 2198,
+          "playerTeamObservations": 1972,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0
+        }
+      },
+      "forcedChoiceDiagnostic": {
+        "dev": {
+          "tracks": 36,
+          "macroF1": 0.174545,
+          "perClass": {
+            "player": {
+              "precision": 0.857143,
+              "recall": 0.888889,
+              "f1": 0.872727,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              24,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "test": {
+          "tracks": 72,
+          "macroF1": 0.568221,
+          "perClass": {
+            "player": {
+              "precision": 0.627451,
+              "recall": 0.780488,
+              "f1": 0.695652,
+              "support": 41
+            },
+            "goalkeeper": {
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8,
+              "support": 3
+            },
+            "referee": {
+              "precision": 0.375,
+              "recall": 1.0,
+              "f1": 0.545455,
+              "support": 6
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.666667,
+              "recall": 1.0,
+              "f1": 0.8,
+              "support": 2
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 20
+            }
+          },
+          "confusionMatrix": [
+            [
+              32,
+              0,
+              8,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              6,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              19,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 4,
+          "nonPlayerTracks": 11,
+          "nonPlayerTeamObservations": 139,
+          "nonPlayerTeamTrackRate": 0.363636,
+          "playerObservations": 4348,
+          "playerTeamObservations": 4122,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
+        },
+        "samsunspor-trabzonspor-2025": {
+          "tracks": 36,
+          "macroF1": 0.174545,
+          "perClass": {
+            "player": {
+              "precision": 0.857143,
+              "recall": 0.888889,
+              "f1": 0.872727,
+              "support": 27
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 2
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 6
+            }
+          },
+          "confusionMatrix": [
+            [
+              24,
+              1,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              2,
+              0,
+              0,
+              0,
+              1,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 0,
+          "nonPlayerTracks": 3,
+          "nonPlayerTeamObservations": 0,
+          "nonPlayerTeamTrackRate": 0.0,
+          "playerObservations": 1064,
+          "playerTeamObservations": 1044,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "samsunspor-fenerbahce-2025": {
+          "tracks": 36,
+          "macroF1": 0.498889,
+          "perClass": {
+            "player": {
+              "precision": 0.52,
+              "recall": 0.65,
+              "f1": 0.577778,
+              "support": 20
+            },
+            "goalkeeper": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 2
+            },
+            "referee": {
+              "precision": 0.142857,
+              "recall": 1.0,
+              "f1": 0.25,
+              "support": 1
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.666667,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 12
+            }
+          },
+          "confusionMatrix": [
+            [
+              13,
+              0,
+              6,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 4,
+          "nonPlayerTeamObservations": 59,
+          "nonPlayerTeamTrackRate": 0.5,
+          "playerObservations": 2150,
+          "playerTeamObservations": 2150,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
+        },
+        "france-allemagne-2018": {
+          "tracks": 36,
+          "macroF1": 0.504559,
+          "perClass": {
+            "player": {
+              "precision": 0.730769,
+              "recall": 0.904762,
+              "f1": 0.808511,
+              "support": 21
+            },
+            "goalkeeper": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 1
+            },
+            "referee": {
+              "precision": 0.555556,
+              "recall": 1.0,
+              "f1": 0.714286,
+              "support": 5
+            },
+            "staff": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "ball_boy": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 0
+            },
+            "other": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "support": 1
+            },
+            "unknown": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 8
+            }
+          },
+          "confusionMatrix": [
+            [
+              19,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              5,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              7,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ]
+          ],
+          "unknown": 0,
+          "unknownRate": 0.0,
+          "nonPlayerTeamTracks": 2,
+          "nonPlayerTracks": 7,
+          "nonPlayerTeamObservations": 80,
+          "nonPlayerTeamTrackRate": 0.285714,
+          "playerObservations": 2198,
+          "playerTeamObservations": 1972,
+          "rejectedPlayerTeamObservations": 0,
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
+        }
+      }
+    }
+  },
+  "selectedOnDev": "dinov2"
+}

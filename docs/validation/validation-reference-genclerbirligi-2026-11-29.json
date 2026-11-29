@@ -1,0 +1,344 @@
+{
+  "status": "rejected",
+  "criteria": {
+    "minimumAcceptedShare": 0.6,
+    "maximumImplausibleSpeedShare": 0.1
+  },
+  "analysisSignature": {
+    "sourceSha256": "d9576baf59ff5728fd4e0062e864e62dc37eb0f1d78183805b08206a64ff08d6",
+    "weights": {
+      "ball": "678fbad05134f19c5094cb8d273812ec9c6691228180d46832551ecf99ed2912",
+      "pitch": "28f68f7c4056d6d9b137efd2e7ab5f3c494039380c63831649126ced25628b36",
+      "players": "75b09c377fbf9d0791d23f6cfb689f5aed6eaa43a6818bd1fb884cf7507fffaf",
+      "pnlcalib-keypoints": "7ea78fa76aaf94976a8eca428d6e3c59697a93430cba1a4603e20284b61f5113",
+      "pnlcalib-lines": "d72f4ed71734a2e3df9fa084f666e9b8adaef21bf69bac8952d6d3f970ff7455"
+    },
+    "implementation": {
+      "calibration": "fae6c243b32cf50cde4a68889b67aab4b428d539e61ff631bace43beeca1faef",
+      "chunk_storage": "737a27ce3cd4e48e0fd747cf4003f396516bd03968c86d0c30c7a1869d9b9c4f",
+      "contract": "f54146266ac9ccb0f3e37877ea6aed368aff8ddf419ec83c878f184b72e029f8",
+      "detection": "073e58f5be5faa9a23643e0e807f72ebe2b594d7e7aed37491305624c3345bfa",
+      "identity": "b66917de16ef8f20e68c4a605f46aed61b683c375f9aea666884c22b0f8c828d",
+      "incremental_pipeline": "ccbefa28702215915d306d51706f5fa4ca48f46be68f8329d92d197a798ef9e1",
+      "line_alignment": "8680bae3fbe9d7125b47824e551930b2f2b5ebecd4add8b35bf16e17a1a0c3a4",
+      "pipeline": "4689d686e4b8212860fb8f8d58a62f472eddcb8ab3c6a2cdbea95c1318a14c1c",
+      "pnlcalib": "2da64318f9c2eecb99b2836167b7d4db4f934330d723cdf08ada1f3f850fe062",
+      "reference_calibration": "851202109334d20505d9552cb2e08589392e3cb8c8669c995152dc02656048de",
+      "role_evidence": "c534f1177e03936a9444dc26399c7d80849dfce09ca181c0415c9276a64b10a6",
+      "streaming_teams": "8cceda072d39b315665819f82a5815dcac53b8b07984edd5723beb40fded2521",
+      "teams": "19a676b2c9a0c5484773c28a715767c68e30ca9db73b89e214aad0561b3b9216",
+      "tracking": "bcf0024ba6fcc9b7b0e814c721d4c322d3c8b99ef6b1c481ba2714feaefcf7d2"
+    },
+    "versions": {
+      "numpy": "2.4.6",
+      "opencv-python": "4.14.0.94",
+      "scenedetect": "0.7.3",
+      "scikit-learn": "1.6.1",
+      "supervision": "0.31.7",
+      "torch": "2.14.1+cu126",
+      "trackers": "2.7.0",
+      "transformers": "5.13.0",
+      "ultralytics": "8.4.215",
+      "umap-learn": "0.6.0"
+    },
+    "settings": {
+      "calibration_method": "pnlcalib",
+      "chunk_seconds": 10,
+      "max_seconds": null,
+      "reject_touchline_teams": false,
+      "seed": 0,
+      "target_fps": 12.5,
+      "team_backbone": "siglip",
+      "team_fit_seconds": 30,
+      "use_ball_model": true
+    }
+  },
+  "metrics": {
+    "calibration": {
+      "calibratedShare": 0.54,
+      "failureReasons": {
+        "lines-misaligned": 147,
+        "lines-not-visible": 4,
+        "pnlcalib-no-camera": 22
+      },
+      "medianAlignment": 0.591,
+      "medianFitErrorM": 0.036,
+      "medianFitErrorPx": 0.95,
+      "medianHoldoutErrorM": null,
+      "medianHoldoutErrorPx": null,
+      "medianKeypoints": 844.0,
+      "p10Alignment": 0.526,
+      "p90HoldoutErrorM": null,
+      "p90HoldoutErrorPx": null,
+      "rejectedMeasurementShare": 0.0,
+      "source": "pnlcalib"
+    },
+    "detection": {
+      "ballFrameShare": 0.766,
+      "frames": 376,
+      "peoplePerFrame": {
+        "goalkeeper": 0.88,
+        "player": 10.84,
+        "referee": 5.4
+      }
+    },
+    "identity": {
+      "checked": true,
+      "contacts": 73,
+      "crowded": 46,
+      "decidable": 3,
+      "splits": 0,
+      "swaps": 0,
+      "truncated": false,
+      "uncertainSeconds": 0
+    },
+    "positions": {
+      "implausibleSpeedShare": 0.224,
+      "medianSpeed": 4.44,
+      "outsidePitchShare": 0.005,
+      "placedShare": 0.532
+    },
+    "processing": {
+      "analysedFrames": 376,
+      "analysedFramesPerSecond": 0.68,
+      "device": "cuda:0",
+      "identitySeconds": 17.11,
+      "peakGpuMb": 2199,
+      "peakRamMb": 2409,
+      "pipelineFramesPerSecond": 0.59,
+      "processingSeconds": 635.52,
+      "seconds": {
+        "frames": 550.15,
+        "models": 14.8,
+        "teams": 70.57
+      },
+      "slowdown": 25.39,
+      "videoFramesPerSecond": 30.0,
+      "videoSeconds": 25.033
+    },
+    "teams": {
+      "knownTeamShare": 0.985,
+      "medianMajorityShare": 0.867,
+      "tracksByTeam": {
+        "0": 5,
+        "1": 51,
+        "None": 10
+      }
+    },
+    "tracking": {
+      "fragmentation": 2.01,
+      "medianTrackSeconds": 4.07,
+      "shortTrackShare": 0.217,
+      "shots": 2,
+      "tracks": 106,
+      "tracksByRole": {
+        "goalkeeper": 3,
+        "player": 63,
+        "referee": 40
+      }
+    }
+  },
+  "lineCheck": {
+    "bundle": "genclerbirligi-private",
+    "summary": {
+      "sampledFrames": 26,
+      "acceptedShare": 0.462,
+      "analysedFrames": 376,
+      "scoredFrames": 12,
+      "medianAlignment": 0.646,
+      "medianPrecision": 0.908,
+      "medianRecall": 0.497,
+      "falseAcceptedShare": 0.0
+    },
+    "frames": [
+      {
+        "time": 0.0,
+        "accepted": false
+      },
+      {
+        "time": 1.0,
+        "accepted": false
+      },
+      {
+        "time": 2.0,
+        "accepted": false
+      },
+      {
+        "time": 3.0,
+        "accepted": false
+      },
+      {
+        "time": 4.0,
+        "accepted": false
+      },
+      {
+        "time": 5.0,
+        "accepted": true,
+        "points": 631,
+        "precision": 0.9445324881141046,
+        "recall": 0.5821030601278353,
+        "alignment": 0.7202966711400648,
+        "medianDistancePx": 0.0,
+        "bestConfusion": 0.4599685738053424,
+        "confused": false
+      },
+      {
+        "time": 6.0,
+        "accepted": false
+      },
+      {
+        "time": 7.0,
+        "accepted": false
+      },
+      {
+        "time": 8.0,
+        "accepted": true,
+        "points": 640,
+        "precision": 0.9,
+        "recall": 0.5849346184541715,
+        "alignment": 0.7090428764557779,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.514764094685949,
+        "confused": false
+      },
+      {
+        "time": 9.0,
+        "accepted": false
+      },
+      {
+        "time": 10.0,
+        "accepted": true,
+        "points": 729,
+        "precision": 0.8751714677640604,
+        "recall": 0.412397678797894,
+        "alignment": 0.5606202708720746,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.3508144789437631,
+        "confused": false
+      },
+      {
+        "time": 11.0,
+        "accepted": true,
+        "points": 693,
+        "precision": 0.7994227994227994,
+        "recall": 0.4220221994216957,
+        "alignment": 0.5524181087145468,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.45235639511747466,
+        "confused": false
+      },
+      {
+        "time": 12.0,
+        "accepted": true,
+        "points": 652,
+        "precision": 0.9049079754601227,
+        "recall": 0.43232571403501074,
+        "alignment": 0.5851108743371175,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.3976437423657941,
+        "confused": false
+      },
+      {
+        "time": 13.0,
+        "accepted": false
+      },
+      {
+        "time": 14.0,
+        "accepted": true,
+        "points": 676,
+        "precision": 0.9215976331360947,
+        "recall": 0.4622075990444855,
+        "alignment": 0.615649398327073,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.4649854479483561,
+        "confused": false
+      },
+      {
+        "time": 15.0,
+        "accepted": true,
+        "points": 718,
+        "precision": 0.8635097493036211,
+        "recall": 0.4196236898598308,
+        "alignment": 0.5647879420381392,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.4309582369612666,
+        "confused": false
+      },
+      {
+        "time": 16.0,
+        "accepted": false
+      },
+      {
+        "time": 17.0,
+        "accepted": true,
+        "points": 657,
+        "precision": 0.9101978691019786,
+        "recall": 0.5233227471218738,
+        "alignment": 0.6645558409025935,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.5201082765998869,
+        "confused": false
+      },
+      {
+        "time": 18.0,
+        "accepted": true,
+        "points": 587,
+        "precision": 0.879045996592845,
+        "recall": 0.5452153695545766,
+        "alignment": 0.67300763649055,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.469653702690481,
+        "confused": false
+      },
+      {
+        "time": 19.0,
+        "accepted": true,
+        "points": 660,
+        "precision": 0.9378787878787879,
+        "recall": 0.6008349844324936,
+        "alignment": 0.7324434174242503,
+        "medianDistancePx": 0.0,
+        "bestConfusion": 0.49358290995680526,
+        "confused": false
+      },
+      {
+        "time": 20.0,
+        "accepted": true,
+        "points": 656,
+        "precision": 0.9283536585365854,
+        "recall": 0.6147477360931436,
+        "alignment": 0.7396834866008203,
+        "medianDistancePx": 0.9549999833106995,
+        "bestConfusion": 0.4460899134954225,
+        "confused": false
+      },
+      {
+        "time": 21.0,
+        "accepted": true,
+        "points": 674,
+        "precision": 0.9436201780415431,
+        "recall": 0.47096676889045297,
+        "alignment": 0.6283300539085548,
+        "medianDistancePx": 0.0,
+        "bestConfusion": 0.356909594263176,
+        "confused": false
+      },
+      {
+        "time": 22.0,
+        "accepted": false
+      },
+      {
+        "time": 23.0,
+        "accepted": false
+      },
+      {
+        "time": 24.0,
+        "accepted": false
+      },
+      {
+        "time": 25.0,
+        "accepted": false
+      }
+    ]
+  }
+}

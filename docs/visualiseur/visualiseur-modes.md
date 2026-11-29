@@ -8,14 +8,10 @@ interruption et reprise. Les deux modes passent par le même moteur : `PagedTrac
 synchronisation `requestVideoFrameCallback`, les annotations, le terrain 3D en WebGPU dans la vidéo,
 le placement automatique et la sélection. Seule la source des données change.
 
-**Mise à jour du 25 novembre :** le catalogue propose maintenant un extrait réel France–Allemagne
-2018, crédité sous CC BY-SA 4.0, puis la démonstration synthétique de 36 s. Les anciens résultats
-et scénarios synthétiques ci-dessous restent datés ; le [rapport de la vidéo réelle](visualiseur-demos-reelles.md)
-décrit la nouvelle entrée, ses droits, l'analyse réellement exécutée et ses limites de vitesse.
-
-**Statut :** branche `feature/visualiseur-match` (PR #15), hors de la version évaluée. La démonstration
-est **prête pour GitHub Pages, mais pas publiée** : Pages publie `main`, et la PR #15 n'est pas fusionnée.
-L'application AR n'est pas modifiée.
+**Catalogue actuel.** Aucun match de référence validé. Six clips réels sous CC BY-SA 4.0 et une simulation
+sont conservés comme [fixtures de test](../../tests/fixtures/archive-demo/), avec leurs licences et
+[résultats historiques](visualiseur-demos-reelles.md). La constitution du site vérifie le catalogue, qui
+est livré vide. Les résultats historiques ci-dessous décrivent les parcours d'export et de test.
 
 Architecture du visualiseur : [visualiseur-match.md](visualiseur-match.md). Analyse par segments et
 reprise : [analyse-incrementale.md](analyse-incrementale.md). Installation : [analysis/README.md](../../analysis/README.md).
@@ -56,10 +52,9 @@ aussi le joueur sélectionné, la qualité, les limites, la légende et les info
 
 ## 2. Démonstration publique
 
-### Contenu publié : un match synthétique
+### Fixture de test : un match synthétique
 
-Les vidéos réelles disponibles ne sont pas redistribuables (partie 6). La démonstration publiée est donc
-**synthétique** : `python -m football_analysis demo` (`demo_match.py`) simule une rencontre, filme-la
+La fixture **synthétique** est générée par `python -m football_analysis demo` (`demo_match.py`), qui simule une rencontre, la filme
 avec une caméra de diffusion virtuelle, puis écrit des annotations qui décrivent exactement ce que la
 vidéo montre.
 

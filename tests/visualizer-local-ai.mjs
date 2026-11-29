@@ -86,7 +86,20 @@ async function freePort() {
  */
 async function waitState(page, wanted, timeout = 900000) {
   const started = Date.now();
-  await page.waitForFunction((value) => document.body.dataset.connection === value, wanted, { timeout });
+  try {
+    await page.waitForFunction((value) => document.body.dataset.connection === value, wanted, { timeout });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      mode: document.body.dataset.mode,
+      connection: document.body.dataset.connection,
+      status: document.getElementById('job-status')?.textContent,
+      help: document.getElementById('mode-help')?.textContent,
+      pitch: document.getElementById('pitch-view')?.textContent,
+      analysis: window.__matchVisualizer?.currentAnalysis,
+    })).catch((failure) => ({ diagnosticUnavailable: failure.message }));
+    const errors = (await page.pageErrors().catch(() => [])).slice(-4).map((failure) => failure.message);
+    throw new Error(`État « ${wanted} » non atteint après ${timeout} ms : ${JSON.stringify({ state, errors })}`, { cause: error });
+  }
   return Date.now() - started;
 }
 

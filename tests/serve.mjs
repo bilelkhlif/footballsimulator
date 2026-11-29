@@ -35,7 +35,7 @@ const MIME_TYPES = {
 
 /**
  * Démarre un serveur statique.
- * @param {{root?: string, port?: number, basePath?: string}} [options]
+ * @param {{root?: string, port?: number, basePath?: string, demoFixtures?: boolean}} [options]
  *   root : dossier servi ; port : 0 pour un port libre ;
  *   basePath : sous-chemin de l'application, par exemple « /footballsimulator/ ».
  * @returns {Promise<{url: string, close: () => Promise<void>, setLatency: (ms: number, options?: {only?: string[]}) => void,
@@ -48,7 +48,7 @@ const MIME_TYPES = {
  * @date 2026-11-09
  * @role Tests — serveur statique local
  */
-export function startServer({ root = REPO_ROOT, port = 0, basePath = '/' } = {}) {
+export function startServer({ root = REPO_ROOT, port = 0, basePath = '/', demoFixtures = false } = {}) {
   root = fs.realpathSync(root);
   let latencyMs = 0;
   /** Fichiers retardés (chemins relatifs à l'application), ou null pour tous. */
@@ -101,7 +101,8 @@ export function startServer({ root = REPO_ROOT, port = 0, basePath = '/' } = {})
       response.end(overrides.get(relative));
       return;
     }
-    let file = path.join(root, relative);
+    const demoFixture = demoFixtures && (relative === 'demo/index.json' || relative.startsWith('demo/matches/'));
+    let file = demoFixture ? path.join(root, 'tests/fixtures/archive-demo', relative.slice(5)) : path.join(root, relative);
     const boundary = path.relative(path.resolve(root), path.resolve(file));
     if (boundary === '..' || boundary.startsWith(`..${path.sep}`) || path.isAbsolute(boundary)) {
       response.writeHead(403).end();

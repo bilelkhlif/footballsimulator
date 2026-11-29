@@ -2,7 +2,8 @@
 
 Ce document explique deux constats faits le 25 novembre 2026 sur les vidéos réelles du visualiseur,
 et ce qui a été changé dans le code pour y répondre. Tous les chiffres viennent des analyses GPU
-exportées dans `demo/matches/` (fichiers `manifest.json` et `SOURCE.md`) ou d'un rejeu décrit plus bas.
+conservées dans les [exports archivés](../../tests/fixtures/archive-demo/matches/) (fichiers
+`manifest.json` et `SOURCE.md`) ou d'un rejeu décrit plus bas.
 
 ## 1. Constat : 70,6 % de déplacements invraisemblables sur France–Allemagne
 
@@ -93,7 +94,7 @@ mètres. Aucune mesure interne ne pouvait le révéler ; le contrôle visuel l'a
 
 ## 4. Réponse : verdict affiché, positions masquées, référence possible
 
-- **Verdict du contrôle visuel dans le catalogue** (`calibrationCheck` de `demo/index.json`) :
+- **Verdict du contrôle visuel dans l'ancien catalogue** (`calibrationCheck` du [catalogue archivé](../../tests/fixtures/archive-demo/index.json)) :
   `approximate` pour Altınordu, `rejected` pour France–Allemagne, le Brésil et les trois vidéos du
   26 novembre, `exact` pour la vidéo synthétique. Le contrôle des équipes a son propre verdict
   (`teamCheck`, [visualiseur-demos-reelles.md](visualiseur-demos-reelles.md)). Le verdict et sa raison s'affichent sur la carte de la galerie et dans « Qualité de

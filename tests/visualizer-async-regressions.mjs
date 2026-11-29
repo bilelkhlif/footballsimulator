@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 /** Données synthétiques publiques déjà utilisées par la suite du visualiseur. */
 const FIXTURE = JSON.parse(readFileSync(new URL('./fixtures/visualizer/match-synthetique.tracking.json', import.meta.url), 'utf8'));
 const LOCAL_VIDEO = readFileSync(new URL('./fixtures/visualizer/match-synthetique.webm', import.meta.url));
-const DEMO_VIDEO = readFileSync(new URL('../demo/matches/match-synthetique/video.mp4', import.meta.url));
+const DEMO_VIDEO = readFileSync(new URL('./fixtures/archive-demo/matches/match-synthetique/video.mp4', import.meta.url));
 
 /**
  * Réponse gardée en attente jusqu'au changement de mode, puis libérée par le test.

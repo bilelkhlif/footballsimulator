@@ -640,5 +640,15 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
 | Retours d’évaluation (PR #16) | 330/330 (rapporté) | Exigences du professeur transmises ; fusion autorisée |
 | Espaces de coaching (PR #17) | 369/369 (rapporté) | Demande, revue finale exigée, fusion autorisée |
 | Interface verre et démonstrations réelles (25 novembre) | voir `docs/dossier-evaluation.md` | Consignes et interdits fixés ; fusion conditionnée aux vérifications |
+| Banc de rôles et retrait de la galerie (29 novembre) | [Banc et vérifications](docs/visualiseur/visualiseur-banc-roles.md) | Bilel Khlif a fixé les exigences et réservé la relecture humaine, la fusion et le déploiement |
+
+**Banc de reconnaissance des rôles, 29 novembre 2026.** Bilel Khlif a demandé une comparaison entre
+matchs, le retrait des vidéos publiques non validées et la séparation entre démonstration et stress-test.
+OpenAI Codex a effectué l'audit des licences et écrit `analysis/validation/benchmark_roles.py`,
+`analysis/validation/benchmark_roles_qwen.py` et les tests du banc. Il a annoté les planches, mesuré
+les candidats sur RTX 2050, archivé les exports et vérifié la galerie vide.
+Ces annotations portent le nom de l'assistant. Aucune validation humaine ni physique de cette étape
+n'est consignée. Les sources, crédits et mesures historiques des vidéos restent dans les
+[fixtures](tests/fixtures/archive-demo/) et le [registre des médias](demo/media-licenses.json).
 
 **État de validation matérielle au 17 novembre 2026 :** rendu 3D WebGPU vérifié sur le PC ASUS TUF A15 ; parcours AR WebGPU vérifié en émulation, interaction tactique du sprint 5 et séquence animée du sprint 6 comprises ; AR rendue en WebGPU vérifiée sur un téléphone, le TECNO POVA 6 Pro 5G (essai physique réussi) ; AR sur Galaxy S10e vérifiée uniquement dans le mode de test WebGL. Aucune validation physique des sprints 4, 5 et 6 n’est consignée à cette date : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde restent à mesurer sur téléphone (`docs/validation/recette.md`). Les résultats automatisés ci-dessus proviennent du journal de développement.

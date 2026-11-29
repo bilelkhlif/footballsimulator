@@ -1,5 +1,9 @@
 # Validation des équipes, 17 novembre 2026
 
+Pour reproduire la reconnaissance des rôles par trajectoire avec séparation par match, suivre le
+[banc du 29 novembre](../../docs/visualiseur/visualiseur-banc-roles.md). Les résultats des équipes
+ci-dessous constituent une expérience distincte.
+
 `team-audit.json` contient des étiquettes de maillots, sans image ni vidéo. Elles ont été lues
 visuellement avec l'assistant de développement, sans consulter les équipes prédites. Ce ne sont
 pas des annotations officielles, ni un banc d'essai indépendant de la Bundesliga.

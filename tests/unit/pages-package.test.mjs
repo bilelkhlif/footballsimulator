@@ -46,7 +46,7 @@ function importsOf(source) {
 test('la préparation Pages contient la coquille et tout le visualiseur, sans serveur, poids ou données privées', () => {
   const output = preparePages();
   try {
-    for (const file of [...readAppShell(), 'visualizer.html', 'demo/index.json', 'demo/matches/match-synthetique/video.mp4', 'THIRD_PARTY_NOTICES.md',
+    for (const file of [...readAppShell(), 'visualizer.html', 'demo/index.json', 'THIRD_PARTY_NOTICES.md',
       'LICENSING.md', 'REUSE.toml', 'LICENSES/AGPL-3.0-only.txt', 'LICENSES/MIT.txt', 'LICENSES/LicenseRef-Equipe-Droits-Reserves.txt']) {
       assert.ok(existsSync(path.join(output, file)), file);
     }
@@ -59,11 +59,8 @@ test('la préparation Pages contient la coquille et tout le visualiseur, sans se
     }
     const files = listFiles(output);
     assert.deepEqual(files.filter((file) => /\.(?:pt|pth|onnx|safetensors|sqlite3?|db)$/i.test(file)), [], 'aucun poids ni base');
-    // Vidéos publiées : celles du registre des droits relus, plus la démonstration synthétique générée.
-    const reviewed = Object.keys(JSON.parse(readFileSync(path.join(REPO_ROOT, 'demo/media-licenses.json'), 'utf8')).matches);
-    assert.deepEqual(files.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)),
-      [...reviewed, 'match-synthetique'].map((id) => `demo/matches/${id}/video.mp4`).sort(),
-      'seules les vidéos publiques relues sont publiées');
+    assert.deepEqual(JSON.parse(readFileSync(path.join(output, 'demo/index.json'), 'utf8')).matches, []);
+    assert.deepEqual(files.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)), [], 'aucune vidéo de test publiée');
     assert.throws(() => preparePages({ output }), /existe déjà/);
   } finally {
     assert.ok(output.startsWith(path.join(os.tmpdir(), 'football-pages-preview-')));
@@ -91,6 +88,7 @@ test('la préparation refuse une vidéo approuvée dont les octets ont changé',
   const output = path.join(root, 'site');
   try {
     cpSync(path.join(REPO_ROOT, 'demo'), path.join(root, 'demo'), { recursive: true });
+    cpSync(path.join(REPO_ROOT, 'tests/fixtures/archive-demo'), path.join(root, 'demo'), { recursive: true });
     writeFileSync(path.join(root, 'demo/matches/france-allemagne-2018/video.mp4'), 'modified');
     assert.throws(() => preparePages({ root, output }), /Octets média différents/);
     assert.equal(existsSync(output), false);
@@ -103,6 +101,7 @@ test('un clip privé non déclaré dans un export ou dans demo ne rejoint jamais
   const root = preparePages();
   let output;
   try {
+    cpSync(path.join(REPO_ROOT, 'tests/fixtures/archive-demo'), path.join(root, 'demo'), { recursive: true });
     writeFileSync(path.join(root, 'demo/private-broadcast.mp4'), 'private');
     writeFileSync(path.join(root, 'demo/matches/france-allemagne-2018/private-broadcast.mp4'), 'private');
     output = preparePages({ root });

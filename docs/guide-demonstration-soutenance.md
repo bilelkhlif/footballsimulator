@@ -35,9 +35,9 @@ jamais d'un seul appareil ni du réseau.
 | 14 | 0:30 | Toucher un bouton du DOM Overlay, puis « Quitter l'AR » | `beforexrselect` : un bouton n'atteint pas la scène | Vue 3D restaurée, tactique conservée | — |
 | 15 | 0:45 | Mode avion, recharger | Service Worker à version de contenu (§2.3, §4.3) | Application démarrée hors-ligne | Montrer le test « coquille rechargée hors ligne » |
 | 16 | 0:30 | `?diagnostics` | Images par seconde, temps CPU, appels de dessin | Panneau de mesures | Citer le banc : 62,5 images/s en AR émulée (indicatif) |
-| 17 | 1:30 | Rail : « Analyse de match (Bêta) » → galerie, Samsunspor–Altınordu | Vraie vidéo CC BY-SA, analysée sur GPU ; terrain 3D synchronisé ; vitesses exploratoires | Joueurs placés sur le terrain 3D, sélection d'un joueur | Démo synthétique de la galerie |
-| 18 | 1:00 | Ouvrir Samsunspor–Trabzonspor | Équipes rouge et blanc contre bleu ciel séparées sur la vidéo (93 % des observations classées, 3 erreurs au contrôle visuel) ; calibration fausse : positions masquées plutôt que fausses | Joueurs colorés par équipe sur la vidéo, terrain 3D vide avec l'avertissement | France–Allemagne ; [visualiseur-demos-reelles.md](visualiseur/visualiseur-demos-reelles.md) |
-| 19 | 1:00 | Panneau « Qualité de l'analyse » | Stabilisation : 70,6 % → 11,2 % de déplacements invraisemblables, mêmes détections | Indicateurs et limites affichés | Tableau du document de stabilisation |
+| 17 | 1:30 | Rail : « Analyse de match (Bêta) », puis « Analyser ma vidéo » | La galerie est vide tant qu'aucun extrait ne satisfait les critères | Le serveur local affiche une analyse préparée sur un clip autorisé | Montrer le protocole et les résultats dans le [banc de rôles](visualiseur/visualiseur-banc-roles.md) |
+| 18 | 1:00 | Lire l'analyse locale et déplacer la tête de lecture | Le suivi et le terrain 3D suivent la vidéo quand la calibration est acceptée | Les annotations suivent la recherche temporelle | Ouvrir les [résultats historiques sur des clips réels](visualiseur/visualiseur-demos-reelles.md) |
+| 19 | 1:00 | Panneau « Qualité de l'analyse » | Interpréter les indicateurs et leurs limites sur le clip choisi | Indicateurs et limites affichés | Tableau du document de stabilisation |
 | 20 | 2:00 | Dossier d'évaluation, matrice de conformité, tests | 54 exigences tracées ; ce qui reste demande un téléphone ; ATTRIBUTION.md et contributions | [dossier-evaluation.md](dossier-evaluation.md) ouvert | Captures de `docs/images/glass/` |
 
 ## Ce qu'il ne faut pas affirmer
@@ -45,8 +45,8 @@ jamais d'un seul appareil ni du réseau.
 - Que l'AR de la version actuelle a été validée sur téléphone : seules des versions antérieures l'ont été
   (12 et 14 novembre). Les essais P0 à P12 de [recette.md](validation/recette.md) restent à faire.
 - Que les vitesses et distances du visualiseur sont des mesures sportives : aucune vérité terrain.
-- Que le classement des équipes est validé : il a été contrôlé visuellement par l'assistant IA, et les
-  équipes de Samsunspor–Altınordu, la démonstration ouverte par défaut, sont fausses (verdict affiché).
+- Que les rôles et le classement des équipes sont validés : les annotations du banc ont été faites
+  par l'assistant, et les équipes de l'ancien export Samsunspor–Altınordu comportent des erreurs.
 - Qu'Iyed Rachdi ou Ghassen Dalleji ont réalisé une partie précise sans leur confirmation
   ([matrice des contributions](matrice-contributions-academiques.md)).
 
