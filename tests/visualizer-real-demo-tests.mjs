@@ -22,7 +22,8 @@ export async function testRealDemo(browser, urls, record) {
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     try {
       await page.goto(`${url}visualizer.html`);
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window && document.getElementById('match-video').readyState >= 2);
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && window.__matchVisualizer.snapshot().webgpu && document.getElementById('match-video').readyState >= 2);
       const initial = await page.evaluate(() => ({ ...window.__matchVisualizer.snapshot(),
         credit: document.querySelector('.vz-media-credit')?.textContent,
         links: [...document.querySelectorAll('.vz-media-credit a')].map((link) => link.href) }));

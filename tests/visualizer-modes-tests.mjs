@@ -193,6 +193,7 @@ async function testDemoMode(browser, subPathUrl, record) {
     });
 
     await step(record, 'lecture de la vidéo, annotations et terrain 3D en WebGPU', async () => {
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu);
       await page.evaluate(() => document.getElementById('match-video').play());
       await page.waitForFunction(() => document.getElementById('match-video').currentTime > 2, null, { timeout: 15000 });
       await page.evaluate(() => document.getElementById('match-video').pause());
@@ -500,7 +501,8 @@ async function testDemoUnderServiceWorker(browser, url, record) {
       await page.waitForFunction(() => document.body.classList.contains('is-ready')
         && navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.mjs'), null, { timeout: 30000 });
       await page.goto(`${url}visualizer.html?demo=${DEMO_ID}`);
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 30000 });
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && window.__matchVisualizer.snapshot().webgpu, null, { timeout: 30000 });
       const controlled = await page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? null);
       await page.evaluate(() => document.getElementById('match-video').play());
       await page.waitForFunction(() => document.getElementById('match-video').currentTime > 1, null, { timeout: 15000 });
@@ -725,7 +727,8 @@ export async function testVisualizerGpuReset(launch, url, record) {
     const cdp = await browser.newBrowserCDPSession();
     await step(record, 'processus GPU perdu : terrain 3D arrêté avec un message', async () => {
       await page.goto(`${url}visualizer.html?demo=${DEMO_ID}`);
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 30000 });
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && window.__matchVisualizer.snapshot().webgpu, null, { timeout: 30000 });
       const before = await seekDemo(page, 250);
       await cdp.send('Browser.crashGpuProcess');
       await page.waitForFunction(() => window.__matchVisualizer.snapshot().gpuLost, null, { timeout: 15000 });
@@ -819,7 +822,8 @@ export async function testVisualizerGpuReset(launch, url, record) {
     });
     await step(record, 'processus GPU perdu : après rechargement de la page, terrain 3D de retour', async () => {
       await page.reload();
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 30000 });
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && window.__matchVisualizer.snapshot().webgpu, null, { timeout: 30000 });
       const state = await seekDemo(page, 300);
       return [state.webgpu && !state.gpuLost && state.displayedFrame === 300 && state.overlay?.placed >= 5,
         `WebGPU ${state.webgpu}, image ${state.displayedFrame}, ${state.overlay?.placed} posés`];
@@ -850,4 +854,40 @@ export async function testVisualizerModes(browser, urls, record) {
   await testDemoUnderServiceWorker(browser, urls.subPath, record);
   await testAcademicNavigation(browser, urls.subPath, record);
   await testRailEntry(browser, urls.subPath, record);
+  await testPendingGpu(browser, urls.subPath, record);
+}
+
+/**
+ * Un adaptateur WebGPU en attente ne bloque pas la vidéo. Après sa réponse, le terrain se remplit.
+ * @responsable Bilel Khlif
+ * @date 2026-11-29
+ * @role Tests de bout en bout — démarrage du visualiseur avec pilote lent
+ */
+async function testPendingGpu(browser, url, record) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const gpu = navigator.gpu;
+      if (!gpu) return;
+      const requestAdapter = gpu.requestAdapter.bind(gpu);
+      const pending = new Promise((resolve) => { window.releaseAdapter = resolve; });
+      Object.defineProperty(gpu, 'requestAdapter', { value: (...args) => pending.then(() => requestAdapter(...args)) });
+    });
+    await step(record, 'pilote en attente : la vidéo démarre, puis la 3D rejoint le suivi', async () => {
+      await page.goto(`${url}visualizer.html?demo=match-synthetique`);
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && document.querySelector('#match-video').readyState >= 2, null, { timeout: 10000 });
+      await page.click('#play');
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().currentTime > 0.5);
+      const pending = await page.evaluate(() => !window.__matchVisualizer.snapshot().webgpu && typeof window.releaseAdapter === 'function');
+      await page.evaluate(() => window.releaseAdapter());
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu
+        && window.__matchVisualizer.snapshot().overlay?.placed > 0);
+      const id = await page.evaluate(() => window.__matchVisualizer.snapshot().analysis);
+      return [pending && id === 'match-synthetique', 'lecture avant la réponse du pilote, même analyse après la réponse'];
+    });
+  } finally {
+    await context.close();
+  }
 }

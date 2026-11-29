@@ -67,6 +67,7 @@ La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la d
 | `--teams siglip` ou `--teams clip` | Modèle de plongements des équipes : SigLIP (Apache-2.0, par défaut, comme Roboflow) ou CLIP ViT-L/14 (réservé à la recherche par sa fiche) |
 | `--teams couleur` | Équipes d'après la couleur du maillot, en trois groupes dont le plus petit (arbitres) reste sans équipe ; à choisir par vidéo et à contrôler sur planche (une équipe coupée par l'ombre au soleil peut former ce groupe) |
 | `--calibration pnlcalib --pnlcalib-dir <dossier>` | Calibration par PnLCalib (points et lignes), chaque image contrôlée sur les lignes visibles ; points clés de Roboflow par défaut. Voir ci-dessous |
+| `--reject-touchline-teams` | Essai réservé à la calibration automatique PnLCalib. Suspend l'attribution d'une équipe après des observations répétées hors des lignes validées. [Mesures et limites](../docs/visualiseur/visualiseur-audit-roles.md). |
 | `--no-ball-model` | Sans le modèle dédié au ballon : plus rapide, ballon moins souvent trouvé |
 | `--device cpu` | Force le processeur |
 | `--max-seconds 20` | N'analyse que le début |

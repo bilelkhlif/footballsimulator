@@ -160,7 +160,7 @@ class MatchVisualizer {
   }
 
   /**
-   * Démarre : terrain 3D en WebGPU, mise en page, mode (démonstration ou serveur local), boucle de rendu.
+   * Démarre la lecture et le terrain 3D indépendamment : le pilote peut tarder après une perte GPU.
    * @responsable Bilel Khlif
    * @date 2026-11-17
    * @role Visualiseur de match — application
@@ -169,8 +169,24 @@ class MatchVisualizer {
     this.#bindInterface();
     this.layout();
     new ResizeObserver(() => this.layout()).observe(this.stage);
+    this.frame.on('resize', (rect) => this.overlay?.resize(rect.width, rect.height - byId('pitch-panel-bar').offsetHeight));
+    this.#watchFrames();
+    requestAnimationFrame(() => this.#loop());
+    await Promise.all([this.#startOverlay(), this.#initialMode()]);
+  }
+
+  /**
+   * Initialise la 3D dès que WebGPU répond. La vidéo et les annotations continuent entre-temps.
+   * @responsable Bilel Khlif
+   * @date 2026-11-29
+   * @role Visualiseur de match — initialisation WebGPU indépendante
+   */
+  async #startOverlay() {
     try {
       this.overlay = await OverlayPitch.create(byId('pitch-view'), (id) => this.select(id));
+      if (this.store) {
+        this.overlay.setTeams(this.store.teams);
+      }
       this.overlay.resize(byId('pitch-view').clientWidth, byId('pitch-view').clientHeight);
       this.overlay.renderer.onDeviceLost = (info) => this.#stopOverlay(info);
     } catch (error) {
@@ -178,10 +194,6 @@ class MatchVisualizer {
         + 'ouvrez la page dans Chrome ou Edge à jour.';
       console.error(error);
     }
-    this.frame.on('resize', (rect) => this.overlay?.resize(rect.width, rect.height - byId('pitch-panel-bar').offsetHeight));
-    this.#watchFrames();
-    requestAnimationFrame(() => this.#loop());
-    await this.#initialMode();
   }
 
   /**

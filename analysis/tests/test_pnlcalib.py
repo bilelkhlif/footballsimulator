@@ -5,6 +5,7 @@ Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 """
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
@@ -87,6 +88,33 @@ class PnLCalibGateTest(unittest.TestCase):
         result = PnLCalibCalibrator(lambda frame: self.truth @ to_small).calibrate(big)
         self.assertTrue(result.ok)
         self.assertGreater(result.alignment, 0.8)
+
+    def test_singular_measurement_is_refused_without_aborting_analysis(self):
+        """Une matrice singulière ne doit pas lever une erreur de lecture du score.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Tests — calibration PnLCalib
+        """
+        result = PnLCalibCalibrator(lambda frame: np.zeros((3, 3))).calibrate(self.image)
+        self.assertFalse(result.ok)
+        self.assertEqual(result.reason, "lines-not-visible")
+
+    def test_displayed_homography_is_checked_after_smoothing(self):
+        """La validation de la mesure ne suffit pas si le filtre affiche une autre matrice.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Tests — vérification de la matrice affichée
+        """
+        calibrator = PnLCalibCalibrator(lambda frame: self.truth)
+        measured = calibrator.calibrate(self.image)
+        shifted_three_m = replace(measured, image_to_pitch=shifted(self.view, 3.0))
+        self.assertIs(calibrator.validate_stabilized(self.image, measured, shifted_three_m), measured)
+        shifted_one_m = replace(measured, image_to_pitch=shifted(self.view, 1.0))
+        checked = calibrator.validate_stabilized(self.image, measured, shifted_one_m)
+        self.assertLess(checked.alignment, measured.alignment)
+        np.testing.assert_array_equal(calibration_from_record(checked.to_dict()).image_to_pitch, self.truth)
 
     def test_stabilizer_and_resume_keep_the_method(self):
         """La stabilisation et la reprise d'une analyse gardent la méthode et l'alignement.

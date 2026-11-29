@@ -50,6 +50,11 @@ src/
 styles/                 app.css (application), visualizer.css (visualiseur)
 ```
 
+Le [serveur d'analyse](../analysis/README.md) est indépendant du tableau tactique. Pour suivre la validation,
+voir le [contrôle PnLCalib](../analysis/football_analysis/pnlcalib.py), les [indices de rôle](../analysis/football_analysis/role_evidence.py)
+et leur [relecture sur les mêmes détections](../analysis/validation/compare_role_evidence.py).
+L'[audit des rôles](visualiseur/visualiseur-audit-roles.md) explique les résultats et le seuil qui empêche la publication.
+
 **Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `src/vendor/three-r187/`), charge
 `styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
 (`tactics/`), la séquence (`animation/`), l'interface (`ui/`), branche l'AR (`ar/`) et la PWA (`pwa.mjs`,
