@@ -15,7 +15,7 @@
  *
  * Il n'intercepte aucune requête (pas de gestionnaire fetch) : pendant la migration, tout passe
  * par le réseau. C'est le seul fichier JavaScript du projet resté en .js, hors bibliothèques
- * tierces (docs/migration-mjs.md).
+ * tierces (docs/architecture/migration-mjs.md).
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */

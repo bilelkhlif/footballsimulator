@@ -7,10 +7,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { ChangeFormationCommand, ChangePhaseCommand, CommandHistory, MovePlayerCommand } from '../../src/commands.mjs';
-import { computeTeamTargets } from '../../src/formation-transition.mjs';
-import { FORMATIONS, PHASES } from '../../src/formations.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { ChangeFormationCommand, ChangePhaseCommand, CommandHistory, MovePlayerCommand } from '../../src/tactics/commands.mjs';
+import { computeTeamTargets } from '../../src/animation/formation-transition.mjs';
+import { FORMATIONS, PHASES } from '../../src/tactics/formations.mjs';
 import { DEFAULT_FORMATIONS, TEAMS } from '../../src/config.mjs';
 
 /**

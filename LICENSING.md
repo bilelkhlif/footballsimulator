@@ -57,7 +57,7 @@ déclare deux choses :
 
 Le rapport final et la présentation sont aussi signés par les trois membres, et la présentation
 reprend le logo de SUP'COM. Une licence sur ces fichiers ne peut donc pas être accordée par un seul
-coauteur. La demande d'accord est prête : [docs/demande-accord-licence.md](docs/demande-accord-licence.md).
+coauteur. La demande d'accord est prête : [docs/academic/demande-accord-licence.md](docs/academic/demande-accord-licence.md).
 
 Une fois l'accord écrit d'Iyed Rachdi et de Ghassen Dalleji obtenu, il suffit de remplacer, dans le
 premier bloc de `REUSE.toml`, `LicenseRef-Equipe-Droits-Reserves` par `AGPL-3.0-only`. Le texte de la
@@ -70,5 +70,5 @@ tiers du rapport d'état de l'art restent soumises aux droits de leurs éditeurs
 ## Ce que fait cette licence, et ce qu'elle ne fait pas
 
 - Elle s'applique au code et aux documents du projet listés dans `REUSE.toml`, pas aux composants tiers.
-- Elle ne donne aucun droit sur les poids de Roboflow Sports, ni sur SigLIP ou CLIP. Le projet ne les distribue pas ; chacun les télécharge depuis la source officielle ([docs/licences-et-distribution.md](docs/licences-et-distribution.md)).
+- Elle ne donne aucun droit sur les poids de Roboflow Sports, ni sur SigLIP ou CLIP. Le projet ne les distribue pas ; chacun les télécharge depuis la source officielle ([docs/academic/licences-et-distribution.md](docs/academic/licences-et-distribution.md)).
 - Ce document décrit une mise en conformité technique, d'après des sources officielles. Ce n'est pas un avis juridique.

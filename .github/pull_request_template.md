@@ -14,7 +14,7 @@
 - [ ] Nouveau fichier chargé par l'application ajouté à `APP_SHELL`, puis `npm run shell-version`
 - [ ] `npm test` réussi sur un PC avec WebGPU (unitaires + bout en bout) ; résultat :
 - [ ] Vérifié en 3D et en AR émulée (`?iwer`) ; sur téléphone : oui / non / à faire
-- [ ] Documentation mise à jour (`docs/technique.md`, guide du code, manuel) ; ATTRIBUTION.md si un assistant d'IA a servi
+- [ ] Documentation mise à jour (`docs/architecture/technique.md`, guide du code, manuel) ; ATTRIBUTION.md si un assistant d'IA a servi
 
 ## Captures
 

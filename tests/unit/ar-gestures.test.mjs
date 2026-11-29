@@ -1,12 +1,12 @@
 /**
- * Tests unitaires du geste de rotation à deux doigts (src/ar-gestures.mjs) : angle et sens de la
+ * Tests unitaires du geste de rotation à deux doigts (src/ar/ar-gestures.mjs) : angle et sens de la
  * rotation, zone morte, souris et stylet ignorés, select WebXR ignorés pendant et juste après.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ROTATION_DEAD_ZONE, SELECT_GRACE_MS, TwistGesture, wrapAngle } from '../../src/ar-gestures.mjs';
+import { ROTATION_DEAD_ZONE, SELECT_GRACE_MS, TwistGesture, wrapAngle } from '../../src/ar/ar-gestures.mjs';
 
 /**
  * Événement pointer tactile de test.

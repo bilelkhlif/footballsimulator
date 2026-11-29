@@ -12,15 +12,15 @@ import * as THREE from 'three';
 import { DEFAULT_FORMATIONS, PITCH_SCALE } from '../../src/config.mjs';
 import {
   MAX_ZONES, MIN_ZONE_SIZE, normalizeZone, PITCH_HALF_EXTENTS, TacticsBoard, zoneProblem,
-} from '../../src/tactics-board.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
-import { AddZoneCommand, CommandHistory, RemoveZoneCommand, ResetBoardCommand } from '../../src/commands.mjs';
-import { captureTactic, isValidTactic } from '../../src/tactic-storage.mjs';
-import { createTacticFile, parseTacticFile, serializeTacticFile } from '../../src/tactic-file.mjs';
-import { clampToPitch, INTERACTION_MODES, INTERACTION_STATES } from '../../src/tactical-interaction.mjs';
-import { resolveShortcut } from '../../src/keyboard-shortcuts.mjs';
-import { ZoneLayer } from '../../src/zone-layer.mjs';
-import { describeZone } from '../../src/zone-panel.mjs';
+} from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
+import { AddZoneCommand, CommandHistory, RemoveZoneCommand, ResetBoardCommand } from '../../src/tactics/commands.mjs';
+import { captureTactic, isValidTactic } from '../../src/tactics/tactic-storage.mjs';
+import { createTacticFile, parseTacticFile, serializeTacticFile } from '../../src/tactics/tactic-file.mjs';
+import { clampToPitch, INTERACTION_MODES, INTERACTION_STATES } from '../../src/tactics/tactical-interaction.mjs';
+import { resolveShortcut } from '../../src/ui/keyboard-shortcuts.mjs';
+import { ZoneLayer } from '../../src/renderer/zone-layer.mjs';
+import { describeZone } from '../../src/ui/zone-panel.mjs';
 import { aimRay, createTacticalFixture, pitchPointToWorld } from './tactical-fixtures.mjs';
 
 /** Un mètre réel, en mètres de maquette. */

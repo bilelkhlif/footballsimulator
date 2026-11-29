@@ -4,9 +4,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORKSPACES, WorkspaceController } from '../../src/workspace-controller.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { AddArrowCommand, CommandHistory, MovePlayerCommand } from '../../src/commands.mjs';
+import { WORKSPACES, WorkspaceController } from '../../src/ui/workspace-controller.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { AddArrowCommand, CommandHistory, MovePlayerCommand } from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 
 test('sept espaces : ouvrir et fermer ne modifie ni les joueurs, ni les flèches, ni la commande annulable', () => {

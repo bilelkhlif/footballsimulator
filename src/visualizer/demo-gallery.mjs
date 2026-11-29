@@ -59,7 +59,7 @@ function percent(share) {
 
 /**
  * Indicateurs d'une carte : calibration, déplacements invraisemblables, coupures, continuité du suivi.
- * Le ton signale la fiabilité : good, warn ou bad (seuils documentés dans docs/visualiseur-demos-reelles.md).
+ * Le ton signale la fiabilité : good, warn ou bad (seuils documentés dans docs/visualiseur/visualiseur-demos-reelles.md).
  * @param {object|null} quality indicateurs du catalogue (gallery_quality côté Python)
  * @param {{verdict: string}|null} check verdict du contrôle visuel de la calibration
  * @param {{verdict: string}|null} teamCheck verdict du contrôle visuel des équipes

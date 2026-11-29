@@ -11,7 +11,7 @@ import { preparePages } from '../prepare-pages.mjs';
 import { readAppShell, REPO_ROOT } from '../shell-version.mjs';
 import { createHash } from 'node:crypto';
 
-/** Modules du visualiseur passés en .mjs par l'intégration (docs/integration-visualiseur.md). */
+/** Modules du visualiseur passés en .mjs par l'intégration (docs/visualiseur/integration-visualiseur.md). */
 const MIGRATED = ['analytics', 'api-client', 'auto-placement', 'format', 'overlay-frame', 'overlay-pitch',
   'tracking-store', 'video-annotations', 'visualizer-main'];
 

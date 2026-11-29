@@ -74,7 +74,7 @@ test('chaque fichier chargé par l\'application est dans APP_SHELL : elle se lan
   const shell = new Set(readAppShell());
   const missing = [...loadedFiles()].filter((file) => !shell.has(file));
   assert.deepEqual(missing, [], 'à ajouter à APP_SHELL dans sw.mjs, puis npm run shell-version');
-  assert.ok(shell.has('./src/sequence-player.mjs') && shell.has('./src/vendor/three-r187/build/three.core.js'));
+  assert.ok(shell.has('./src/animation/sequence-player.mjs') && shell.has('./src/vendor/three-r187/build/three.core.js'));
 });
 
 test('chaque entrée de APP_SHELL existe : une seule absente ferait échouer toute l\'installation', () => {

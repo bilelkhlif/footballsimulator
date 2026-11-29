@@ -1,5 +1,5 @@
 # Serveur local optionnel (Python 3.11). Recette de sécurité du 25 novembre 2026.
-# Licences et raisons de chaque choix : docs/opensource-research.md.
+# Licences et raisons de chaque choix : docs/visualiseur/opensource-research.md.
 #
 # PyTorch d'abord, selon le matériel (voir analysis/README.md) :
 #   GPU NVIDIA : pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126

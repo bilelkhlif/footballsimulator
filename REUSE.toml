@@ -4,7 +4,7 @@
 version = 1
 
 # 1. Par défaut : application académique en sept espaces et documents de l'équipe. Tous droits
-#    réservés, en attente de l'accord écrit des trois coauteurs (docs/demande-accord-licence.md).
+#    réservés, en attente de l'accord écrit des trois coauteurs (docs/academic/demande-accord-licence.md).
 [[annotations]]
 path = "**"
 SPDX-FileCopyrightText = "2026 Équipe Football Simulator : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji"
@@ -24,6 +24,7 @@ path = [
   "analysis/**",
   "demo/**",
   "src/visualizer/**",
+  "styles/visualizer.css",
   "visualizer.html",
   "tests/visualizer-*.mjs",
   "tests/service-worker-media-tests.mjs",
@@ -35,21 +36,21 @@ path = [
   "tests/unit/static-server-security.test.mjs",
   "tests/unit/visualizer-sources.test.mjs",
   "tests/unit/visualizer.test.mjs",
-  "docs/analyse-incrementale.md",
-  "docs/attribution-visualiseur.md",
-  "docs/compatibilite-equipes-*.json",
-  "docs/demande-accord-licence.md",
-  "docs/equipes-lumiere-recherche.md",
-  "docs/identites-contacts.md",
-  "docs/integration-visualiseur.md",
-  "docs/inventaire-licences-python.md",
-  "docs/licences-et-distribution.md",
-  "docs/opensource-research.md",
+  "docs/visualiseur/analyse-incrementale.md",
+  "docs/academic/attribution-visualiseur.md",
+  "docs/validation/compatibilite-equipes-*.json",
+  "docs/academic/demande-accord-licence.md",
+  "docs/visualiseur/equipes-lumiere-recherche.md",
+  "docs/visualiseur/identites-contacts.md",
+  "docs/visualiseur/integration-visualiseur.md",
+  "docs/visualiseur/inventaire-licences-python.md",
+  "docs/academic/licences-et-distribution.md",
+  "docs/visualiseur/opensource-research.md",
   "docs/archives/revue-independante-pr19-pr20.md",
-  "docs/stabilisation-homographie.md",
-  "docs/sports-analytics-references.md",
-  "docs/validation-*.json",
-  "docs/visualiseur-*.md",
+  "docs/visualiseur/stabilisation-homographie.md",
+  "docs/visualiseur/sports-analytics-references.md",
+  "docs/validation/validation-*.json",
+  "docs/visualiseur/visualiseur-*.md",
   "LICENSING.md",
   "THIRD_PARTY_NOTICES.md",
 ]

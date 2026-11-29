@@ -1,6 +1,6 @@
 /**
- * Tests unitaires de la ligne de hors-jeu (src/offside.mjs, loi 11) et de son affichage en 3D
- * (src/offside-layer.mjs) : avant-dernier défenseur, ballon, ligne médiane, joueur à hauteur,
+ * Tests unitaires de la ligne de hors-jeu (src/tactics/offside.mjs, loi 11) et de son affichage en 3D
+ * (src/renderer/offside-layer.mjs) : avant-dernier défenseur, ballon, ligne médiane, joueur à hauteur,
  * joueur dans sa propre moitié, et sens d'attaque des deux équipes.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
@@ -8,9 +8,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { computeOffside, describeOffside, LEVEL_TOLERANCE, OFFSIDE_LIMITS } from '../../src/offside.mjs';
-import { OffsideLayer } from '../../src/offside-layer.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
+import { computeOffside, describeOffside, LEVEL_TOLERANCE, OFFSIDE_LIMITS } from '../../src/tactics/offside.mjs';
+import { OffsideLayer } from '../../src/renderer/offside-layer.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
 import { PITCH_SCALE } from '../../src/config.mjs';
 
 /**

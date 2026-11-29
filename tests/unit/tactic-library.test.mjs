@@ -1,5 +1,5 @@
 /**
- * Tests unitaires des tactiques enregistrées : src/tactic-library.mjs et LoadSavedTacticCommand.
+ * Tests unitaires des tactiques enregistrées : src/tactics/tactic-library.mjs et LoadSavedTacticCommand.
  * Enregistrement sous un nom, liste, aller-retour complet, refus d'un nom déjà pris, d'un nom vide
  * et d'une bibliothèque pleine, données invalides écartées, et aucune écriture après une lecture
  * échouée.
@@ -8,16 +8,16 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
 import {
   AddArrowCommand, AddKeyframeCommand, ChangeFormationCommand, CommandHistory, LoadSavedTacticCommand, MovePlayerCommand,
-} from '../../src/commands.mjs';
+} from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
-import { captureTactic, isValidTactic, TACTIC_KEY } from '../../src/tactic-storage.mjs';
+import { captureTactic, isValidTactic, TACTIC_KEY } from '../../src/tactics/tactic-storage.mjs';
 import {
   copyName, createTacticLibrary, LIBRARY_FORMAT_VERSION, LIBRARY_KEY, MAX_SAVED_TACTICS, normalizeTacticName, readLibraryEntries, SAVE_ERRORS,
-} from '../../src/tactic-library.mjs';
+} from '../../src/tactics/tactic-library.mjs';
 
 /**
  * Magasin en mémoire, avec la même interface que createTacticStore (load, save, par clé).
@@ -25,7 +25,7 @@ import {
  * @returns {{load: Function, save: Function, data: Map<string, unknown>, writes: number}}
  * @responsable Iyed Rachdi
  * @date 2026-11-26
- * @role Tests unitaires (src/tactic-library.mjs) — doublure du magasin
+ * @role Tests unitaires (src/tactics/tactic-library.mjs) — doublure du magasin
  */
 function createMemoryStore({ failRead = false } = {}) {
   const data = new Map();
@@ -53,7 +53,7 @@ function createMemoryStore({ failRead = false } = {}) {
  * @returns {{board: TacticsBoard, sequence: TacticalSequence}}
  * @responsable Iyed Rachdi
  * @date 2026-11-26
- * @role Tests unitaires (src/tactic-library.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/tactic-library.mjs) — montage du test
  */
 function createEditedTactic() {
   const board = new TacticsBoard(DEFAULT_FORMATIONS);

@@ -2,19 +2,19 @@
 
 Ce dossier analyse une vidéo de match : il détecte et suit les joueurs, les classe en deux équipes, calibre la caméra, et place chaque joueur sur le terrain. Il produit un document de suivi horodaté, que le visualiseur ([visualizer.html](../visualizer.html)) affiche sur la vidéo, avec le terrain 3D de l'application.
 
-- Composants réutilisés, licences et choix : [docs/opensource-research.md](../docs/opensource-research.md).
-- Architecture, format des données et résultats mesurés : [docs/visualiseur-match.md](../docs/visualiseur-match.md).
-- Équipes sous soleil et ombre : [recherche et variantes comparées](../docs/equipes-lumiere-recherche.md).
-- Segments, reprise, mémoire et migration `.mjs` : [analyse incrémentale](../docs/analyse-incrementale.md).
-- Références sportives étudiées : [recherche et licences](../docs/sports-analytics-references.md).
+- Composants réutilisés, licences et choix : [docs/visualiseur/opensource-research.md](../docs/visualiseur/opensource-research.md).
+- Architecture, format des données et résultats mesurés : [docs/visualiseur/visualiseur-match.md](../docs/visualiseur/visualiseur-match.md).
+- Équipes sous soleil et ombre : [recherche et variantes comparées](../docs/visualiseur/equipes-lumiere-recherche.md).
+- Segments, reprise, mémoire et migration `.mjs` : [analyse incrémentale](../docs/visualiseur/analyse-incrementale.md).
+- Références sportives étudiées : [recherche et licences](../docs/visualiseur/sports-analytics-references.md).
 
-L'application AR reste une PWA statique. Le visualiseur lit la démo publique sans ce serveur ; seule l'analyse de vos vidéos utilise le serveur local et votre matériel. La démonstration est publiée avec l'application sur GitHub Pages. [Licences et distribution](../docs/licences-et-distribution.md).
+L'application AR reste une PWA statique. Le visualiseur lit la démo publique sans ce serveur ; seule l'analyse de vos vidéos utilise le serveur local et votre matériel. La démonstration est publiée avec l'application sur GitHub Pages. [Licences et distribution](../docs/academic/licences-et-distribution.md).
 
 ## Matériel
 
 | Matériel | Effet |
 | --- | --- |
-| GPU NVIDIA avec CUDA, 4 Go de mémoire au moins | Nouveau passage sur une RTX 2050 (4 Go), vidéos de 30 s : traitement de 6,72 à 7,13 fois leur durée, dont 55,99 à 61,69 s pour les équipes ; pic alloué par PyTorch de 627 Mio avec SigLIP. Mesures uniques, comparaison et limites : [partie 6.7](../docs/visualiseur-match.md#67-fiabilisation-des-équipes-17-novembre-2026) |
+| GPU NVIDIA avec CUDA, 4 Go de mémoire au moins | Nouveau passage sur une RTX 2050 (4 Go), vidéos de 30 s : traitement de 6,72 à 7,13 fois leur durée, dont 55,99 à 61,69 s pour les équipes ; pic alloué par PyTorch de 627 Mio avec SigLIP. Mesures uniques, comparaison et limites : [partie 6.7](../docs/visualiseur/visualiseur-match.md#67-fiabilisation-des-équipes-17-novembre-2026) |
 | Processeur seul | Fonctionne, beaucoup plus lentement (non mesuré) |
 | Disque | 0,4 Go pour les poids ; 1,6 Go pour CLIP ou 0,8 Go pour SigLIP, au premier usage ; PyTorch à part |
 
@@ -51,7 +51,7 @@ Sans GPU NVIDIA, remplacez `cu126` par `cpu` ; le vrai parcours CPU complet n'es
 
 Téléversez une vidéo (MP4, WebM, MOV, MKV…) : l'analyse se fait en arrière-plan et les premiers segments disponibles s'ouvrent automatiquement. Le terrain 3D reste superposé à la vidéo. La page indique la partie déjà analysée ; les équipes arrivent dans une seconde passe. « Interrompre » arrête l'analyse au lot d'images suivant ; les analyses interrompues, ou coupées par un arrêt du serveur, restent consultables et disposent d'un bouton de reprise. Le navigateur doit pouvoir lire la vidéo : H.264 ou VP9 conviennent à Chrome et Edge.
 
-La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la démo » (exports statiques de `demo/`, sans serveur). Depuis une page publique, comme GitHub Pages, ajoutez `?serveur=http://127.0.0.1:8765/` à l'adresse du visualiseur et acceptez la demande d'accès de Chrome aux applications de cet appareil ; la page servie par ce serveur reste le moyen le plus simple. Sécurité, restrictions des navigateurs et démonstration : [docs/visualiseur-modes.md](../docs/visualiseur-modes.md).
+La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la démo » (exports statiques de `demo/`, sans serveur). Depuis une page publique, comme GitHub Pages, ajoutez `?serveur=http://127.0.0.1:8765/` à l'adresse du visualiseur et acceptez la demande d'accès de Chrome aux applications de cet appareil ; la page servie par ce serveur reste le moyen le plus simple. Sécurité, restrictions des navigateurs et démonstration : [docs/visualiseur/visualiseur-modes.md](../docs/visualiseur/visualiseur-modes.md).
 
 **Ligne de commande.** La même analyse, sans interface :
 
@@ -91,7 +91,7 @@ Chaque analyse calcule des indicateurs de qualité sans vérité terrain, affich
 
 Quand la calibration échoue, aucune position n'est donnée sur le terrain pour l'image, et le visualiseur le dit. Les numéros de maillot ne sont pas lus.
 
-**Identités.** Après la référence des équipes, un contrôle examine les contacts masqués entre joueurs (boîtes qui se chevauchent, l'un disparaissant au moins une image). Il compare les maillots 2 s avant et 2 s après : un échange entre maillots différents est corrigé, un changement isolé donne un nouvel identifiant, et pendant le contact l'identité est marquée incertaine. Les échanges entre coéquipiers ne sont pas détectés. Méthode et mesures : [docs/identites-contacts.md](../docs/identites-contacts.md). Le détail est dans [docs/visualiseur-match.md](../docs/visualiseur-match.md).
+**Identités.** Après la référence des équipes, un contrôle examine les contacts masqués entre joueurs (boîtes qui se chevauchent, l'un disparaissant au moins une image). Il compare les maillots 2 s avant et 2 s après : un échange entre maillots différents est corrigé, un changement isolé donne un nouvel identifiant, et pendant le contact l'identité est marquée incertaine. Les échanges entre coéquipiers ne sont pas détectés. Méthode et mesures : [docs/visualiseur/identites-contacts.md](../docs/visualiseur/identites-contacts.md). Le détail est dans [docs/visualiseur/visualiseur-match.md](../docs/visualiseur/visualiseur-match.md).
 
 ## Sécurité
 
@@ -130,9 +130,9 @@ Il borne les connexions à 16 et les téléversements simultanés à 2, coupe un
 
 ## Licences
 
-- **Ce serveur est un logiciel libre sous [GNU AGPL-3.0-only](../LICENSES/AGPL-3.0-only.txt)**, © 2026 Bilel Khlif. Il importe Ultralytics (AGPL-3.0) : c'est la voie libre que décrit sa [page de licence](https://www.ultralytics.com/license), sans licence Enterprise. Toute version modifiée reste sous AGPL-3.0. Offerte à d'autres par le réseau, elle doit leur proposer son code source : `/api/health` en donne l'adresse et la licence. Détail : [licences et distribution](../docs/licences-et-distribution.md).
+- **Ce serveur est un logiciel libre sous [GNU AGPL-3.0-only](../LICENSES/AGPL-3.0-only.txt)**, © 2026 Bilel Khlif. Il importe Ultralytics (AGPL-3.0) : c'est la voie libre que décrit sa [page de licence](https://www.ultralytics.com/license), sans licence Enterprise. Toute version modifiée reste sous AGPL-3.0. Offerte à d'autres par le réseau, elle doit leur proposer son code source : `/api/health` en donne l'adresse et la licence. Détail : [licences et distribution](../docs/academic/licences-et-distribution.md).
 - **Les poids ne sont pas distribués par le projet.** Roboflow ne publie pas de licence pour ses trois poids ; selon Ultralytics, les modèles entraînés avec son logiciel relèvent de l'AGPL-3.0. Chacun les télécharge depuis les liens officiels de Roboflow Sports, puis les vérifie. SigLIP (Apache-2.0) est le modèle des équipes par défaut. CLIP, dont la fiche exclut tout usage déployé, reste réservé à la recherche (`--teams clip`).
-- Roboflow Sports (MIT), supervision (MIT), trackers (Apache-2.0), PySceneDetect (BSD-3-Clause), UMAP et scikit-learn (BSD-3-Clause), OpenCV (Apache-2.0), transformers (Apache-2.0) sont utilisés comme bibliothèques : aucun de leurs fichiers n'est copié dans le dépôt. Inventaire complet des 88 paquets : [docs/inventaire-licences-python.md](../docs/inventaire-licences-python.md).
+- Roboflow Sports (MIT), supervision (MIT), trackers (Apache-2.0), PySceneDetect (BSD-3-Clause), UMAP et scikit-learn (BSD-3-Clause), OpenCV (Apache-2.0), transformers (Apache-2.0) sont utilisés comme bibliothèques : aucun de leurs fichiers n'est copié dans le dépôt. Inventaire complet des 88 paquets : [docs/visualiseur/inventaire-licences-python.md](../docs/visualiseur/inventaire-licences-python.md).
 - Ultralytics envoie par défaut des statistiques d'usage. Le serveur les coupe avant de charger les modèles : réglage `sync` à `false` dans `%APPDATA%\Ultralytics\settings.json`.
 
 ## Tests
@@ -145,6 +145,6 @@ Il borne les connexions à 16 et les téléversements simultanés à 2, coupe un
 Les tests de sécurité du serveur et des modèles sont dans `tests/test_server_security.py` et
 `tests/test_model_security.py` ; la section [Sécurité](#sécurité) décrit ce qu'ils garantissent.
 
-Les tests fonctionnent sans GPU ni poids. Ils couvrent le contrat, les modèles simulés, les maillots, les transactions, les interruptions et reprises sans doublon, les coupures, les horodatages VFR, les bornes mémoire, les mesures et l'API, ainsi que le contrôle d'identité : contacts, preuves, échange et séparation, coéquipiers, coupures, reprise, et un échange réel de ByteTrack corrigé dans la chaîne complète. Les tests du navigateur sont dans `npm test`, avec lecture par fenêtres et interactions du terrain 3D. Les [résultats datés](../docs/validation-incrementale-2026-11-23.json) distinguent ces fixtures des contrôles sur vidéos réelles.
+Les tests fonctionnent sans GPU ni poids. Ils couvrent le contrat, les modèles simulés, les maillots, les transactions, les interruptions et reprises sans doublon, les coupures, les horodatages VFR, les bornes mémoire, les mesures et l'API, ainsi que le contrôle d'identité : contacts, preuves, échange et séparation, coéquipiers, coupures, reprise, et un échange réel de ByteTrack corrigé dans la chaîne complète. Les tests du navigateur sont dans `npm test`, avec lecture par fenêtres et interactions du terrain 3D. Les [résultats datés](../docs/validation/validation-incrementale-2026-11-23.json) distinguent ces fixtures des contrôles sur vidéos réelles.
 
 L'[audit interne des équipes](validation/README.md) conserve les annotations textuelles de 446 observations lisibles, leurs vidéos de référence et un script de comparaison avant/après. Pour les identités : `python -m validation.validate_chunked_teams`, puis `python -m validation.summarise_identity` (suivis figés), `python -m validation.compare_full_runs` (chaîne complète), `python -m validation.compare_trackers` (suiveurs rejoués) et `python -m validation.profile_pipeline` (temps par étape). Les vidéos et les résultats complets restent dans `data/`, hors du dépôt.

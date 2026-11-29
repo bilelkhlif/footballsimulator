@@ -10,14 +10,14 @@
 <head>
   <meta name="theme-color" content="#0e1311">
   <meta name="color-scheme" content="dark light">
-  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/theme.mjs) -->
+  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/ui/theme.mjs) -->
   <script>try{var t=localStorage.getItem('football-simulator:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visualiseur de match – Football Simulator</title>
   <meta name="description" content="Analyse d'une vidéo de match : joueurs suivis, équipes, positions sur un terrain 3D synchronisé.">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/visualizer/visualizer.css">
+  <link rel="stylesheet" href="styles/visualizer.css">
 
   <!-- Même carte d'import que l'application AR : three.js r187, build WebGPU, servi depuis la même origine -->
   <script type="importmap">
