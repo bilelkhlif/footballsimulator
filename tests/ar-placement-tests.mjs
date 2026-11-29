@@ -162,7 +162,11 @@ async function testArPitchRotation(browser, url, record) {
     const turned = await read();
     const delta = Math.atan2(Math.sin(turned.yaw - placed.yaw), Math.cos(turned.yaw - placed.yaw));
     if (Math.abs(delta + Math.PI / 6) > 1e-6) problems.push(`rotation de ${(delta * 180 / Math.PI).toFixed(2)}° au lieu de -30°`);
-    if (turned.position.some((value, index) => Math.abs(value - placed.position[index]) > 1e-9)) problems.push('le terrain a bougé en tournant');
+    // Tolérance de 1 µm : la pose de l'ancre arrive en float32 (environ 1e-7 m de résolution à 1 m) et
+    // se recale une fois, de 1,6e-8 m, juste après la pose (mesuré le 29 novembre 2026). Un pivot
+    // décentré déplacerait le terrain de plusieurs centimètres : l'écart reste mille fois plus fin.
+    const drift = Math.max(...turned.position.map((value, index) => Math.abs(value - placed.position[index])));
+    if (drift > 1e-6) problems.push(`le terrain a bougé de ${(drift * 1000).toFixed(3)} mm en tournant`);
     // Déplacement d'un joueur au toucher, dans le terrain tourné.
     const target = await page.evaluate(() => window.__aim.player('red'));
     const spot = await page.evaluate(() => window.__aim.spot([[-0.05, 0.05], [-0.08, -0.04], [0.02, 0.08]]));
