@@ -79,6 +79,20 @@ Le script vérifie le SHA-256 de la vidéo avant la relecture. Les paramètres d
 | PRTReID | Quatre rôles prévus dans le [banc SoccerNet](https://arxiv.org/abs/2404.11335). Poids [CC BY 4.0](https://zenodo.org/records/10653453), 396 Mo. La recette SoccerNet épingle Python 3.9 et PyTorch 1.13.1. Le [code PRTReID](https://github.com/VlSomers/prtreid/blob/main/LICENSE) a des conditions d'usage sous Hippocratic License 3.0. | Métadonnées vérifiées. Ni inférence, ni compatibilité RTX 2050 démontrée. Pas de dépendance ajoutée. |
 | Règle de géométrie et de durée | Réutilise le suivi, les positions et le modèle d'équipe. La mesure est contradictoire par construction pour un joueur qui revient sur le terrain. | Option expérimentale bornée à une calibration contrôlée. Les cas proches de la ligne demandent un modèle de rôle évalué séparément. |
 
+### Nouveau calcul et lecture privée
+
+Le calcul complet de l'extrait de 29,8 s sur RTX 2050 a traité 447 images en 594,45 s. Le pipeline a
+relevé 2 199 Mio au pic GPU, 100 % de calibrations affichées, 2,2 % de déplacements invraisemblables
+et 2,07 s de durée médiane de suivi. À partir des matrices affichées, le contrôle séparé d'une image
+par seconde, avec les personnes masquées, a mesuré un alignement médian de 0,698 et zéro confusion
+connue sur 30 images. Les superpositions à 0, 5, 10, 15, 20 et 25 s ont été relues par Codex. Cette
+mesure décrit l'alignement visuel et ne fournit pas une vérité terrain en mètres.
+
+La relecture des équipes sur le nouveau journal retrouve 9 puis 1 non-joueur attribué. L'export
+privé passe le contrôle d'intégrité. Servi sous `/footballsimulator/` dans Chrome, il lit la vidéo,
+se synchronise à 4, 12,5 et 25,5 s, permet de sélectionner la trajectoire 37 et reçoit bien HTTP 206.
+Ce parcours mesure le fonctionnement du visualiseur avant toute décision sur la qualité sportive.
+
 ## Choix des vidéos
 
 | Vidéo | Droits et observation | Issue |
