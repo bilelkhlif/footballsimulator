@@ -34,6 +34,13 @@ parce que les lignes de touche restent alignées. L'alignement retenu est la moy
 et du rappel (1,00 pour la vraie calibration, 0,53 pour un décalage de 1 m, 0,45 pour la confusion), et une
 calibration est fausse quand une confusion connue s'aligne aussi bien qu'elle. Le seuil de 0,60 est inchangé.
 
+**Second réglage de l'outil, le même jour.** Une première mesure des calibrations publiées a montré, par
+superposition sur une image d'Altınordu, que la détection ne trouvait pas les vraies lignes, fines et pâles de
+loin : le filtre de saturation les écartait (la compression les teinte de vert). Détection réglée sur cette
+image (chapeau haut-de-forme de 7 px, seuil 12, pelouse resserrée de 4 px, petits points retirés), puis contrôlée
+par superposition ; toutes les comparaisons du banc ont été faites ensuite, avec ce réglage, pour toutes les
+méthodes. Les seuils des critères n'ont pas changé.
+
 ## 3. Équipes
 
 Planche d'une vignette par trajectoire de joueur suivie sur au moins 8 images, contrôlée une à une.

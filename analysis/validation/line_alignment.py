@@ -98,9 +98,15 @@ def line_mask(frame: np.ndarray, boxes: list[list[float]] | None = None) -> tupl
     hue, saturation, value = cv2.split(hsv)
     grass = ((hue >= 30) & (hue <= 90) & (saturation >= 40) & (value >= 40)).astype(np.uint8) * 255
     pitch = cv2.morphologyEx(grass, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25)))
+    # Pelouse resserrée de 4 px : les bords des tribunes et des panneaux ne comptent pas comme lignes.
+    pitch = cv2.erode(pitch, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    tophat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (15, 15)))
-    lines = ((tophat >= 25) & (saturation <= 90) & (pitch > 0)).astype(np.uint8) * 255
+    # Lignes fines et pâles de loin : chapeau haut-de-forme de 7 px, seuil 12. Pas de filtre de saturation :
+    # la compression teinte de vert les lignes fines (réglé sur une vraie vidéo, voir les critères).
+    tophat = cv2.morphologyEx(gray, cv2.MORPH_TOPHAT, cv2.getStructuringElement(cv2.MORPH_RECT, (7, 7)))
+    lines = ((tophat >= 12) & (pitch > 0)).astype(np.uint8) * 255
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(lines, connectivity=8)
+    lines[np.isin(labels, np.flatnonzero(stats[:, cv2.CC_STAT_AREA] < 10))] = 0
     valid = pitch.copy()
     height, width = gray.shape
     for x0, y0, x1, y1 in boxes or []:
