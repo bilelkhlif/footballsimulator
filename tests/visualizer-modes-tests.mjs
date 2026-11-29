@@ -850,4 +850,40 @@ export async function testVisualizerModes(browser, urls, record) {
   await testDemoUnderServiceWorker(browser, urls.subPath, record);
   await testAcademicNavigation(browser, urls.subPath, record);
   await testRailEntry(browser, urls.subPath, record);
+  await testPendingGpu(browser, urls.subPath, record);
+}
+
+/**
+ * Un adaptateur WebGPU en attente ne bloque pas la vidéo. Après sa réponse, le terrain se remplit.
+ * @responsable Bilel Khlif
+ * @date 2026-11-29
+ * @role Tests de bout en bout — démarrage du visualiseur avec pilote lent
+ */
+async function testPendingGpu(browser, url, record) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      const gpu = navigator.gpu;
+      if (!gpu) return;
+      const requestAdapter = gpu.requestAdapter.bind(gpu);
+      const pending = new Promise((resolve) => { window.releaseAdapter = resolve; });
+      Object.defineProperty(gpu, 'requestAdapter', { value: (...args) => pending.then(() => requestAdapter(...args)) });
+    });
+    await step(record, 'pilote en attente : la vidéo démarre, puis la 3D rejoint le suivi', async () => {
+      await page.goto(`${url}visualizer.html?demo=match-synthetique`);
+      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window
+        && document.querySelector('#match-video').readyState >= 2, null, { timeout: 10000 });
+      await page.click('#play');
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().currentTime > 0.5);
+      const pending = await page.evaluate(() => !window.__matchVisualizer.snapshot().webgpu && typeof window.releaseAdapter === 'function');
+      await page.evaluate(() => window.releaseAdapter());
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu
+        && window.__matchVisualizer.snapshot().overlay?.placed > 0);
+      const id = await page.evaluate(() => window.__matchVisualizer.snapshot().analysis);
+      return [pending && id === 'match-synthetique', 'lecture avant la réponse du pilote, même analyse après la réponse'];
+    });
+  } finally {
+    await context.close();
+  }
 }
