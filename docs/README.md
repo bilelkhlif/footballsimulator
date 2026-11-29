@@ -75,6 +75,7 @@ Le contrôle [`tests/navigation-check.mjs`](../tests/navigation-check.mjs) décl
 | [equipes-lumiere-recherche.md](visualiseur/equipes-lumiere-recherche.md) | Équipes sous soleil et ombre |
 | [identites-contacts.md](visualiseur/identites-contacts.md) | Échanges d'identifiants aux contacts |
 | [opensource-research.md](visualiseur/opensource-research.md) | Recherche des composants libres |
+| [visualiseur-audit-roles.md](visualiseur/visualiseur-audit-roles.md) | Relecture des PR, rôles sur Altınordu, mesures et décision de publication |
 | [sports-analytics-references.md](visualiseur/sports-analytics-references.md) | Références d'analyse football |
 
 ## Licences et attribution
