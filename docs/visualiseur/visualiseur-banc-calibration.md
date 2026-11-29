@@ -77,12 +77,67 @@ Recherche sur Wikimedia Commons (vidéos, création personnelle, CC0 / CC BY / C
 | RF-DETR (détection) | pas de poids football officiels ; poids de la communauté à la provenance non vérifiée ; la détection n'est pas le goulet mesuré |
 | BoT-SORT, OC-SORT | déjà rejoués sur les détections enregistrées : aucun ne supprime les échanges d'identité sans fragmenter ([identites-contacts.md](identites-contacts.md)) |
 
+## Intégration dans l'analyse
+
+PnLCalib est une option de l'analyse : `--calibration pnlcalib --pnlcalib-dir <dossier>`
+([`pnlcalib.py`](../../analysis/football_analysis/pnlcalib.py)). Chaque image est contrôlée par la même mesure :
+gardée si l'alignement atteint 0,50 sans confusion connue, refusée sinon (aucune position pour cette image).
+Les points clés restent la méthode par défaut. Méthode, poids et alignement entrent dans l'empreinte de
+l'analyse, la stabilisation, la reprise, les mesures de qualité et le visualiseur.
+
+Analyse complète de Samsunspor–Altınordu (29,8 s, 447 images analysées), avec PnLCalib et le mode « couleur »
+des équipes (code `0365bb8`) : 572 s de traitement, 583 s au mur sans mise en veille, 2,2 Go de mémoire GPU au
+plus (première analyse, seule sur la machine ; mêmes calibration et suivi que la seconde).
+
+| Critère | Seuil | Démonstration publiée | Nouvelle analyse |
+| --- | --- | --- | --- |
+| Alignement médian des calibrations affichées (stabilisées) | ≥ 0,60 | 0,21 | **0,70** |
+| Calibrations affichées | ≥ 60 % | 100 % | **100 %** |
+| Calibrations affichées confondues | ≤ 5 % | 100 % | **0 %** |
+| Déplacements invraisemblables (> 12 m/s) | ≤ 10 % | 5,0 % | **2,2 %** |
+| Durée médiane d'une trajectoire | ≥ 2 s | 2,07 s | 2,07 s |
+| Trajectoires d'équipe connue | ≥ 85 % | 99,1 % | 85,3 % |
+| Arbitres et non-joueurs dans une équipe | 0 | les 9 arbitres forment une « équipe », les deux vraies sont réunies | **9 non-joueurs** (voir ci-dessous) |
+
+## Équipes : mode « couleur »
+
+Sur Altınordu, SigLIP réunissait les deux équipes contre les arbitres en cyan (verdict publié : fausses). Le
+mode « couleur » (`--teams couleur`, choisi par vidéo) classe sur la couleur du maillot et isole le plus petit
+de trois groupes ([teams.py](../../analysis/football_analysis/teams.py)). Contrôle sur planche (une vignette
+par trajectoire suivie sur au moins 8 images), fait par l'assistant, sans revue humaine :
+
+- **Ce qui est corrigé.** Les neuf trajectoires d'arbitres en cyan sont toutes sans équipe, et les deux équipes
+  sont séparées : 39 trajectoires en blanc, 30 en noir et rouge.
+- **Ce qui reste faux.** 9 non-joueurs sont rangés dans une équipe : ramasseurs de balles assis au bord du terrain
+  et membres de l'encadrement, 7 avec les noir et rouge (vêtements sombres), 2 en chasuble avec les blancs. Le
+  détecteur les prend pour des joueurs ; la couleur ne peut pas les distinguer d'un maillot proche. Quelques
+  vignettes montrent en outre deux joueurs superposés.
+- **Pistes écartées.** Exclure les personnes immobiles au bord du terrain, ou régler les seuils sur cette vidéo :
+  ce serait ajuster la méthode au clip mesuré, contraire aux critères.
+
+Sur les huit vidéos annotées (suivi figé, même protocole que le 26 novembre), le mode « couleur » classe 435
+joueurs justes, 0 erreur et 11 inconnus sur 446, contre 444, 0 et 2 pour SigLIP ; un clip dépasse le seuil strict
+par clip (9 inconnus). Il ne fait pas mieux que SigLIP là où SigLIP réussit : **SigLIP reste le défaut**, et le mode
+« couleur » une option choisie par vidéo.
+
+Preuves : parties `integration` et `teamsColour` de
+[validation-calibration-2026-11-29.json](../validation/validation-calibration-2026-11-29.json).
+
+## Décision sur les démonstrations
+
+**Aucune démonstration publiée n'est remplacée.** La nouvelle analyse d'Altınordu satisfait les critères de
+calibration, de suivi et de positions, mais pas celui des équipes (aucun non-joueur dans une équipe). Les deux
+vidéos candidates de Wikimedia Commons sont refusées sur la calibration. La galerie publiée, ses verdicts et ses
+avertissements restent ceux du 26 novembre.
+
+**Blocage documenté.** Une démonstration réelle de référence demande, en plus de la calibration désormais
+atteinte sur une vue de tribune haute, d'écarter les non-joueurs du bord du terrain. Ni SigLIP ni la couleur ne
+le font ; il faudrait un détecteur qui distingue ces rôles, ou une vidéo libre de droits sans personne au bord
+du terrain dans le champ.
+
 ## Suite
 
-- Intégrer PnLCalib à l'analyse comme méthode de calibration au choix, chaque image filtrée par la même
-  mesure (alignement et confusions) : une vue ambiguë est refusée au lieu d'afficher une homographie plausible
-  mais fausse.
-- Corriger le classement des équipes d'Altınordu (arbitres en cyan contre tous les joueurs), seule démonstration
-  dont la calibration passe désormais les critères.
-- Tant que ces deux points ne sont pas faits et vérifiés, aucune démonstration réelle ne remplit les critères :
-  la galerie garde ses verdicts affichés.
+- Les vidéos de tribune basse (Fenerbahçe, Trabzonspor, Rizespor, Brésil, France) restent hors de portée des
+  deux méthodes de calibration mesurées.
+- PnLCalib peut déjà servir, en option, à toute nouvelle analyse filmée de haut : chaque image est contrôlée, et
+  une calibration douteuse est refusée plutôt qu'affichée.
