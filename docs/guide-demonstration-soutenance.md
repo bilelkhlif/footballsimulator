@@ -43,7 +43,7 @@ jamais d'un seul appareil ni du réseau.
 ## Ce qu'il ne faut pas affirmer
 
 - Que l'AR de la version actuelle a été validée sur téléphone : seules des versions antérieures l'ont été
-  (12 et 14 novembre). Les essais P0 à P10 de [recette.md](validation/recette.md) restent à faire.
+  (12 et 14 novembre). Les essais P0 à P12 de [recette.md](validation/recette.md) restent à faire.
 - Que les vitesses et distances du visualiseur sont des mesures sportives : aucune vérité terrain.
 - Que le classement des équipes est validé : il a été contrôlé visuellement par l'assistant IA, et les
   équipes de Samsunspor–Altınordu, la démonstration ouverte par défaut, sont fausses (verdict affiché).

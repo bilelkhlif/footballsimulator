@@ -47,12 +47,12 @@ le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 [matrice des contributions](docs/matrice-contributions-academiques.md). Pour le code : la
 [documentation technique](docs/architecture/technique.md), point d'entrée unique avec les améliorations à prévoir.
 
-| Point | État au 25 novembre 2026 |
+| Point | État au 29 novembre 2026 |
 |---|---|
 | Besoins BF1 à BF9 du cahier | Tous implémentés ; AR vérifiée en émulation, et sur téléphone pour des versions antérieures |
-| Exigences du cahier (54 tracées) | 44 vérifiées, 8 partielles (mesures sur téléphone), 1 non faite (vidéo), 1 sans objet |
-| Tests automatisés (26 novembre) | 393 unitaires et 150 tests Python réussis ; 234 vérifications dans Chrome sur 234 |
-| Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P10 de [recette.md](docs/validation/recette.md)) |
+| Exigences du cahier (54 tracées) | 42 vérifiées, 10 partielles (7 mesures sur téléphone, triangles des footballeurs 3D, 2 confirmations des coauteurs), 1 non faite (vidéo), 1 sans objet |
+| Tests automatisés (29 novembre) | 447 unitaires, 250 vérifications dans Chrome sur 250 et 150 tests Python réussis ; licences : 485 fichiers sur 485 (REUSE) |
+| Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
 | Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
 
 **Nouveautés du 25 novembre.** Interface « verre » originale, thèmes clair, sombre et automatique, sans perte

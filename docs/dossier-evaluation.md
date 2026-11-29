@@ -2,8 +2,9 @@
 
 Point d'entrée pour l'évaluation du projet du module « WebXR : réalité augmentée et calcul spatial »
 (SUP'COM, INDP3-SIA, 2026–2027). Équipe : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji. Encadrant :
-Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la fusion de la branche
-`feature/glass-demos-academique`, le 25 novembre 2026.
+Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la réorganisation du dépôt du
+29 novembre 2026 (code rangé par responsabilité d'après le croquis de l'enseignant, contrôles de navigation
+et d'attribution).
 
 - **Application** : https://bilelkhlif.github.io/footballsimulator/ (QR code : [images/qr-code.png](images/qr-code.png))
 - **Visualiseur de match (Bêta)** : https://bilelkhlif.github.io/footballsimulator/visualizer.html
@@ -13,13 +14,15 @@ Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la fusion de
 
 | # | Document | Temps | Ce qu'on y trouve |
 |---:|---|---|---|
+| 0 | [README](../README.md), partie « Commencer ici — Guide pour l'enseignant » | 2 min | Les douze questions de l'évaluation, chacune avec son lien vers le code ou le document |
 | 1 | [README](../README.md), partie « En deux minutes » | 2 min | Le projet, son état, ce qui reste |
+| 1 bis | [Architecture](architecture.md) et [guide du code](guide-du-code.md), section 0 | 10 min | Diagramme d'ensemble, rôle de chaque dossier et de chaque module, avec ses tests |
 | 2 | Ce dossier | 5 min | Preuves, résultats, limites, risques |
 | 3 | [Conformité au cahier des charges](conformite-cahier-des-charges.md) | 10 min | 54 exigences : statut, implémentation, preuve, test, contributeur |
 | 4 | [Guide de démonstration](guide-demonstration-soutenance.md) | 5 min | 20 étapes avec replis, questions du jury |
 | 5 | [Explications techniques](architecture/explications-techniques.md) | 10 min | WebGPU, WebXR, génie logiciel, IA |
 | 6 | [Matrice des contributions](matrice-contributions-academiques.md) et [ATTRIBUTION.md](../ATTRIBUTION.md) | 10 min | Qui a fait quoi, avec quelle preuve ; usage de l'IA |
-| 7 | [Recette](validation/recette.md) | 5 min | Protocole physique P0 à P10, à exécuter sur téléphone |
+| 7 | [Recette](validation/recette.md) | 5 min | Protocole physique P0 à P12, à exécuter sur téléphone |
 | 8 | [Rapport final](academic/rapport-final.md), [UML](architecture/uml.md), [manuel](guides/manuel-utilisateur.md), [sprints](academic/sprint-1.md) | selon besoin | Livrables du cahier (§5.4) |
 
 ## 2. Livrables du cahier (§5.4)
@@ -35,16 +38,19 @@ Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la fusion de
 
 ## 3. Résultats vérifiables
 
-### Tests automatisés (26 novembre 2026, PC Windows, Chrome)
+### Tests automatisés (29 novembre 2026, PC Windows, Chrome, après la réorganisation)
 
 | Suite | Résultat | Commande |
 |---|---|---|
-| Tests unitaires JavaScript | **393 réussis sur 393** | `npm run test:unit` |
-| Vérifications dans Chrome (3D, AR émulée, PWA, espaces, visualiseur) | **234 réussies sur 234**, aucune ignorée, avec la correction des actions du joueur sélectionné (`docs/architecture/ergonomie.md`, §4). Sans elle, six vérifications « Interface » du tableau échouaient sur `main` (`936fa78`) | `npm run test:e2e` |
+| Tests unitaires JavaScript | **447 réussis sur 447** (443 sur `main` avant la réorganisation, plus les contrôles de navigation et d'attribution) | `npm run test:unit` |
+| Vérifications dans Chrome (3D, AR émulée, PWA, espaces, visualiseur) | **250 réussies sur 250**, aucune ignorée. Sur `main` (`fe3bb23`), la rotation du terrain en AR échouait 4 fois sur 6 : tolérance inférieure à la précision d'une ancre, corrigée | `npm run test:e2e` |
 | Tests Python (analyse, export, stabilisation, référence, sécurité du serveur, équipes) | **150 réussis sur 150** | `python -m unittest discover -s tests` dans `analysis/` |
-| Parcours réel sur GPU (serveur local, interruption, arrêt brutal, reprise, lecture, export) | **12 étapes réussies sur 12** le 25 novembre, non relancé le 26 (clip de 12 s sous CC BY-SA ; reprise après arrêt brutal comprise, 155 s) | `node tests/visualizer-local-ai.mjs <vidéo>` |
-| Licences des fichiers (REUSE 3.3) | 443 fichiers sur 443 avec licence et droits ; conforme à REUSE 3.3 | `reuse lint` |
+| Navigation du dépôt : liens, ancres, chemins cités, anciens noms `.js`, chaque module à deux clics du README | aucun problème | `node tests/navigation-check.mjs` |
+| Attribution : chaque module cité dans ATTRIBUTION.md | 107 modules sur 107 | `tests/unit/attribution.test.mjs` |
+| Parcours réel sur GPU (serveur local, interruption, arrêt brutal, reprise, lecture, export) | **12 étapes réussies sur 12** le 25 novembre, non relancé depuis (clip de 12 s sous CC BY-SA ; reprise après arrêt brutal comprise, 155 s) | `node tests/visualizer-local-ai.mjs <vidéo>` |
+| Licences des fichiers (REUSE 3.3) | 485 fichiers sur 485 avec licence et droits ; la licence de chaque fichier déplacé est celle qu'il avait sur `main` | `reuse lint` |
 | Garde des droits avant publication | vidéos, affiches et vignettes des six vidéos réelles conformes au registre relu | `npm run pages:prepare` |
+| Performance (indicative, processeur ralenti 4 fois, RTX 2050) | 86,5 images/s en vue 3D, 66,7 en AR émulée ; 89 appels de dessin, 133 293 triangles depuis les footballeurs 3D (7 409 au sprint 6) | `npm run bench` |
 
 Les tests vérifient aussi que les erreurs sont détectées : erreurs introduites volontairement aux sprints 5
 et 6, toutes détectées. Les vérifications « AR » sont émulées (session WebXR de Chrome, IWER) : **elles ne
@@ -96,10 +102,10 @@ Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes,
 
 | Reste | Pourquoi | Qui |
 |---|---|---|
-| Essais physiques P0 à P10 sur la version actuelle (stabilité d'une minute, 9 essais sur 10, 30 images/s, hors-ligne) | Le cahier exige des mesures sur téléphone ; les essais des 12 et 14 novembre portent sur des versions antérieures | Équipe |
+| Essais physiques P0 à P12 sur la version actuelle (stabilité d'une minute, 9 essais sur 10, 30 images/s, hors-ligne) | Le cahier exige des mesures sur téléphone ; les essais des 12 et 14 novembre portent sur des versions antérieures | Équipe |
 | Vidéo de démonstration | Livrable du cahier (§5.4) | Équipe |
 | Accord de licence de l'application académique | Œuvre collective : un seul coauteur ne peut pas la licencier ([LICENSING.md](../LICENSING.md)) | Iyed Rachdi, Ghassen Dalleji, Bilel Khlif |
-| Confirmation des contributions individuelles d'Iyed Rachdi et de Ghassen Dalleji | Rien n'est documenté au-delà du cahier des charges | Équipe |
+| Déclarations d'Iyed Rachdi et de Ghassen Dalleji dans ATTRIBUTION.md | Huit entrées préparées d'après Git pour leurs PR (#26 à #41) ; l'usage d'un assistant, les consignes et les vérifications restent à déclarer par chacun | Iyed Rachdi, Ghassen Dalleji |
 | Calibration de référence des deux démonstrations rejetées | L'outil existe et est testé ; l'annotation de ces vues basses reste à faire | Volontaire |
 
 ## 5. Risques pour l'évaluation, dits franchement
@@ -109,8 +115,11 @@ Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes,
 - **Part de l'IA** : le code a été écrit par des assistants d'IA sur les consignes de Bilel Khlif ; c'est
   déclaré partout ([ATTRIBUTION.md](../ATTRIBUTION.md)). La contribution humaine documentée porte sur les
   spécifications, les arbitrages, la revue, les essais physiques et l'intégration.
-- **Répartition dans l'équipe** : tous les commits sont publiés sous le nom de Bilel Khlif ; les rôles
-  prévus pour Iyed Rachdi et Ghassen Dalleji ne sont pas prouvés par le dépôt.
+- **Répartition dans l'équipe** : jusqu'au 25 novembre, tous les commits étaient publiés sous le nom de
+  Bilel Khlif ; depuis, Iyed Rachdi (4 PR) et Ghassen Dalleji (5 PR) publient et fusionnent leur propre
+  travail ([matrice des contributions](matrice-contributions-academiques.md)). Leurs déclarations d'usage
+  d'un assistant sont préparées dans ATTRIBUTION.md mais **pas encore confirmées par eux** : tant qu'elles
+  ne le sont pas, l'attribution n'est pas définitive.
 - **Visualiseur** : extension hors cahier (§2.5 exclut l'IA des joueurs du tableau, que l'application
   respecte). Ses vitesses et distances ne sont pas validées physiquement ; cinq des six vidéos réelles ont
   une calibration fausse, masquée. Les équipes de la démonstration ouverte par défaut (Altınordu) sont
@@ -120,6 +129,10 @@ Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes,
 
 ## 6. Contributions et IA en bref
 
-Cahier des charges : les trois membres. Pilotage, consignes, revue, fusions et essais physiques : Bilel
-Khlif. Réalisation du code, des tests et des documents : Claude Code (5–25 novembre) et Codex (23–24
-novembre), sur ces consignes. Détail et preuves : [matrice-contributions-academiques.md](matrice-contributions-academiques.md).
+Cahier des charges : les trois membres. Pilotage, consignes, revue, fusions et essais physiques des sprints
+1 à 6 et des extensions : Bilel Khlif ; réalisation du code, des tests et des documents correspondants :
+Claude Code (5–29 novembre) et Codex (23–24 novembre), sur ces consignes. Depuis le 25 novembre : Iyed
+Rachdi (sauvegarde automatique avec Claude Code, intégration continue, modèle football, situations) et
+Ghassen Dalleji (tactiques enregistrées et partagées, footballeurs 3D, apparence, zones, mode présentation,
+taille et rotation en AR), d'après Git ; leurs usages d'un assistant restent à déclarer par eux.
+Détail et preuves : [matrice-contributions-academiques.md](matrice-contributions-academiques.md).
