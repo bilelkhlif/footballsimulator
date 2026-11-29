@@ -54,7 +54,7 @@ Le contrôle [`tests/navigation-check.mjs`](../tests/navigation-check.mjs) décl
 | --- | --- |
 | [sprint-1.md](academic/sprint-1.md) à [sprint-6.md](academic/sprint-6.md) | Comptes rendus des six sprints du cahier |
 | [rapport-final.md](academic/rapport-final.md) | Rapport final |
-| [recette.md](validation/recette.md) | Recette : BF1 à BF9, critères d'acceptation, protocole sur téléphone (P0 à P10) |
+| [recette.md](validation/recette.md) | Recette : BF1 à BF9, critères d'acceptation, protocole sur téléphone (P0 à P12) |
 | [conformite-cahier-des-charges.md](conformite-cahier-des-charges.md) | Matrice actuelle des exigences du cahier, du 25 novembre 2026 |
 | [conformite.md](academic/conformite.md) | Bilan historique du 17 novembre 2026, avec l'addendum du 23 novembre |
 | [video-demonstration.md](guides/video-demonstration.md) | Storyboard et voix off de la vidéo |

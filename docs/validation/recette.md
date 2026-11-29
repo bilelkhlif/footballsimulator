@@ -173,6 +173,27 @@ Terrain posé, ballon au pied du n° 9 des Bleus (outil « Déplacer »).
 
 **Réussi si** les deux étapes donnent le résultat attendu. Noter « non applicable » si aucun téléphone n'avait l'ancienne version installée.
 
+### P11. Taille et rotation du terrain posé (phase 6, PR #41)
+
+Ajouté le 29 novembre 2026 : ces commandes sont vérifiées en AR émulée (`tests/ar-placement-tests.mjs`), jamais sur téléphone.
+
+1. Dans l'espace Réalité augmentée, choisir « Sol · 2 m », entrer en AR et poser le terrain sur le sol. Attendu : terrain d'environ 2 m de long, ancré.
+2. Sans quitter l'AR, choisir « Table · 60 cm », puis « Grande table · 1 m ». Attendu : le terrain change d'échelle sur place et reste ancré.
+3. Appuyer deux fois sur « Faire pivoter le terrain de 15° vers la droite », puis tourner le terrain d'un geste à deux doigts. Attendu : rotation sur place, sans glissement.
+4. Après la rotation, toucher un joueur puis une nouvelle place. Attendu : le joueur arrive à l'endroit touché.
+5. Regarder un coin du terrain pendant 30 s après la rotation. Attendu : aucune dérive visible.
+
+**Réussi si** les cinq étapes donnent le résultat attendu.
+
+### P12. Joueur sélectionné, tactiques enregistrées et partage (phases 5 et 6), hors AR
+
+1. Toucher un joueur. Attendu : « Désélectionner », un œil (point de vue) et une silhouette au crayon (personnaliser) apparaissent dans la barre d'état, entièrement à l'écran ; le point de vue ne s'ouvre pas tout seul.
+2. Toucher l'œil, regarder autour, puis « Retour au terrain ». Attendu : vue à la place du joueur, puis tactique inchangée.
+3. Toucher la silhouette, changer la coupe et le teint, « Appliquer », puis « Annuler » dans l'historique. Attendu : l'apparence d'avant revient.
+4. Enregistrer la tactique sous un nom, la renommer, la dupliquer, puis copier son lien de partage et l'ouvrir dans un nouvel onglet. Attendu : la même tactique s'affiche, enregistrable sous un autre nom.
+
+**Réussi si** les quatre étapes donnent le résultat attendu.
+
 ### Fiche de résultats
 
 Appareil : ____________________ · Android : ______ · Chrome : ______ · Date et heure : __________ · Testeur : ______________
@@ -194,6 +215,8 @@ Installation ancienne avant fusion : oui / non · Ancienne version connue : ____
 | P8 Règles des flèches, visée au doigt, en AR | Étapes conformes sur 8 | | |
 | P9 Interface hors AR, au doigt | Étapes conformes sur 7, dimensions et lisibilité des 12 flèches | | |
 | P10 Passage à sw.mjs | Étapes conformes sur 2, ou « non applicable » | | |
+| P11 Taille et rotation du terrain posé | Étapes conformes sur 5 ; dérive après rotation (cm) | | |
+| P12 Joueur sélectionné, tactiques enregistrées, partage | Étapes conformes sur 4 | | |
 
 Les résultats se reportent dans ce tableau, et les statuts des parties 1 et 2 ne passent à « Validé » qu'avec leur mesure.
 

@@ -6,6 +6,12 @@ charges du projet (« Tableau tactique de football en réalité augmentée », S
 chacune reliée à son implémentation, à sa preuve, à son test et à sa responsabilité documentée.
 L'audit historique du 17 novembre et son addendum du 23 novembre restent dans [conformite.md](academic/conformite.md).
 
+**Revue du 29 novembre 2026**, sur `main` (`fe3bb23`) puis la réorganisation du dépôt : chaque ligne a été
+relue contre le code actuel. Changements : les joueurs sont des footballeurs 3D depuis la PR #36, mesures de
+rendu refaites ; contributions d'Iyed Rachdi et de Ghassen Dalleji relevées dans Git ; ATTRIBUTION.md à jour
+pour tout le code mais avec des déclarations à confirmer, d'où le statut Partiel ; organisation du dépôt
+d'après le croquis de l'enseignant. Les chemins de la colonne Preuve sont ceux de la nouvelle organisation.
+
 ## Lire la matrice
 
 **Statut**
@@ -31,17 +37,18 @@ IR ou GD au-delà du cahier des charges sans leur confirmation.
 
 | Statut | Exigences | Part |
 |---|---:|---:|
-| Vérifié | 44 | 81,5 % |
-| Partiel | 8 | 14,8 % |
+| Vérifié | 42 | 77,8 % |
+| Partiel | 10 | 18,5 % |
 | Non fait | 1 | 1,9 % |
 | Sans objet | 1 | 1,9 % |
 | **Total** | **54** | 100 % |
 
-Aucune des exigences restantes ne demande de code. Sept des huit exigences partielles attendent une mesure
-sur téléphone réel : entrée en AR sur la version actuelle, 30 images par seconde (deux lignes du cahier),
-scénario complet devant une table, appareil de test, stabilité d'une minute, 9 essais sur 10. La huitième est
-la confirmation, par l'équipe, des contributions individuelles. L'exigence non faite est la vidéo, à tourner
-par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-validation-physique). Les lignes « Vérifié
+Sept des dix exigences partielles attendent une mesure sur téléphone réel : entrée en AR sur la version
+actuelle, 30 images par seconde (deux lignes du cahier), scénario complet devant une table, appareil de
+test, stabilité d'une minute, 9 essais sur 10. Une demande une décision de l'équipe : les footballeurs 3D
+comptent 18 fois plus de triangles que les pions du sprint 6, à réduire ou à valider sur téléphone. Les
+deux dernières attendent Iyed Rachdi et Ghassen Dalleji : confirmer leurs contributions et déclarer leur
+usage d'un assistant dans ATTRIBUTION.md. L'exigence non faite est la vidéo, à tourner par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-validation-physique). Les lignes « Vérifié
 (émulé) » sont vérifiées dans l'émulation de Chrome et d'IWER, pas sur téléphone.
 
 ## 1. Objectifs et besoins fonctionnels (cahier §1.4, §2.2)
@@ -52,7 +59,7 @@ par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-val
 | BF1 Démarrer une session AR (« Entrer en AR ») | Partiel | `requestSession('immersive-ar')`, `local-floor` et `webgpu` exigés | `src/ar/xr-session.mjs` | A : `tests/unit/xr-session.test.mjs` ; É : parcours AR de `tests/run-tests.mjs` ; P : 12 et 14 novembre sur des versions antérieures | Prévu : IR. Réalisé : CC sous le pilotage de BK ; essais physiques BK |
 | BF2 Réticule sur la surface détectée | Vérifié (émulé) | Hit test depuis l'espace `viewer`, réticule en TSL | `src/ar/ar-surface.mjs`, `src/ar/reticle.mjs` | A : `tests/unit/ar-surface.test.mjs` ; É | Prévu : IR. Réalisé : CC, pilotage BK |
 | BF3 Poser le terrain d'un toucher, puis l'ancrer | Vérifié (émulé) | Pose sur le résultat du hit test, `frame.createAnchor` | `src/ar/ar-surface.mjs`, `src/ar/ar-placement.mjs` | A : `tests/unit/ar-placement.test.mjs` ; É | Prévu : IR. Réalisé : CC, pilotage BK |
-| BF4 Formation de chaque équipe (4-4-2, 4-3-3, 3-5-2 ; plus 4-2-3-1) | Vérifié | Patron Strategy, transitions animées | `src/tactics/formations.mjs`, `src/ui/formation-panel.mjs` | A : `tests/unit/formations.test.mjs`, `formation-transition.test.mjs` ; É | Prévu : BK. Réalisé : CC, pilotage BK |
+| BF4 Formation de chaque équipe (4-4-2, 4-3-3, 3-5-2 ; plus 4-2-3-1) | Vérifié | Patron Strategy, transitions animées ; phases de jeu (en possession, hors possession) | `src/tactics/formations.mjs`, `src/ui/formation-panel.mjs`, `src/animation/formation-transition.mjs` | A : `tests/unit/formations.test.mjs`, `formation-transition.test.mjs`, `phases.test.mjs` ; É | Prévu : BK. Réalisé : CC, pilotage BK ; phases : IR (PR #32) |
 | BF5 Sélectionner puis déplacer un joueur | Vérifié | Raycasting souris, doigt, `targetRaySpace` en AR | `src/tactics/raycasting.mjs`, `src/tactics/tactical-interaction.mjs` | A : `tests/unit/raycasting.test.mjs`, `tactical-interaction.test.mjs` ; É | Prévu : GD (raycasting). Réalisé : CC, pilotage BK |
 | BF6 Déplacer le ballon | Vérifié | `MoveBallCommand` | `src/renderer/ball.mjs`, `src/tactics/commands.mjs` | A : `tests/unit/commands.test.mjs` | Réalisé : CC, pilotage BK |
 | BF7 Flèche de passe ou de course | Vérifié | Règles vérifiées avant la commande (R1–R9), aperçu rouge | `src/renderer/tactical-arrows.mjs`, `src/tactics/arrow-rules.mjs` | A : `tests/unit/arrow-rules.test.mjs` ; É | Réalisé : CC (sprint 5, PR #16), CX (PR #16) ; exigence du professeur transmise par BK |
@@ -63,7 +70,7 @@ par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-val
 
 | Exigence | Statut | Implémentation | Preuve | Test | Contributeur |
 |---|---|---|---|---|---|
-| Au moins 30 images par seconde sur un téléphone de milieu de gamme | Partiel | Pions instanciés (115 → 55 appels de dessin), mode `?diagnostics` | `src/renderer/players.mjs`, `docs/academic/sprint-6.md` | A : `npm run bench`, 62,5 images/s en AR émulée, processeur ralenti 4 fois (indicatif) ; P : à mesurer | Réalisé : CC, pilotage BK ; mesure physique : équipe |
+| Au moins 30 images par seconde sur un téléphone de milieu de gamme | Partiel | Joueurs instanciés, mode `?diagnostics` | `src/renderer/players.mjs`, `docs/academic/sprint-6.md` | A : `npm run bench` le 29 novembre 2026, processeur ralenti 4 fois (indicatif, PC avec RTX 2050) : 86,5 images/s en vue 3D, 66,7 en AR émulée (62,5 au sprint 6) ; P : à mesurer | Réalisé : CC, pilotage BK ; mesure physique : équipe |
 | Ergonomie : interface claire, gros boutons, utilisable d'une main | Vérifié (automatisé) | Sept espaces de coaching, cibles de 44 px au moins, navigation basse en portrait, thèmes clair et sombre | `index.html`, `styles/app.css`, `docs/architecture/espaces-coaching.md` | A : `tests/final-ux-review-tests.mjs`, `safe-area-review-tests.mjs`, `tests/unit/theme-gallery.test.mjs` | Prévu : GD (interface). Réalisé : CC, CX (PR #17), CC (thèmes) ; consignes BK |
 | Accès par URL ou QR code, sans installation obligatoire | Vérifié | GitHub Pages ; QR code dans la présentation et le manuel | https://bilelkhlif.github.io/footballsimulator/ | D ; site publié vérifié après chaque fusion | Réalisé : CC, BK (publication) |
 | Disponibilité hors-ligne après le premier chargement | Vérifié | Service Worker à version de contenu, coquille installée d'un bloc | `sw.mjs`, `src/pwa.mjs` | A : `tests/unit/service-worker*.test.mjs`, rechargements hors-ligne dans Chrome | Prévu : GD (PWA). Réalisé : CC, CX ; défaut du réseau lent signalé par BK |
@@ -76,7 +83,7 @@ par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-val
 |---|---|---|---|---|---|
 | Architecture sans serveur, fichiers statiques sur GitHub Pages | Vérifié | Dépôt servi tel quel, sans compilation | `tests/prepare-pages.mjs` | A : `tests/unit/pages-package.test.mjs` | Réalisé : CC |
 | Terrain `PlaneGeometry` texturé ; groupe racine unique | Vérifié | Lignes IFAB sur canvas, `pitchGroup` | `src/renderer/pitch.mjs`, `src/renderer/scene.mjs` | A | Prévu : BK. Réalisé : CC |
-| Joueurs en capsules colorées et numérotées ; ballon en sphère | Vérifié | `CapsuleGeometry`, `InstancedMesh`, numéros sur canvas | `src/renderer/players.mjs`, `src/renderer/ball.mjs` | A : `tests/unit/team-meshes.test.mjs` | Prévu : BK. Réalisé : CC |
+| Joueurs en capsules colorées et numérotées ; ballon en sphère | Vérifié (écart) | Depuis le 26 novembre, footballeurs 3D aux couleurs de l'équipe, numéro dans le dos, `InstancedMesh` ; ballon en sphère | `src/renderer/player-model.mjs`, `src/renderer/players.mjs`, `src/renderer/ball.mjs` | A : `tests/unit/team-meshes.test.mjs`, `player-appearance.test.mjs` | Prévu : BK. Réalisé : CC (capsules) ; footballeurs : GD (PR #36, #38) |
 | Flèches avec `ArrowHelper` ou `THREE.Line` | Vérifié (écart justifié) | Maillages plats dans `pitchGroup` : épaisseur lisible, tirets des courses | `src/renderer/tactical-arrows.mjs`, [sprint-5.md](academic/sprint-5.md) | A | Réalisé : CC |
 | Session `immersive-ar` | Vérifié (émulé) ; physique partielle | `navigator.xr.requestSession('immersive-ar')` | `src/ar/xr-session.mjs` | A, É ; P sur versions antérieures | Prévu : IR. Réalisé : CC ; essais BK |
 | Hit testing et réticule | Vérifié (émulé) | `requestHitTestSource`, source annulée en fin de session | `src/ar/ar-surface.mjs` | A, É | Prévu : IR. Réalisé : CC |
@@ -110,7 +117,7 @@ par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-val
 | Exigence | Statut | Implémentation | Preuve | Test | Contributeur |
 |---|---|---|---|---|---|
 | Sprints d'une semaine ; planning S1 à S6 | Vérifié | Six comptes rendus, une pull request par sprint (PR #1, #3, #6, #8, #12, #13) | [sprint-1.md](academic/sprint-1.md) à [sprint-6.md](academic/sprint-6.md) | D | Pilotage : BK. Réalisé : CC |
-| Rôles de l'équipe (§5.2) | Partiel | Répartition prévue reprise dans le README ; contributions individuelles d'IR et de GD au-delà du cahier non documentées | [matrice-contributions-academiques.md](matrice-contributions-academiques.md) | D | À confirmer par l'équipe |
+| Rôles de l'équipe (§5.2) | Partiel | Répartition prévue reprise dans le README ; depuis le 25 novembre, IR (PR #25, #26, #32, #33) et GD (PR #35, #36, #38, #40, #41) publient et fusionnent leur travail, relevé dans Git ; essais, relectures et vidéo non documentés | [matrice-contributions-academiques.md](matrice-contributions-academiques.md) | D, G | Confirmation des contributions : IR, GD |
 | Tests et rapport final réalisés par l'équipe | Vérifié (automatisé) | Tests automatisés à chaque fusion ; rapport final | [rapport-final.md](academic/rapport-final.md), [dossier-evaluation.md](dossier-evaluation.md) | A, D ; essais physiques à faire | Réalisé : CC ; revue BK |
 | UML : cas d'utilisation, séquence, déploiement | Vérifié | Six diagrammes Mermaid, rendus et vérifiés | [uml.md](architecture/uml.md) | D | Réalisé : CC |
 | Code source : `index.html`, `main`, `formations`, `manifest.json`, Service Worker, `/assets` | Vérifié (écart justifié) | Noms devenus `src/main.mjs`, `src/tactics/formations.mjs`, `sw.mjs` à la demande du professeur ; aucun modèle GLB, pions et textures générés par le code | Dépôt | A, D | Réalisé : CC, CX |
@@ -118,13 +125,13 @@ par l'équipe. Protocole : [recette.md](validation/recette.md#5-protocole-de-val
 | Manuel utilisateur illustré, en AR | Vérifié | Manuel illustré | [manuel-utilisateur.md](guides/manuel-utilisateur.md) | D | Réalisé : CC |
 | Vidéo de 5 minutes au plus, voix off, sans musique | Non fait | Storyboard et voix off prêts | [video-demonstration.md](guides/video-demonstration.md) | — | À tourner par l'équipe |
 | HTTPS ; Chrome Android avec ARCore | Vérifié | GitHub Pages ; détection de l'AR et messages d'aide | `src/ar/xr-support.mjs` | A | Réalisé : CC |
-| Peu de polygones et de lumières pour 22 joueurs | Vérifié | 7 409 triangles, deux lumières sans ombre portée, 55 appels de dessin | `docs/academic/sprint-6.md` | A | Réalisé : CC |
+| Peu de polygones et de lumières pour 22 joueurs | Partiel | Deux lumières sans ombre portée ; mais 133 293 triangles et 89 appels de dessin depuis les footballeurs 3D (mesure du 29 novembre 2026), contre 7 409 triangles et 55 appels au sprint 6 | `tests/benchmark.mjs`, `docs/academic/sprint-6.md` | A : `npm run bench` ; P : fluidité à mesurer (essai P4) | Réalisé : CC (sprint 6) ; footballeurs : GD (PR #36). Réduire le maillage ou le valider sur téléphone : équipe |
 | Risques : émulateur, sélection imprécise, dérive du terrain, performance, planning | Vérifié | IWER ; zones de sélection élargies ; `XRAnchor` ; pions instanciés ; BF1 à BF5 livrés avant le bonus | `docs/academic/rapport-final.md` | A, É, D | Réalisé : CC |
 | En-tête de chaque fonction et de chaque bloc HTML/CSS | Vérifié | `@responsable`, `@date`, `@role` ; renvoi à ATTRIBUTION.md en tête de fichier | [convention-de-documentation.md](architecture/convention-de-documentation.md) | A : `tests/unit/documentation.test.mjs` | Contenu défini par BK. Réalisé : CC |
-| Noms explicites, modules, arborescence `/src`, `/assets`, `/docs` | Vérifié | `pitchGroup`, `hitTestSource`… ; modules ES | Dépôt | A, D | Réalisé : CC |
-| Une branche par fonctionnalité, fusion après revue, commits fréquents | Vérifié | 23 pull requests, fusions après revue et tests | Historique GitHub | D | Revue et fusions : BK |
+| Noms explicites, modules, arborescence `/src`, `/assets`, `/docs` | Vérifié | `pitchGroup`, `hitTestSource`… ; modules ES rangés par responsabilité d'après le croquis de l'enseignant (`src/ar/`, `src/renderer/`, `src/tactics/`, `src/animation/`, `src/scenarios/`, `src/ui/`, `styles/`) ; chaque module à deux clics du README | [architecture.md](architecture.md), [guide-du-code.md](guide-du-code.md) | A : `tests/unit/navigation.test.mjs` | Réalisé : CC ; organisation demandée par BK (contribution 29) |
+| Une branche par fonctionnalité, fusion après revue, commits fréquents | Vérifié | 32 pull requests fusionnées : 23 de BK, 4 d'IR, 5 de GD ; tests unitaires de la CI à chaque pull request depuis le 26 novembre | Historique GitHub, `.github/workflows/tests.yml` | D, G | Revue et fusions : BK, IR, GD (chacun pour ses PR) |
 | Déploiement final sur GitHub Pages | Vérifié | Publication à chaque fusion sur `main` | https://bilelkhlif.github.io/footballsimulator/ | A : vérification du site publié | Publication : BK, vérifications : CC |
-| ATTRIBUTION.md tenu à jour | Vérifié | Mis à jour le 25 novembre 2026 : PR #16 et #17, numérotation 25 et 26, orthographe « Dalleji », travail du 25 novembre | [ATTRIBUTION.md](../ATTRIBUTION.md) | D | Relecture et décision : BK |
+| ATTRIBUTION.md tenu à jour | Partiel | Mis à jour le 29 novembre 2026 : chaque module du code y est cité (contrôle automatique) ; vérifications datées des §1 à §3 ; huit déclarations préparées d'après Git pour les PR d'IR et de GD, **à confirmer par eux** (usage d'un assistant non déclaré à leur place) | [ATTRIBUTION.md](../ATTRIBUTION.md) | A : `tests/unit/attribution.test.mjs` ; D | Relecture et décision : BK ; confirmations : IR, GD |
 
 ## 6. Extensions après le projet (hors cahier, demandées par le professeur ou par l'équipe)
 
@@ -135,5 +142,5 @@ Ces lignes ne sont pas comptées dans le bilan : le cahier ne les demande pas.
 | Sept espaces de coaching | Vérifié (automatisé) | Rail, panneaux contextuels, une seule scène et un seul historique | `docs/architecture/espaces-coaching.md` | A : `tests/workspace-tests.mjs`, `coaching-workflow-tests.mjs` | Réalisé : CX (PR #17) ; demande et fusion : BK |
 | Interface « verre », thèmes clair, sombre et automatique | Vérifié (automatisé, Chrome) | Jetons de conception, surfaces translucides limitées, `@supports` de repli, réduction des animations | `styles/app.css`, `src/ui/theme.mjs`, `docs/images/glass/` | A : `tests/unit/theme-gallery.test.mjs`, suites de mise en page | Réalisé : CC ; demande : BK |
 | Visualiseur de match par IA (Bêta) | Vérifié (automatisé) | Analyse locale sur GPU, démonstrations statiques, terrain 3D WebGPU synchronisé | `docs/visualiseur/visualiseur-match.md`, `analysis/` | A : tests Python, `tests/visualizer-*.mjs` | Réalisé : CC ; demande et revue : BK |
-| Démonstrations réelles sous licence vérifiée | Vérifié | Trois vidéos de Wikimedia Commons, droits relus, empreintes enregistrées | `demo/media-licenses.json`, `SOURCE.md` | A : garde des droits de `tests/prepare-pages.mjs` | Réalisé : CC ; demande : BK |
+| Démonstrations réelles sous licence vérifiée | Vérifié pour les droits ; qualité limitée | Six vidéos de Wikimedia Commons, droits relus, empreintes enregistrées ; équipes contrôlées sur planches (Altınordu fausses), calibration rejetée sur cinq des six | `demo/media-licenses.json`, [visualiseur-demos-reelles.md](visualiseur/visualiseur-demos-reelles.md) | A : garde des droits de `tests/prepare-pages.mjs` | Réalisé : CC ; demande : BK |
 | Calibration stabilisée et contrôlée visuellement | Vérifié (sur séquences à vérité connue) ; justesse sur vidéo réelle : contrôle visuel | Filtre complémentaire, verdict par démonstration, positions masquées si rejetée | [stabilisation-homographie.md](visualiseur/stabilisation-homographie.md) | A : `analysis/tests/test_stabilisation.py`, `test_reference_calibration.py` | Réalisé : CC |

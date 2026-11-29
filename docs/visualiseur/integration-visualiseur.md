@@ -269,6 +269,10 @@ un checkpoint malveillant peut lire des fichiers texte avec `weights_only=True`,
 La correction, 2.15.0, n'est publiée qu'en CUDA 13.2 et 13.4. Le pilote de l'essai (566.07) ne va que
 jusqu'à CUDA 12.7. Ici, seuls les trois poids épinglés atteignent `torch.load`, et aucun ne référence la
 classe exploitée. Passer à 2.15.0 demande de mettre à jour le pilote NVIDIA, puis de valider à nouveau.
+Revérifié le 29 novembre 2026 sur les index officiels de PyTorch : les roues CUDA 12.6 s'arrêtent à
+2.14.1, les roues CUDA 12.8 à 2.11.0 ; le pilote installé est toujours 566.07. La mise à jour du pilote
+est une décision de l'utilisateur de la machine ; d'ici là, les atténuations ci-dessus restent en place
+et `analysis/tests/test_model_security.py` les vérifie.
 
 **Provenance des empreintes.** Roboflow ne publie pas d'empreinte pour ses poids. Les octets servis par
 les liens de son `setup.sh` sont identiques le 17 et le 25 novembre, et les analyses du 17 au 23
