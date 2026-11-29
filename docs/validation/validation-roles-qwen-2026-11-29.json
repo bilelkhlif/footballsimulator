@@ -1,0 +1,2284 @@
+{
+  "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "sha256": {
+    "config.json": "b90b86f35c8e6925ef74ee04d0e758f0a845c83a42089ad82bbaa948de9b4204",
+    "chat_template.jinja": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+    "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+    "preprocessor_config.json": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+    "video_preprocessor_config.json": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+    "model.safetensors.index.json": "d8a08838a613b025eb7952ed9db11696213e57e76a375661ef5c12f9dd5dcf4e",
+    "model.safetensors-00001-of-00001.safetensors": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696"
+  },
+  "prompt": "These are three chronological crops from one tracked person at an association football match. Which role is supported across the views? Use what the person is doing. Shirt color alone cannot identify a role. Answer with exactly one letter. A: outfield player involved in play. B: goalkeeper with evidence such as gloves, goal position or action. C: match referee or assistant, for example carrying a referee flag. D: team coaching or medical staff. E: attendant who is collecting or returning balls. F: another identifiable non-playing person or an obvious non-person detection. G: unknown, ambiguous, identity swap, or too blurred or occluded.",
+  "classes": [
+    "player",
+    "goalkeeper",
+    "referee",
+    "staff",
+    "ball_boy",
+    "other",
+    "unknown"
+  ],
+  "annotationSha256": "e479e2b13065a10d3a9b1e2a4ab466cc603ed6bf77236a2d0717fd74772538e4",
+  "cohortSha256": "e4eee1f68b692df32b4adc1d399baa6127726386afa17cc3a18dcf1528243a5c",
+  "torch": "2.14.1+cu126",
+  "transformers": "5.13.0",
+  "device": "NVIDIA GeForce RTX 2050",
+  "resources": {
+    "tracks": 108,
+    "loadSeconds": 4.504,
+    "inferenceSeconds": 84.759,
+    "peakAllocatedMiB": 1706.36,
+    "peakReservedMiB": 1770.0
+  },
+  "scores": {
+    "dev": {
+      "tracks": 36,
+      "macroF1": 0.071429,
+      "perClass": {
+        "player": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 27
+        },
+        "goalkeeper": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "referee": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "staff": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ball_boy": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "unknown": {
+          "precision": 0.166667,
+          "recall": 1.0,
+          "f1": 0.285714,
+          "support": 6
+        }
+      },
+      "confusionMatrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          27
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "unknown": 36,
+      "unknownRate": 1.0,
+      "nonPlayerTeamTracks": 0,
+      "nonPlayerTracks": 3,
+      "nonPlayerTeamObservations": 0,
+      "nonPlayerOutfieldTracks": 0,
+      "nonPlayerOutfieldObservations": 0,
+      "nonPlayerTeamTrackRate": 0.0,
+      "playerObservations": 1064,
+      "playerTeamObservations": 1044,
+      "rejectedPlayerTeamObservations": 0,
+      "rejectedPlayerTeamObservationRate": 0.0
+    },
+    "samsunspor-trabzonspor-2025": {
+      "tracks": 36,
+      "macroF1": 0.071429,
+      "perClass": {
+        "player": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 27
+        },
+        "goalkeeper": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "referee": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "staff": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ball_boy": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "unknown": {
+          "precision": 0.166667,
+          "recall": 1.0,
+          "f1": 0.285714,
+          "support": 6
+        }
+      },
+      "confusionMatrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          27
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ]
+      ],
+      "unknown": 36,
+      "unknownRate": 1.0,
+      "nonPlayerTeamTracks": 0,
+      "nonPlayerTracks": 3,
+      "nonPlayerTeamObservations": 0,
+      "nonPlayerOutfieldTracks": 0,
+      "nonPlayerOutfieldObservations": 0,
+      "nonPlayerTeamTrackRate": 0.0,
+      "playerObservations": 1064,
+      "playerTeamObservations": 1044,
+      "rejectedPlayerTeamObservations": 0,
+      "rejectedPlayerTeamObservationRate": 0.0
+    },
+    "test": {
+      "tracks": 72,
+      "macroF1": 0.086957,
+      "perClass": {
+        "player": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 41
+        },
+        "goalkeeper": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 3
+        },
+        "referee": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 6
+        },
+        "staff": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ball_boy": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "unknown": {
+          "precision": 0.277778,
+          "recall": 1.0,
+          "f1": 0.434783,
+          "support": 20
+        }
+      },
+      "confusionMatrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          41
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ]
+      ],
+      "unknown": 72,
+      "unknownRate": 1.0,
+      "nonPlayerTeamTracks": 4,
+      "nonPlayerTracks": 11,
+      "nonPlayerTeamObservations": 139,
+      "nonPlayerOutfieldTracks": 2,
+      "nonPlayerOutfieldObservations": 80,
+      "nonPlayerTeamTrackRate": 0.363636,
+      "playerObservations": 4348,
+      "playerTeamObservations": 4122,
+      "rejectedPlayerTeamObservations": 0,
+      "rejectedPlayerTeamObservationRate": 0.0
+    },
+    "samsunspor-fenerbahce-2025": {
+      "tracks": 36,
+      "macroF1": 0.1,
+      "perClass": {
+        "player": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 20
+        },
+        "goalkeeper": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        },
+        "referee": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "staff": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ball_boy": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "unknown": {
+          "precision": 0.333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "support": 12
+        }
+      },
+      "confusionMatrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          20
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12
+        ]
+      ],
+      "unknown": 36,
+      "unknownRate": 1.0,
+      "nonPlayerTeamTracks": 2,
+      "nonPlayerTracks": 4,
+      "nonPlayerTeamObservations": 59,
+      "nonPlayerOutfieldTracks": 0,
+      "nonPlayerOutfieldObservations": 0,
+      "nonPlayerTeamTrackRate": 0.5,
+      "playerObservations": 2150,
+      "playerTeamObservations": 2150,
+      "rejectedPlayerTeamObservations": 0,
+      "rejectedPlayerTeamObservationRate": 0.0
+    },
+    "france-allemagne-2018": {
+      "tracks": 36,
+      "macroF1": 0.072727,
+      "perClass": {
+        "player": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 21
+        },
+        "goalkeeper": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "referee": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 5
+        },
+        "staff": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "ball_boy": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        },
+        "unknown": {
+          "precision": 0.222222,
+          "recall": 1.0,
+          "f1": 0.363636,
+          "support": 8
+        }
+      },
+      "confusionMatrix": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          21
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          8
+        ]
+      ],
+      "unknown": 36,
+      "unknownRate": 1.0,
+      "nonPlayerTeamTracks": 2,
+      "nonPlayerTracks": 7,
+      "nonPlayerTeamObservations": 80,
+      "nonPlayerOutfieldTracks": 2,
+      "nonPlayerOutfieldObservations": 80,
+      "nonPlayerTeamTrackRate": 0.285714,
+      "playerObservations": 2198,
+      "playerTeamObservations": 1972,
+      "rejectedPlayerTeamObservations": 0,
+      "rejectedPlayerTeamObservationRate": 0.0
+    }
+  },
+  "trackPredictions": [
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 1,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.31937,
+        0.170947,
+        0.048977,
+        0.008511,
+        0.015901,
+        0.026215,
+        0.410079
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 6,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.376935,
+        0.15713,
+        0.051013,
+        0.010045,
+        0.011382,
+        0.016561,
+        0.376935
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 9,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.341112,
+        0.182584,
+        0.067169,
+        0.010301,
+        0.016983,
+        0.04074,
+        0.341112
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 10,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.266413,
+        0.387628,
+        0.05246,
+        0.006265,
+        0.009116,
+        0.011705,
+        0.266413
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 13,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.310354,
+        0.146601,
+        0.047594,
+        0.009372,
+        0.012034,
+        0.022482,
+        0.451563
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 14,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.281064,
+        0.150442,
+        0.055345,
+        0.009617,
+        0.013993,
+        0.026143,
+        0.463395
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 15,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.265111,
+        0.206468,
+        0.075955,
+        0.011648,
+        0.019205,
+        0.035879,
+        0.385734
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 20,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.204976,
+        0.298238,
+        0.140878,
+        0.013104,
+        0.016825,
+        0.02774,
+        0.298238
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 23,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.315274,
+        0.131426,
+        0.048349,
+        0.012224,
+        0.013852,
+        0.020155,
+        0.45872
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 30,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.2198,
+        0.151066,
+        0.049044,
+        0.008523,
+        0.018042,
+        0.026251,
+        0.527273
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 54,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.428865,
+        0.178777,
+        0.074525,
+        0.014675,
+        0.018843,
+        0.024195,
+        0.26012
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 60,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.117035,
+        0.594355,
+        0.048788,
+        0.005142,
+        0.010886,
+        0.005142,
+        0.218651
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 68,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.382597,
+        0.15949,
+        0.058673,
+        0.014835,
+        0.019048,
+        0.027715,
+        0.337641
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 74,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.159602,
+        0.109693,
+        0.045727,
+        0.010203,
+        0.019062,
+        0.024476,
+        0.631238
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 80,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.327936,
+        0.225387,
+        0.136704,
+        0.018501,
+        0.026919,
+        0.039166,
+        0.225387
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 81,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.261461,
+        0.179699,
+        0.066108,
+        0.011488,
+        0.01894,
+        0.031227,
+        0.431077
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 85,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.29699,
+        0.180134,
+        0.096419,
+        0.016755,
+        0.027624,
+        0.045545,
+        0.336534
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 89,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.303025,
+        0.162198,
+        0.04647,
+        0.010369,
+        0.015087,
+        0.021951,
+        0.440899
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 98,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.325465,
+        0.197404,
+        0.08229,
+        0.0143,
+        0.016204,
+        0.038871,
+        0.325465
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 99,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.262418,
+        0.180357,
+        0.075184,
+        0.010175,
+        0.014805,
+        0.024409,
+        0.432653
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 100,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.317191,
+        0.16978,
+        0.080199,
+        0.013936,
+        0.026037,
+        0.033432,
+        0.359425
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 102,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.38281,
+        0.159579,
+        0.066522,
+        0.014843,
+        0.01682,
+        0.021597,
+        0.337829
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 103,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.213169,
+        0.166016,
+        0.047564,
+        0.009366,
+        0.019828,
+        0.032691,
+        0.511366
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 105,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.433552,
+        0.262963,
+        0.07534,
+        0.011554,
+        0.019049,
+        0.016811,
+        0.180731
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 109,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.12172,
+        0.177102,
+        0.034873,
+        0.00606,
+        0.011322,
+        0.030776,
+        0.618147
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 123,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.242254,
+        0.188667,
+        0.114433,
+        0.025533,
+        0.028933,
+        0.047703,
+        0.352477
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 124,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.210328,
+        0.306026,
+        0.046931,
+        0.008155,
+        0.013446,
+        0.022168,
+        0.392945
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 143,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.248395,
+        0.150659,
+        0.071166,
+        0.009631,
+        0.017994,
+        0.038093,
+        0.464062
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 144,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.309518,
+        0.146206,
+        0.069063,
+        0.01541,
+        0.025407,
+        0.036967,
+        0.397429
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 146,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.279667,
+        0.217805,
+        0.090795,
+        0.010844,
+        0.015778,
+        0.026013,
+        0.359099
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 150,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.371884,
+        0.328187,
+        0.073228,
+        0.008746,
+        0.018515,
+        0.023774,
+        0.175666
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 152,
+      "label": "goalkeeper",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.232738,
+        0.232738,
+        0.051931,
+        0.007028,
+        0.019104,
+        0.021648,
+        0.434812
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 154,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.23965,
+        0.145355,
+        0.053473,
+        0.0082,
+        0.01736,
+        0.028622,
+        0.507339
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 156,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.242001,
+        0.242001,
+        0.061188,
+        0.009383,
+        0.017531,
+        0.028903,
+        0.398993
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 161,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.314539,
+        0.190777,
+        0.079528,
+        0.01382,
+        0.01566,
+        0.029257,
+        0.356419
+      ]
+    },
+    {
+      "match": "samsunspor-trabzonspor-2025",
+      "track": 162,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.186313,
+        0.145101,
+        0.05338,
+        0.008186,
+        0.013497,
+        0.019637,
+        0.573886
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 1,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.38422,
+        0.233041,
+        0.124738,
+        0.016881,
+        0.019129,
+        0.040497,
+        0.181493
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 2,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.350766,
+        0.187752,
+        0.088688,
+        0.015412,
+        0.022424,
+        0.025409,
+        0.30955
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 4,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.400499,
+        0.242915,
+        0.101262,
+        0.010673,
+        0.022595,
+        0.032875,
+        0.189182
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 6,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.192743,
+        0.360091,
+        0.150108,
+        0.017928,
+        0.015821,
+        0.015821,
+        0.247487
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 7,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.285263,
+        0.285263,
+        0.081729,
+        0.012534,
+        0.023416,
+        0.026534,
+        0.285263
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 9,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.279693,
+        0.19223,
+        0.070717,
+        0.009571,
+        0.01788,
+        0.022959,
+        0.406951
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 13,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.252156,
+        0.252156,
+        0.081863,
+        0.01612,
+        0.012554,
+        0.018266,
+        0.366885
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 14,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.343299,
+        0.267362,
+        0.098357,
+        0.015084,
+        0.015084,
+        0.024869,
+        0.235946
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 16,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.176814,
+        0.227034,
+        0.057403,
+        0.006856,
+        0.016446,
+        0.034817,
+        0.48063
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 20,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.278539,
+        0.278539,
+        0.315626,
+        0.017806,
+        0.009531,
+        0.009531,
+        0.090428
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 21,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.290945,
+        0.37358,
+        0.107033,
+        0.014485,
+        0.016414,
+        0.021076,
+        0.176467
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 24,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.339439,
+        0.493881,
+        0.058986,
+        0.004842,
+        0.009046,
+        0.007983,
+        0.085824
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 25,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.285761,
+        0.252183,
+        0.105126,
+        0.014227,
+        0.018268,
+        0.038674,
+        0.285761
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 30,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.39911,
+        0.242073,
+        0.078589,
+        0.011322,
+        0.022516,
+        0.032761,
+        0.213628
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 40,
+      "label": "goalkeeper",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.346596,
+        0.346596,
+        0.087633,
+        0.011141,
+        0.022157,
+        0.022157,
+        0.16372
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 41,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.263492,
+        0.263492,
+        0.124465,
+        0.021629,
+        0.027772,
+        0.066621,
+        0.232531
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 43,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.266611,
+        0.183239,
+        0.498095,
+        0.019313,
+        0.00627,
+        0.004587,
+        0.021885
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 47,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.247127,
+        0.14989,
+        0.070803,
+        0.012304,
+        0.020285,
+        0.037898,
+        0.461693
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 49,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.199152,
+        0.255717,
+        0.106599,
+        0.018524,
+        0.020991,
+        0.026952,
+        0.372066
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 51,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.176382,
+        0.3734,
+        0.106981,
+        0.012777,
+        0.01859,
+        0.021066,
+        0.290804
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 56,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.186912,
+        0.077916,
+        0.041706,
+        0.008212,
+        0.010545,
+        0.022323,
+        0.652386
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 58,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.233366,
+        0.124912,
+        0.066861,
+        0.013166,
+        0.021706,
+        0.045953,
+        0.494037
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 59,
+      "label": "goalkeeper",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.408012,
+        0.31776,
+        0.080342,
+        0.012321,
+        0.023018,
+        0.026083,
+        0.132462
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 60,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.195534,
+        0.104662,
+        0.04363,
+        0.009735,
+        0.014164,
+        0.029986,
+        0.602288
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 63,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.351148,
+        0.12918,
+        0.06102,
+        0.010604,
+        0.017483,
+        0.032662,
+        0.397903
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 66,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.380422,
+        0.203625,
+        0.123505,
+        0.013017,
+        0.02432,
+        0.051485,
+        0.203625
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 68,
+      "label": "other",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.173487,
+        0.252423,
+        0.063822,
+        0.014241,
+        0.030148,
+        0.049705,
+        0.416174
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 69,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.350999,
+        0.212891,
+        0.069116,
+        0.012011,
+        0.019802,
+        0.025426,
+        0.309755
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 72,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.249641,
+        0.249641,
+        0.091838,
+        0.015959,
+        0.02322,
+        0.049157,
+        0.320545
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 74,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.359887,
+        0.150023,
+        0.103109,
+        0.020303,
+        0.023007,
+        0.02607,
+        0.317599
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 82,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.29771,
+        0.18057,
+        0.109521,
+        0.019032,
+        0.024438,
+        0.031378,
+        0.33735
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 83,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.317255,
+        0.116712,
+        0.055131,
+        0.007461,
+        0.015795,
+        0.026042,
+        0.461604
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 88,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.365899,
+        0.195852,
+        0.081643,
+        0.018217,
+        0.023391,
+        0.030035,
+        0.284963
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 95,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.198884,
+        0.154891,
+        0.050286,
+        0.009902,
+        0.018499,
+        0.026916,
+        0.540623
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 96,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.193065,
+        0.1171,
+        0.043079,
+        0.008483,
+        0.013986,
+        0.029607,
+        0.594681
+      ]
+    },
+    {
+      "match": "samsunspor-fenerbahce-2025",
+      "track": 97,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.409248,
+        0.219055,
+        0.071117,
+        0.014004,
+        0.017981,
+        0.020375,
+        0.248221
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 1,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.203611,
+        0.13994,
+        0.066103,
+        0.011487,
+        0.024318,
+        0.066103,
+        0.488438
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 2,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.194202,
+        0.22006,
+        0.071443,
+        0.008533,
+        0.023194,
+        0.071443,
+        0.411126
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 3,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.217128,
+        0.217128,
+        0.054899,
+        0.00743,
+        0.017823,
+        0.025932,
+        0.45966
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 4,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.113457,
+        0.211966,
+        0.068815,
+        0.008749,
+        0.019716,
+        0.068815,
+        0.508481
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 5,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.438087,
+        0.265713,
+        0.076128,
+        0.009092,
+        0.018082,
+        0.031735,
+        0.161163
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 6,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.208451,
+        0.236206,
+        0.183958,
+        0.024896,
+        0.023388,
+        0.086895,
+        0.236206
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 7,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.196928,
+        0.196928,
+        0.056421,
+        0.00921,
+        0.018317,
+        0.049791,
+        0.472405
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 10,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.226425,
+        0.199819,
+        0.073509,
+        0.008779,
+        0.023865,
+        0.044586,
+        0.423017
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 11,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.180118,
+        0.554801,
+        0.123793,
+        0.008968,
+        0.012257,
+        0.010817,
+        0.109247
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 12,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.433952,
+        0.232278,
+        0.058729,
+        0.009587,
+        0.027742,
+        0.096828,
+        0.140884
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 13,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.22481,
+        0.327097,
+        0.064409,
+        0.009877,
+        0.016285,
+        0.030425,
+        0.327097
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 15,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.243192,
+        0.189398,
+        0.089465,
+        0.012108,
+        0.02262,
+        0.04226,
+        0.400956
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 16,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.309396,
+        0.273041,
+        0.146148,
+        0.013594,
+        0.019779,
+        0.025397,
+        0.212645
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 18,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.283947,
+        0.321755,
+        0.081352,
+        0.009127,
+        0.019323,
+        0.033913,
+        0.250583
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 20,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.209022,
+        0.236853,
+        0.067859,
+        0.009184,
+        0.015141,
+        0.019442,
+        0.442499
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 22,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.270352,
+        0.270352,
+        0.306349,
+        0.019584,
+        0.01346,
+        0.007205,
+        0.112699
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 23,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.229149,
+        0.157492,
+        0.084299,
+        0.01881,
+        0.031012,
+        0.05113,
+        0.428107
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 26,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.287894,
+        0.197867,
+        0.072791,
+        0.011883,
+        0.020855,
+        0.082483,
+        0.326227
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 27,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.146394,
+        0.146394,
+        0.047527,
+        0.006042,
+        0.013617,
+        0.061026,
+        0.579
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 28,
+      "label": "other",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.095556,
+        0.178522,
+        0.045137,
+        0.007844,
+        0.018816,
+        0.031022,
+        0.623103
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 29,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.240474,
+        0.272493,
+        0.349888,
+        0.019739,
+        0.015373,
+        0.013567,
+        0.088466
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 33,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.213011,
+        0.397956,
+        0.213011,
+        0.013617,
+        0.009963,
+        0.006043,
+        0.1464
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 34,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.194351,
+        0.466223,
+        0.063096,
+        0.005513,
+        0.0103,
+        0.010965,
+        0.249551
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 35,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.190939,
+        0.190939,
+        0.037598,
+        0.006138,
+        0.01776,
+        0.037598,
+        0.519027
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 37,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.164422,
+        0.128052,
+        0.060487,
+        0.008714,
+        0.01733,
+        0.047108,
+        0.573888
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 38,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.298559,
+        0.181085,
+        0.066618,
+        0.010216,
+        0.024507,
+        0.035658,
+        0.383357
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 39,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.277689,
+        0.190853,
+        0.061961,
+        0.009502,
+        0.022794,
+        0.033165,
+        0.404036
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 41,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.272654,
+        0.240616,
+        0.078117,
+        0.010572,
+        0.015382,
+        0.032564,
+        0.350095
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 42,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.347473,
+        0.185989,
+        0.068422,
+        0.008172,
+        0.0173,
+        0.025171,
+        0.347473
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 43,
+      "label": "unknown",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.260723,
+        0.551951,
+        0.051339,
+        0.005083,
+        0.011455,
+        0.010761,
+        0.108686
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 45,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.293708,
+        0.22874,
+        0.065535,
+        0.01005,
+        0.024109,
+        0.045042,
+        0.332815
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 47,
+      "label": "goalkeeper",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.320868,
+        0.133758,
+        0.043425,
+        0.008551,
+        0.012441,
+        0.014098,
+        0.46686
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 49,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.328023,
+        0.198956,
+        0.073192,
+        0.007714,
+        0.019699,
+        0.044393,
+        0.328023
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 50,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.290034,
+        0.372412,
+        0.064715,
+        0.007729,
+        0.015371,
+        0.0504,
+        0.199338
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 51,
+      "label": "player",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.414527,
+        0.22188,
+        0.06357,
+        0.009749,
+        0.018213,
+        0.020638,
+        0.251423
+      ]
+    },
+    {
+      "match": "france-allemagne-2018",
+      "track": 53,
+      "label": "referee",
+      "prediction": "unknown",
+      "classProbabilities": [
+        0.307557,
+        0.239526,
+        0.077763,
+        0.011203,
+        0.019661,
+        0.036732,
+        0.307557
+      ]
+    }
+  ]
+}

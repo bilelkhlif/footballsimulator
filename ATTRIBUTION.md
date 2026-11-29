@@ -644,8 +644,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
 
 **Banc de reconnaissance des rôles, 29 novembre 2026.** Bilel Khlif a demandé une comparaison entre
 matchs, le retrait des vidéos publiques non validées et la séparation entre démonstration et stress-test.
-OpenAI Codex a effectué l'audit des licences, écrit `analysis/validation/benchmark_roles.py` et ses tests,
-annoté les planches, mesuré les candidats sur RTX 2050, archivé les exports et vérifié la galerie vide.
+OpenAI Codex a effectué l'audit des licences et écrit `analysis/validation/benchmark_roles.py`,
+`analysis/validation/benchmark_roles_qwen.py` et les tests du banc. Il a annoté les planches, mesuré
+les candidats sur RTX 2050, archivé les exports et vérifié la galerie vide.
 Ces annotations portent le nom de l'assistant. Aucune validation humaine ni physique de cette étape
 n'est consignée. Les sources, crédits et mesures historiques des vidéos restent dans les
 [fixtures](tests/fixtures/archive-demo/) et le [registre des médias](demo/media-licenses.json).

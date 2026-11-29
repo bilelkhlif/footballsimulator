@@ -259,6 +259,7 @@ def metrics(rows, labels, predictions, gate):
     nonplayers = [i for i, label in enumerate(labels) if label not in ("player", "unknown")]
     admitted = [row["team"] in (0, 1) and (not gate or guess in ("player", "unknown"))
                 for row, guess in zip(rows, predictions, strict=True)]
+    grouped_as_outfield = [i for i in nonplayers if admitted[i] and rows[i]["baseline"] == "player"]
     assigned_player_obs = sum(rows[i]["assignedObservations"] for i in players)
     player_obs = sum(rows[i]["observations"] for i in players)
     rejected_player_obs = sum(rows[i]["assignedObservations"] for i in players if not admitted[i])
@@ -277,6 +278,8 @@ def metrics(rows, labels, predictions, gate):
         "nonPlayerTeamTracks": sum(admitted[i] for i in nonplayers),
         "nonPlayerTracks": len(nonplayers),
         "nonPlayerTeamObservations": sum(rows[i]["assignedObservations"] for i in nonplayers if admitted[i]),
+        "nonPlayerOutfieldTracks": len(grouped_as_outfield),
+        "nonPlayerOutfieldObservations": sum(rows[i]["assignedObservations"] for i in grouped_as_outfield),
         "nonPlayerTeamTrackRate": round(sum(admitted[i] for i in nonplayers) / len(nonplayers), 6)
         if nonplayers else None,
         "playerObservations": player_obs,

@@ -51,12 +51,18 @@ class RoleBenchmarkTest(unittest.TestCase):
             [.2, .7, .1], [.55, .4, .05], [.62, .28, .1], [.61, .03, .36],
         ]))
         self.assertEqual(guesses, ["other", "unknown", "player", "player"])
-        rows = [{"team": 0, "observations": n, "assignedObservations": n} for n in (9, 12, 21, 14)]
+        rows = [{"team": 0, "baseline": "player", "observations": n, "assignedObservations": n}
+                for n in (9, 12, 21, 14)]
         report = metrics(rows, ["player", "other", "player", "unknown"], guesses, gate=True)
         self.assertEqual(report["nonPlayerTeamObservations"], 12)
+        self.assertEqual(report["nonPlayerOutfieldTracks"], 1)
         self.assertEqual(report["rejectedPlayerTeamObservations"], 9)
         self.assertEqual(report["playerTeamObservations"], 30)
         self.assertEqual(report["rejectedPlayerTeamObservationRate"], .3)
+        rows[1]["baseline"] = "goalkeeper"
+        goalkeeper = metrics(rows, ["player", "goalkeeper", "player", "unknown"], guesses, gate=True)
+        self.assertEqual(goalkeeper["nonPlayerTeamObservations"], 12)
+        self.assertEqual(goalkeeper["nonPlayerOutfieldTracks"], 0)
 
     def test_evidence_digest_ignores_csv_line_endings_and_utf8_bom(self):
         """Les exports CSV Excel et les fins de ligne Git donnent la même empreinte textuelle.

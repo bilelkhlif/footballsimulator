@@ -261,6 +261,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -384,6 +386,8 @@
           "nonPlayerTeamTracks": 4,
           "nonPlayerTracks": 11,
           "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.363636,
           "playerObservations": 4348,
           "playerTeamObservations": 4122,
@@ -507,6 +511,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -630,6 +636,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 4,
           "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.5,
           "playerObservations": 2150,
           "playerTeamObservations": 2150,
@@ -753,6 +761,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 7,
           "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.285714,
           "playerObservations": 2198,
           "playerTeamObservations": 1972,
@@ -887,6 +897,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -1010,6 +1022,8 @@
           "nonPlayerTeamTracks": 4,
           "nonPlayerTracks": 11,
           "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.363636,
           "playerObservations": 4348,
           "playerTeamObservations": 4122,
@@ -1133,6 +1147,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -1256,6 +1272,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 4,
           "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.5,
           "playerObservations": 2150,
           "playerTeamObservations": 2150,
@@ -1379,6 +1397,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 7,
           "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.285714,
           "playerObservations": 2198,
           "playerTeamObservations": 1972,
@@ -1508,7 +1528,9 @@
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "test": {
           "tracks": 72,
@@ -1631,7 +1653,9 @@
           "playerObservations": 4348,
           "playerTeamObservations": 4122,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
         },
         "samsunspor-trabzonspor-2025": {
           "tracks": 36,
@@ -1754,7 +1778,9 @@
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "samsunspor-fenerbahce-2025": {
           "tracks": 36,
@@ -1877,7 +1903,9 @@
           "playerObservations": 2150,
           "playerTeamObservations": 2150,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "france-allemagne-2018": {
           "tracks": 36,
@@ -2000,7 +2028,9 @@
           "playerObservations": 2198,
           "playerTeamObservations": 1972,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
         }
       }
     },
@@ -2130,6 +2160,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -2253,6 +2285,8 @@
           "nonPlayerTeamTracks": 4,
           "nonPlayerTracks": 11,
           "nonPlayerTeamObservations": 139,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.363636,
           "playerObservations": 4348,
           "playerTeamObservations": 4122,
@@ -2376,6 +2410,8 @@
           "nonPlayerTeamTracks": 0,
           "nonPlayerTracks": 3,
           "nonPlayerTeamObservations": 0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.0,
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
@@ -2499,6 +2535,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 4,
           "nonPlayerTeamObservations": 59,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0,
           "nonPlayerTeamTrackRate": 0.5,
           "playerObservations": 2150,
           "playerTeamObservations": 2150,
@@ -2622,6 +2660,8 @@
           "nonPlayerTeamTracks": 2,
           "nonPlayerTracks": 7,
           "nonPlayerTeamObservations": 80,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80,
           "nonPlayerTeamTrackRate": 0.285714,
           "playerObservations": 2198,
           "playerTeamObservations": 1972,
@@ -2751,7 +2791,9 @@
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "test": {
           "tracks": 72,
@@ -2874,7 +2916,9 @@
           "playerObservations": 4348,
           "playerTeamObservations": 4122,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
         },
         "samsunspor-trabzonspor-2025": {
           "tracks": 36,
@@ -2997,7 +3041,9 @@
           "playerObservations": 1064,
           "playerTeamObservations": 1044,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "samsunspor-fenerbahce-2025": {
           "tracks": 36,
@@ -3120,7 +3166,9 @@
           "playerObservations": 2150,
           "playerTeamObservations": 2150,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 0,
+          "nonPlayerOutfieldObservations": 0
         },
         "france-allemagne-2018": {
           "tracks": 36,
@@ -3243,7 +3291,9 @@
           "playerObservations": 2198,
           "playerTeamObservations": 1972,
           "rejectedPlayerTeamObservations": 0,
-          "rejectedPlayerTeamObservationRate": 0.0
+          "rejectedPlayerTeamObservationRate": 0.0,
+          "nonPlayerOutfieldTracks": 2,
+          "nonPlayerOutfieldObservations": 80
         }
       }
     }

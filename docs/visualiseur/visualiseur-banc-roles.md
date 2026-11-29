@@ -77,17 +77,22 @@ Transformers installées et des safetensors locaux. Aucun poids ni planche déri
 
 ## Résultats à seuil gelé
 
-| Modèle | Macro-F1 développement | Macro-F1 finale | Abstentions finales | Hors jeu encore rangés dans une équipe de champ | Rejets de joueurs de champ déjà classés |
+| Modèle | Macro-F1 développement | Macro-F1 finale | Abstentions finales | Hors jeu affichés comme joueurs de champ avec équipe | Rejets de joueurs de champ déjà classés |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Roboflow + SigLIP | 0,425 | 0,410495 | 0/72 | 4/11 trajectoires, 139 observations | 0/4 122 |
-| SigLIP supervisé | 0,071429 | 0,086957 | 72/72 | 4/11, 139 observations | 0/4 122 |
-| DINOv2 supervisé | 0,071429 | 0,086957 | 72/72 | 4/11, 139 observations | 0/4 122 |
+| Roboflow + SigLIP | 0,425 | 0,410495 | 0/72 | 2/11 trajectoires, 80 observations | 0/4 122 |
+| SigLIP supervisé | 0,071429 | 0,086957 | 72/72 | 2/11, 80 observations | 0/4 122 |
+| DINOv2 supervisé | 0,071429 | 0,086957 | 72/72 | 2/11, 80 observations | 0/4 122 |
 
 L'égalité hors départage au développement place DINOv2 en tête des deux candidats. Les seuils
 figés conduisent aux mêmes refus. Les deux modèles conservent l'affectation existante en cas
 d'abstention. Le pipeline actuel est ainsi préférable pour le comportement évalué. La macro-F1
 du référentiel inclut les classes présentes de l'échantillon, y compris `unknown`. Une assignation
 d'équipe existante est analysée indépendamment de la prédiction du rôle.
+
+Le compteur brut de personnes hors champ avec une équipe donne 4 trajectoires et 139 observations.
+Deux gardiens de Fenerbahçe correctement signalés comme gardiens comptent pour 59 de ces observations.
+La contamination effective vient des trajectoires 29 et 33 de France–Allemagne, deux arbitres
+étiquetés joueurs de champ par le pipeline (80 observations). Les rapports conservent les deux compteurs.
 
 | Rôle final | Effectif | Précision / rappel Roboflow | Précision / rappel de chacune des têtes |
 | --- | ---: | ---: | ---: |
@@ -111,6 +116,29 @@ tête sur CPU prend moins de 0,06 s. L'export historique renseigne le coût comp
 129 et 208 s par clip d'environ 15 à 30 s. Les coûts incrémentaux sont mesurés hors de la chaîne
 de détection. L'ordre SigLIP puis DINOv2 et le cache disque peuvent affecter le rapport des temps.
 
+### Comparaison exploratoire Qwen3.5-0.8B
+
+La troisième méthode s'abstient aussi sur les 36 trajectoires de développement et les 72 finales,
+avec les deux mêmes contaminations et la même macro-F1 finale 0,086957. En diagnostic, les sorties
+forcées finales donnent 34 indéterminées, 22 joueurs de champ, 12 gardiens et 4 arbitres. Leur
+macro-F1 de 0,270476 reste sous celle de Roboflow + SigLIP. Le meilleur score conditionnel parmi
+les sept réponses ne dépasse pas 0,653. Aucun résultat robuste ne soutient l'activation.
+
+Sur RTX 2050, 4,504 s de vérification et chargement mènent à 84,759 s d'inférence pour 108
+trajectoires, avec 1 706,36 Mio alloués et 1 770 Mio réservés. Le parcours PyTorch standard suffit
+sans les accélérateurs de convolution ou d'attention supplémentaires. Le
+[rapport par trajectoire](../validation/validation-roles-qwen-2026-11-29.json) contient les scores
+sur chacune des sept réponses et les mêmes empreintes du corpus et des annotations.
+
+Depuis `analysis/` et l'environnement du premier essai, récupérer uniquement le modèle, son index,
+le processeur, le modèle de dialogue et les fichiers du tokeniseur à la révision indiquée. Les
+empreintes de tous ces fichiers sont dans le [script](../../analysis/validation/benchmark_roles_qwen.py).
+
+```powershell
+& $python -c "import sys; sys.path.insert(0, 'validation'); from benchmark_roles_qwen import HASHES, REVISION; from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3.5-0.8B', revision=REVISION, allow_patterns=list(HASHES), local_dir='../role-review/qwen')"
+& $python validation/benchmark_roles_qwen.py ../role-review validation/role-benchmark-annotations.csv ../role-review/qwen
+```
+
 ## Démonstration et validation
 
 Le stress-test ci-dessus et la sélection d'une référence sont deux expériences distinctes.
@@ -133,7 +161,7 @@ Transformation locale `ffmpeg -i source.webm -an -vf fps=30 -c:v libx264 -preset
 SHA-256 du MP4 obtenu `d9576baf59ff5728fd4e0062e864e62dc37eb0f1d78183805b08206a64ff08d6`.
 Le clip de 25 s est resté en dehors des partitions du banc de rôles.
 
-**Verdict de référence : refusé.** Sur 26 images espacées d'une seconde, 12 acceptées (46,2 %),
+**Le clip échoue comme référence.** Sur 26 images espacées d'une seconde, 12 acceptées (46,2 %),
 alignement médian 0,646 et aucune confusion de repères détectée sur ces 12 images. Les 376 images
 analysées donnent 54,0 % de calibrations acceptées. Les deux mesures restent sous le seuil de 60 %.
 Les déplacements au-delà de 12 m/s représentent 22,4 % des placements successifs, au-dessus de 10 %.
@@ -149,3 +177,20 @@ Depuis la racine avec `PYTHONPATH` incluant `analysis/` et les dépendances de
 Exporter ensuite en dehors de `demo/` avec `python -m football_analysis export reference.sqlite <dossier-export> --video genclerbirligi-2025.mp4`,
 vérifier par `verify-export`, puis lancer
 `python analysis/validation/line_alignment.py <dossier-export> --every 1 --out mesures.json`.
+
+## Vérifications du projet
+
+| Vérification | Résultat |
+| --- | --- |
+| Tests JavaScript | 448 réussis, 0 échec, 0 ignoré |
+| Chrome sur PC | 252 réussis, 0 échec, 0 ignoré. Inclut sept espaces de coaching, AR WebXR émulée, PWA, parcours de migration du Service Worker, WebGPU, lecture et synchronisation des fixtures |
+| Tests Python | 171 réussis, 0 échec, 0 ignoré |
+| Paquet Pages local | 0 entrée publique, 0 vidéo, 0 dossier de fixtures. Coquille `b5ed9a55498217b6` |
+| REUSE 3.3 | 510 fichiers couverts sur 510 |
+| Recette intégrée CUDA | Deux essais sauvegardent une analyse complète après interruption, redémarrage et reprise (188 s et 187 s). Après la perte GPU consécutive à l'arrêt forcé du serveur, la réouverture expire à 120 s dans les deux essais. La seconde capture montre le document HTML présent, sans état de mode ou d'analyse initialisé. |
+| Relecture indépendante du travail terminé | Huit étapes réussies à partir de la base de la seconde tentative. Réouverture dans un Chrome neuf, retour des annotations et des 22 pions, sélection, origine Pages émulée avec et sans permission réseau local, export vérifié, lecture et 3D sans Python. Une expérience distincte avec une perte du processus GPU de Chrome conserve la réouverture WebGPU après navigation. |
+
+Le parcours intégré reste en échec au point de réouverture après arrêt CUDA, malgré la sauvegarde
+et le rejeu réussis de l'analyse. Le [test](../../tests/visualizer-local-ai.mjs) conserve ce contrôle
+et affiche désormais l'état de la page en cas d'expiration. La cause précise reste ouverte.
+Aucun essai sur téléphone physique pour cette version.
