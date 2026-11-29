@@ -11,6 +11,28 @@ Où trouver quoi. Les résultats des tests sont dans un seul tableau daté, dans
 | Comprendre, lancer et faire évoluer le code | [technique.md](architecture/technique.md) : point d'entrée unique |
 | Utiliser l'application | [manuel-utilisateur.md](guides/manuel-utilisateur.md) |
 | Préparer la soutenance | [guide-demonstration-soutenance.md](guide-demonstration-soutenance.md), [explications-techniques.md](architecture/explications-techniques.md), [presentation/](academic/presentation/README.md) |
+| Trouver un module du code | [guide-du-code.md](guide-du-code.md), section 0 : chaque module avec son rôle et ses tests |
+
+## Organisation de ce dossier
+
+Les documents d'évaluation sont à la racine de `docs/` ; les autres sont rangés par sujet
+(réorganisation du 29 novembre 2026, historique Git conservé).
+
+| Emplacement | Contenu |
+| --- | --- |
+| `docs/` | évaluation : [dossier](dossier-evaluation.md), [conformité](conformite-cahier-des-charges.md), [contributions](matrice-contributions-academiques.md), [architecture](architecture.md), [guide du code](guide-du-code.md), [démonstration](guide-demonstration-soutenance.md) |
+| [`architecture/`](architecture/) | documentation technique de l'application : technique, UML, conventions, règles, ergonomie, espaces, migration |
+| [`visualiseur/`](visualiseur/) | visualiseur de match (extension IA) : conception, démonstrations, calibration, équipes, recherche des composants |
+| [`academic/`](academic/) | comptes rendus des sprints, rapport final, état de l'art, présentation, licences, propositions d'attribution |
+| [`guides/`](guides/) | manuel d'utilisation, storyboard de la vidéo |
+| [`validation/`](validation/) | recette et preuves brutes datées (mesures, contrôles d'équipes, revues) |
+| [`archives/`](archives/) | revues ponctuelles, gardées telles quelles |
+| [`images/`](images/) | captures et figures |
+
+**Documents historiques.** Les comptes rendus de sprint, le rapport final et le bilan du 17 novembre décrivent
+l'état du projet à leur date. Leurs liens mènent aux fichiers actuels ; les anciens noms `.js` d'avant le
+23 novembre y restent tels quels. Les revues de [`archives/`](archives/) gardent les chemins de leur époque.
+Le contrôle [`tests/navigation-check.mjs`](../tests/navigation-check.mjs) déclare ces exceptions.
 
 ## Code et architecture
 
@@ -76,5 +98,4 @@ documents ci-dessus.
 | [archives/revue-finale-pr17.md](archives/revue-finale-pr17.md) | Revue finale de la PR nº 17, 24 novembre 2026 |
 | [archives/revue-independante-pr19-pr20.md](archives/revue-independante-pr19-pr20.md) | Revue indépendante des PR nº 19 et 20, 25 novembre 2026 |
 
-Les preuves brutes (sorties de tests, mesures) sont dans [validation/](validation/) et dans les
-fichiers `validation-*.json` de ce dossier.
+Les preuves brutes (sorties de tests, mesures, contrôles des équipes) sont dans [validation/](validation/).

@@ -2,6 +2,89 @@
 
 Football Simulator s'exécute entièrement dans le navigateur : des fichiers statiques servis en HTTPS par GitHub Pages, sans serveur applicatif ni étape de compilation.
 
+## Vue d'ensemble
+
+Le tableau tactique en réalité augmentée est le projet du cahier des charges. Le visualiseur de match
+est une extension distincte, avec sa propre page, et le seul composant qui utilise un serveur : un
+serveur d'analyse Python optionnel, lancé sur la machine de l'utilisateur.
+
+```mermaid
+flowchart TB
+  subgraph App["Tableau tactique AR — index.html"]
+    main["src/main.mjs<br/>point d'entrée"]
+    ui["src/ui/<br/>7 espaces, panneaux, thème"]
+    tactics["src/tactics/<br/>état, formations, flèches,<br/>commandes, sauvegarde"]
+    anim["src/animation/<br/>séquence, transitions"]
+    scen["src/scenarios/<br/>situations JSON"]
+    renderer["src/renderer/<br/>WebGPU, scène, joueurs"]
+    ar["src/ar/<br/>WebXR immersive-ar,<br/>hit test, ancres"]
+    main --> ui & tactics & anim & scen & renderer & ar
+    ui -- commandes --> tactics
+    tactics -- change --> renderer
+    anim -- places interpolées --> renderer
+    ar -- rayon de saisie --> tactics
+    ar -- session XR --> renderer
+  end
+  subgraph PWA["PWA"]
+    pwa["src/pwa.mjs"] --> sw["sw.mjs<br/>cache hors ligne versionné"]
+  end
+  subgraph Vis["Visualiseur de match — visualizer.html (extension IA)"]
+    vmain["src/visualizer/<br/>vidéo + terrain 3D synchronisés"]
+    demo["demo/<br/>analyses publiées"]
+    vmain --> demo
+  end
+  subgraph Py["Serveur d'analyse local (optionnel)"]
+    srv["analysis/football_analysis/<br/>détection, suivi, équipes,<br/>calibration, export"]
+  end
+  main --> pwa
+  vmain -- "API HTTP sur 127.0.0.1" --> srv
+  srv -- "export statique" --> demo
+  vendor["src/vendor/three-r187<br/>(tiers, MIT)"]
+  renderer --> vendor
+  vmain --> vendor
+  tests["tests/ (Node.js et Chrome)<br/>analysis/tests/ (Python)"] -. vérifient .-> App & Vis & Py
+```
+
+| Dossier | Responsabilité | Commencer par |
+| --- | --- | --- |
+| [`src/`](../src/README.md) | point d'entrée et modules partagés | [`main.mjs`](../src/main.mjs) |
+| [`src/ar/`](../src/ar/README.md) | WebXR : session, pose du terrain, saisie en AR, taille et rotation | [`xr-session.mjs`](../src/ar/xr-session.mjs) |
+| [`src/renderer/`](../src/renderer/README.md) | WebGPU : moteur, scène, boucle de rendu, terrain, joueurs, couches 3D | [`webgpu.mjs`](../src/renderer/webgpu.mjs) |
+| [`src/tactics/`](../src/tactics/README.md) | état tactique, formations, règles des flèches, commandes, sauvegarde | [`tactics-board.mjs`](../src/tactics/tactics-board.mjs) |
+| [`src/animation/`](../src/animation/README.md) | séquence animée, transitions de formation | [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs) |
+| [`src/scenarios/`](../src/scenarios/README.md) | situations de jeu | [`scenarios.mjs`](../src/scenarios/scenarios.mjs) |
+| [`src/ui/`](../src/ui/README.md) | espaces de coaching, panneaux, thème, aide | [`workspace-controller.mjs`](../src/ui/workspace-controller.mjs) |
+| [`src/visualizer/`](../src/visualizer/README.md) | visualiseur de match (extension IA) | [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs) |
+| [`styles/`](../styles/) | feuilles de style de l'application et du visualiseur | [`app.css`](../styles/app.css) |
+| [`analysis/`](../analysis/README.md) | serveur d'analyse Python du visualiseur | [`README.md`](../analysis/README.md) |
+| [`tests/`](../tests/README.md) | tests unitaires et de navigateur | [`README.md`](../tests/README.md) |
+
+### Correspondance avec l'organisation demandée par l'enseignant
+
+La première colonne reprend les chemins du croquis ; la deuxième, ceux du dépôt.
+
+<!-- chemins hors dépôt -->
+| Croquis de l'enseignant | Dépôt | Raison d'un écart |
+| --- | --- | --- |
+| `.github/workflows/` | [`.github/workflows/`](../.github/workflows/) | — |
+| `LICENSES/` | [`LICENSES/`](../LICENSES/) | — |
+| `demo/` | [`demo/`](../demo/) | — |
+| `docs/` | [`docs/`](README.md) | rangé en sous-dossiers ; documents d'évaluation à la racine de `docs/` |
+| `src/scripts/main.mjs` | [`src/main.mjs`](../src/main.mjs) | les scripts sont rangés par responsabilité (`ar/`, `renderer/`, `tactics/`…) plutôt que dans un seul dossier `scripts/` |
+| `src/renderer/` | [`src/renderer/`](../src/renderer/README.md) | — |
+| `src/assets/scenarios/` | [`src/scenarios/`](../src/scenarios/README.md) | les situations sont à côté de leur module de chargement ; les icônes restent dans [`assets/`](../assets/), servies telles quelles par la PWA |
+| `src/vendor/` | [`src/vendor/`](../src/vendor/) | — |
+| `src/visualizer/` | [`src/visualizer/`](../src/visualizer/README.md) | — |
+| `src/tests/` | [`tests/`](../tests/README.md) et [`analysis/tests/`](../analysis/tests/) | les tests ne sont pas publiés avec l'application ; ceux du serveur Python restent dans son paquet |
+| `styles/` | [`styles/`](../styles/) | — |
+| `index.html`, `sw.mjs`, `ATTRIBUTION.md` | [`index.html`](../index.html), [`sw.mjs`](../sw.mjs), [`ATTRIBUTION.md`](../ATTRIBUTION.md) | `sw.js` reste à côté, pour migrer les installations d'avant le passage en `.mjs` ([détail](architecture/migration-mjs.md)) |
+<!-- fin des chemins hors dépôt -->
+
+Les liens de la deuxième colonne restent contrôlés : le bloc n'exempte que les chemins cités en texte.
+
+En plus du croquis : `visualizer.html` (page du visualiseur), `analysis/` (serveur Python), `manifest.json`
+(PWA), et les fichiers de licences (`LICENSING.md`, `THIRD_PARTY_NOTICES.md`, `REUSE.toml`).
+
 Cette page résume l'architecture. Le détail de chaque fichier, avec les raisons des choix, est dans [guide-du-code.md](guide-du-code.md), celui de la session AR dans [sprint-2.md](academic/sprint-2.md), celui du rendu WebGPU, de la pose sur une surface réelle et de la boucle de rendu dans [sprint-3.md](academic/sprint-3.md), celui de l'interaction tactique (raycasting, flèches, patron Command) dans [sprint-5.md](academic/sprint-5.md), et celui de la performance, de la séquence animée et de la PWA versionnée dans [sprint-6.md](academic/sprint-6.md). Les diagrammes UML (cas d'utilisation, séquence, déploiement, classes) sont dans [uml.md](architecture/uml.md).
 
 Le rendu passe par **WebGPU**, avec three.js r187, **sans repli WebGL** : sans WebGPU, l'application affiche un message au lieu du terrain.
@@ -60,6 +143,8 @@ Un changement d'espace masque et affiche des éléments existants : aucune copie
 aucun nouvel abonnement métier et aucune nouvelle boucle de rendu. La racine `#overlay` reste
 la racine DOM Overlay de la session AR. Le canvas réserve la largeur du panneau, ou sa hauteur
 en portrait ; le cadrage s'adapte en gardant la rotation choisie.
+
+## Flux d'une action
 
 Depuis le sprint 5, une action de l'utilisateur suit toujours le même chemin, en quatre temps séparés :
 
