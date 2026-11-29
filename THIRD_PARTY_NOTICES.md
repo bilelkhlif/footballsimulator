@@ -42,7 +42,7 @@ Les principaux :
 | gdown | 5.2.2 | MIT |
 
 L'inventaire des 88 paquets de l'environnement validé, dépendances transitives comprises, est dans
-[docs/inventaire-licences-python.md](https://github.com/bilelkhlif/footballsimulator/blob/main/docs/inventaire-licences-python.md).
+[docs/visualiseur/inventaire-licences-python.md](https://github.com/bilelkhlif/footballsimulator/blob/main/docs/visualiseur/inventaire-licences-python.md).
 Aucune licence incompatible avec l'AGPL-3.0, propriétaire ou non commerciale n'y figure. Les codecs
 FFmpeg embarqués par `opencv-python` et `av` sont sous LGPL.
 
@@ -62,4 +62,4 @@ Chaque utilisateur les télécharge depuis la source officielle avec
 
 - **Démonstration publique** (`demo/`) : vidéo et suivi synthétiques, générés par le code du projet ; ni image de match télévisé, ni sortie des poids.
 - **Vidéos de match réelles** : jamais versionnées ni publiées. Aucune licence de bibliothèque, ni aucune empreinte, ne donne de droit de diffusion sur une vidéo.
-- **Logo de SUP'COM** (`docs/presentation/`) : propriété de SUP'COM.
+- **Logo de SUP'COM** (`docs/academic/presentation/`) : propriété de SUP'COM.

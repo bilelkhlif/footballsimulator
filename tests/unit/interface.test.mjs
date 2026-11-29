@@ -1,17 +1,17 @@
 /**
  * Tests unitaires de l'interface ajoutée après l'évaluation : raccourcis clavier
- * (src/keyboard-shortcuts.mjs), aide au premier lancement (src/onboarding.mjs) et confirmation de
- * « Réinitialiser » (src/tactical-toolbar.mjs), avec des doublures du DOM.
+ * (src/ui/keyboard-shortcuts.mjs), aide au premier lancement (src/ui/onboarding.mjs) et confirmation de
+ * « Réinitialiser » (src/ui/tactical-toolbar.mjs), avec des doublures du DOM.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attachKeyboardShortcuts, resolveShortcut } from '../../src/keyboard-shortcuts.mjs';
-import { createOnboarding, hasSeenOnboarding, ONBOARDING_STORAGE_KEY } from '../../src/onboarding.mjs';
-import { createTacticalToolbar, RESET_CONFIRM_DELAY_MS, RESET_CONFIRM_WINDOW_MS } from '../../src/tactical-toolbar.mjs';
+import { attachKeyboardShortcuts, resolveShortcut } from '../../src/ui/keyboard-shortcuts.mjs';
+import { createOnboarding, hasSeenOnboarding, ONBOARDING_STORAGE_KEY } from '../../src/ui/onboarding.mjs';
+import { createTacticalToolbar, RESET_CONFIRM_DELAY_MS, RESET_CONFIRM_WINDOW_MS } from '../../src/ui/tactical-toolbar.mjs';
 import { createTacticalFixture } from './tactical-fixtures.mjs';
-import { MovePlayerCommand } from '../../src/commands.mjs';
+import { MovePlayerCommand } from '../../src/tactics/commands.mjs';
 
 /**
  * Doublure d'un élément du DOM : écoute des clics, attributs, jeu de données, focus.

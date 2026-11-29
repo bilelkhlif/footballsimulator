@@ -277,7 +277,7 @@ async function testShareLink(browser, url, record) {
     const parsed = new URL(link);
     if (parsed.search !== '' || parsed.pathname !== new URL(url).pathname) problems.push(`adresse inattendue : ${parsed.origin}${parsed.pathname}${parsed.search}`);
     const decoded = await page.evaluate(async (hash) => {
-      const share = await import(new URL('src/tactic-share.mjs', document.baseURI).href);
+      const share = await import(new URL('src/tactics/tactic-share.mjs', document.baseURI).href);
       const reference = window.__footballSimulator.board.snapshot();
       return share.decodeSharedTactic(share.readSharePayload(hash), reference);
     }, parsed.hash);
@@ -293,7 +293,7 @@ async function testShareLink(browser, url, record) {
     await page.waitForFunction((previous) => document.querySelector('[data-share-link]')?.value !== previous, link);
     const savedLink = await page.$eval('[data-share-link]', (field) => field.value);
     const savedDecoded = await page.evaluate(async (hash) => {
-      const share = await import(new URL('src/tactic-share.mjs', document.baseURI).href);
+      const share = await import(new URL('src/tactics/tactic-share.mjs', document.baseURI).href);
       return share.decodeSharedTactic(share.readSharePayload(hash), window.__footballSimulator.board.snapshot());
     }, new URL(savedLink).hash);
     if (!savedDecoded.ok || canonical(savedDecoded.tactic.board) !== canonical(expected)) problems.push('« Partager » ne donne pas la tactique enregistrée');
@@ -328,8 +328,8 @@ async function testOpenSharedLink(browser, url, record) {
       board.setFormation('blue', '4-2-3-1');
       board.setPlayerPosition('blue', 7, { x: 0.15, z: -0.12 });
       sequence.add({ players: board.snapshot().players, ball: board.getBallPosition() });
-      const share = await import(new URL('src/tactic-share.mjs', document.baseURI).href);
-      const storage = await import(new URL('src/tactic-storage.mjs', document.baseURI).href);
+      const share = await import(new URL('src/tactics/tactic-share.mjs', document.baseURI).href);
+      const storage = await import(new URL('src/tactics/tactic-storage.mjs', document.baseURI).href);
       const payload = await share.encodeSharedTactic({ name: 'Bloc médian', tactic: storage.captureTactic(board, sequence) });
       return { payload, snapshot: board.snapshot() };
     });

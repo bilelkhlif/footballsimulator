@@ -12,80 +12,80 @@
  * mode diagnostic des performances (?diagnostics).
  * Sprint 6 : pions instanciés (6 appels de dessin au lieu de 66) ; séquence animée pas à pas
  * (bonus BF9) ; Service Worker à version de contenu.
- * Retours d'évaluation : règles des flèches vérifiées avant toute action (src/arrow-rules.mjs),
+ * Retours d'évaluation : règles des flèches vérifiées avant toute action (src/tactics/arrow-rules.mjs),
  * barre d'outils à icônes, aide au premier lancement, bouton « Abandonner », raccourcis clavier,
  * visée au doigt, confirmation de la réinitialisation ; modules en .mjs.
  * Phase 6 : une tactique reçue par un lien de partage (« #tactique=… ») s'ouvre au lancement ;
  * calques de lecture du terrain (tiers, couloirs, demi-espaces, zone 14) ; zones surlignées ; mode
  * présentation « vestiaire » ; taille du terrain en AR ; rotation du terrain posé (deux doigts, boutons) ;
  * rendu suspendu quand l'onglet est masqué. Le câblage des actions du joueur sélectionné (point de
- * vue, personnalisation) est dans src/selected-player-actions.mjs.
+ * vue, personnalisation) est dans src/ui/selected-player-actions.mjs.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { Raycaster, TOUCH } from 'three';
-import { createSceneContext } from './scene.mjs';
-import { createPitch } from './pitch.mjs';
-import { PlayerFactory } from './players.mjs';
-import { createTeam } from './team.mjs';
-import { createBall } from './ball.mjs';
+import { createSceneContext } from './renderer/scene.mjs';
+import { createPitch } from './renderer/pitch.mjs';
+import { PlayerFactory } from './renderer/players.mjs';
+import { createTeam } from './renderer/team.mjs';
+import { createBall } from './renderer/ball.mjs';
 import { DEFAULT_FORMATIONS, TEAMS } from './config.mjs';
-import { TacticsBoard } from './tactics-board.mjs';
-import { FormationAnimator, TRANSITION_DURATION_MS } from './formation-transition.mjs';
-import { createFormationPanel } from './formation-panel.mjs';
-import { createAnalysisPanel } from './analysis-panel.mjs';
-import { OffsideLayer } from './offside-layer.mjs';
-import { MarkingLayer } from './marking-layer.mjs';
-import { PitchZonesLayer } from './pitch-zones-layer.mjs';
-import { ZoneLayer } from './zone-layer.mjs';
-import { createZonePanel } from './zone-panel.mjs';
-import { PresentationMode } from './presentation-mode.mjs';
-import { followTeamKits } from './team-kits-view.mjs';
-import { createTeamPanel } from './team-panel.mjs';
-import { buildScenarioState, loadScenarioLibrary } from './scenarios.mjs';
-import { createScenarioPanel } from './scenario-panel.mjs';
+import { TacticsBoard } from './tactics/tactics-board.mjs';
+import { FormationAnimator, TRANSITION_DURATION_MS } from './animation/formation-transition.mjs';
+import { createFormationPanel } from './ui/formation-panel.mjs';
+import { createAnalysisPanel } from './ui/analysis-panel.mjs';
+import { OffsideLayer } from './renderer/offside-layer.mjs';
+import { MarkingLayer } from './renderer/marking-layer.mjs';
+import { PitchZonesLayer } from './renderer/pitch-zones-layer.mjs';
+import { ZoneLayer } from './renderer/zone-layer.mjs';
+import { createZonePanel } from './ui/zone-panel.mjs';
+import { PresentationMode } from './ui/presentation-mode.mjs';
+import { followTeamKits } from './renderer/team-kits-view.mjs';
+import { createTeamPanel } from './ui/team-panel.mjs';
+import { buildScenarioState, loadScenarioLibrary } from './scenarios/scenarios.mjs';
+import { createScenarioPanel } from './ui/scenario-panel.mjs';
 import {
   ChangeFormationCommand, ChangePhaseCommand, ChangeTeamIdentityCommand, CommandHistory,
   LoadSavedTacticCommand,
   LoadScenarioCommand,
-} from './commands.mjs';
-import { MOVE_DURATION_MS, TacticalView } from './tactical-view.mjs';
-import { TacticalInteraction } from './tactical-interaction.mjs';
-import { attachKeyboardShortcuts } from './keyboard-shortcuts.mjs';
-import { createOnboarding } from './onboarding.mjs';
-import { createHintController, createTacticalToolbar, describeGuidance } from './tactical-toolbar.mjs';
-import { PointerInput } from './pointer-input.mjs';
-import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from './xr-input.mjs';
-import { DiagnosticsPanel, isDiagnosticsRequested } from './diagnostics.mjs';
-import { TacticalSequence } from './tactical-sequence.mjs';
+} from './tactics/commands.mjs';
+import { MOVE_DURATION_MS, TacticalView } from './renderer/tactical-view.mjs';
+import { TacticalInteraction } from './tactics/tactical-interaction.mjs';
+import { attachKeyboardShortcuts } from './ui/keyboard-shortcuts.mjs';
+import { createOnboarding } from './ui/onboarding.mjs';
+import { createHintController, createTacticalToolbar, describeGuidance } from './ui/tactical-toolbar.mjs';
+import { PointerInput } from './tactics/pointer-input.mjs';
+import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from './ar/xr-input.mjs';
+import { DiagnosticsPanel, isDiagnosticsRequested } from './ui/diagnostics.mjs';
+import { TacticalSequence } from './animation/tactical-sequence.mjs';
 import {
   attachTacticAutosave, captureTactic, createTacticStore, isValidTactic,
-} from './tactic-storage.mjs';
-import { createTacticLibrary } from './tactic-library.mjs';
-import { createSavedTacticsPanel } from './saved-tactics-panel.mjs';
-import { readSharePayload } from './tactic-share.mjs';
-import { SequencePlayer } from './sequence-player.mjs';
-import { createSequencePanel } from './sequence-panel.mjs';
-import { installEmulatorIfRequested } from './dev-emulator.mjs';
-import { isImmersiveArSupported, showXrStatus } from './xr-support.mjs';
+} from './tactics/tactic-storage.mjs';
+import { createTacticLibrary } from './tactics/tactic-library.mjs';
+import { createSavedTacticsPanel } from './ui/saved-tactics-panel.mjs';
+import { readSharePayload } from './tactics/tactic-share.mjs';
+import { SequencePlayer } from './animation/sequence-player.mjs';
+import { createSequencePanel } from './ui/sequence-panel.mjs';
+import { installEmulatorIfRequested } from './ar/dev-emulator.mjs';
+import { isImmersiveArSupported, showXrStatus } from './ar/xr-support.mjs';
 import { registerServiceWorker, setUpInstallButton, watchForUpdates, watchNetworkStatus } from './pwa.mjs';
-import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding, RENDERING_APIS } from './xr-session.mjs';
-import { createArView } from './ar-view.mjs';
-import { SurfacePlacement } from './ar-surface.mjs';
-import { createArSizeControl } from './ar-size.mjs';
-import { ROTATION_STEP, TwistGesture } from './ar-gestures.mjs';
-import { createReticle } from './reticle.mjs';
-import { createRenderLoop } from './render-loop.mjs';
-import { attachRenderSuspension } from './render-suspension.mjs';
-import { PointOfView } from './point-of-view.mjs';
-import { followPlayerAppearances } from './player-appearance-view.mjs';
-import { wireSelectedPlayerActions } from './selected-player-actions.mjs';
-import { describeAdapter, WebGpuUnavailableError, WEBGPU_ERROR_REASONS } from './webgpu.mjs';
-import { getRequestedRenderMode, RENDER_MODES, WebGlTestModeUnavailableError } from './webgl-test-mode.mjs';
-import { WorkspaceController } from './workspace-controller.mjs';
-import { createThemeControl, THEME_COLORS } from './theme.mjs';
-import { followTeamNames, teamName } from './team-identity.mjs';
-import { createWorkspaceNavigation, createWorkspaceSummary, createWorkspaceStatus } from './workspace-navigation.mjs';
+import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding, RENDERING_APIS } from './ar/xr-session.mjs';
+import { createArView } from './ar/ar-view.mjs';
+import { SurfacePlacement } from './ar/ar-surface.mjs';
+import { createArSizeControl } from './ar/ar-size.mjs';
+import { ROTATION_STEP, TwistGesture } from './ar/ar-gestures.mjs';
+import { createReticle } from './ar/reticle.mjs';
+import { createRenderLoop } from './renderer/render-loop.mjs';
+import { attachRenderSuspension } from './renderer/render-suspension.mjs';
+import { PointOfView } from './renderer/point-of-view.mjs';
+import { followPlayerAppearances } from './renderer/player-appearance-view.mjs';
+import { wireSelectedPlayerActions } from './ui/selected-player-actions.mjs';
+import { describeAdapter, WebGpuUnavailableError, WEBGPU_ERROR_REASONS } from './renderer/webgpu.mjs';
+import { getRequestedRenderMode, RENDER_MODES, WebGlTestModeUnavailableError } from './renderer/webgl-test-mode.mjs';
+import { WorkspaceController } from './ui/workspace-controller.mjs';
+import { createThemeControl, THEME_COLORS } from './ui/theme.mjs';
+import { followTeamNames, teamName } from './tactics/team-identity.mjs';
+import { createWorkspaceNavigation, createWorkspaceSummary, createWorkspaceStatus } from './ui/workspace-navigation.mjs';
 
 /** Réglage de Chrome qui active la liaison WebXR/WebGPU (Chrome 157, Android et Windows). */
 const WEBGPU_FLAG_URL = 'chrome://flags/#webxr-webgpu-binding';
@@ -111,7 +111,7 @@ const STARTUP_ERROR_MESSAGES = Object.freeze({
   'no-webgl': 'Le mode test WebGL demande WebGL 2, indisponible sur ce navigateur.',
 });
 
-/** Aide affichée en AR, selon l'état de la pose du terrain (src/ar-surface.mjs). */
+/** Aide affichée en AR, selon l'état de la pose du terrain (src/ar/ar-surface.mjs). */
 const PLACEMENT_HINTS = Object.freeze({
   searching: 'Visez la table : un cercle doré apparaît sur la surface détectée.',
   surface: 'Touchez l’écran pour poser le terrain sur le cercle.',
@@ -340,14 +340,14 @@ async function init(renderMode) {
       cancelLabel.textContent = label;
       cancelButton.setAttribute('aria-label', label);
     }
-    // Pendant le choix d'une destination, un doigt vise (src/pointer-input.mjs) : la rotation de
+    // Pendant le choix d'une destination, un doigt vise (src/tactics/pointer-input.mjs) : la rotation de
     // la vue passe aux gestes à deux doigts, qui gardent aussi le zoom.
     const aiming = interaction.wantsHover;
     controls.touches.ONE = aiming ? null : TOUCH.ROTATE;
     controls.touches.TWO = aiming ? TOUCH.DOLLY_ROTATE : TOUCH.DOLLY_PAN;
   });
 
-  // Actions du joueur sélectionné (src/selected-player-actions.mjs) : « Point de vue » et
+  // Actions du joueur sélectionné (src/ui/selected-player-actions.mjs) : « Point de vue » et
   // « Personnaliser le joueur », boutons de la barre d'état, fermés par une session AR.
   const { customization } = wireSelectedPlayerActions({
     document, renderer, board, history, interaction, pointOfView, appearanceView, hint,

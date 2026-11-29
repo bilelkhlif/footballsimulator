@@ -17,20 +17,20 @@ Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la fusion de
 | 2 | Ce dossier | 5 min | Preuves, résultats, limites, risques |
 | 3 | [Conformité au cahier des charges](conformite-cahier-des-charges.md) | 10 min | 54 exigences : statut, implémentation, preuve, test, contributeur |
 | 4 | [Guide de démonstration](guide-demonstration-soutenance.md) | 5 min | 20 étapes avec replis, questions du jury |
-| 5 | [Explications techniques](explications-techniques.md) | 10 min | WebGPU, WebXR, génie logiciel, IA |
+| 5 | [Explications techniques](architecture/explications-techniques.md) | 10 min | WebGPU, WebXR, génie logiciel, IA |
 | 6 | [Matrice des contributions](matrice-contributions-academiques.md) et [ATTRIBUTION.md](../ATTRIBUTION.md) | 10 min | Qui a fait quoi, avec quelle preuve ; usage de l'IA |
-| 7 | [Recette](recette.md) | 5 min | Protocole physique P0 à P10, à exécuter sur téléphone |
-| 8 | [Rapport final](rapport-final.md), [UML](uml.md), [manuel](manuel-utilisateur.md), [sprints](sprint-1.md) | selon besoin | Livrables du cahier (§5.4) |
+| 7 | [Recette](validation/recette.md) | 5 min | Protocole physique P0 à P10, à exécuter sur téléphone |
+| 8 | [Rapport final](academic/rapport-final.md), [UML](architecture/uml.md), [manuel](guides/manuel-utilisateur.md), [sprints](academic/sprint-1.md) | selon besoin | Livrables du cahier (§5.4) |
 
 ## 2. Livrables du cahier (§5.4)
 
 | Livrable | Où | État |
 |---|---|---|
-| Cahier conceptuel (UML : cas d'utilisation, séquence, déploiement) | [uml.md](uml.md) | Livré |
-| Code source | dépôt ; `index.html`, `src/main.mjs`, `src/formations.mjs`, `manifest.json`, `sw.mjs` | Livré |
-| Documentation technique | README, [architecture.md](architecture.md), [guide-du-code.md](guide-du-code.md), [explications-techniques.md](explications-techniques.md) | Livré |
-| Manuel utilisateur illustré | [manuel-utilisateur.md](manuel-utilisateur.md) | Livré |
-| Vidéo de 5 minutes au plus | [storyboard et voix off](video-demonstration.md) | **À tourner par l'équipe** |
+| Cahier conceptuel (UML : cas d'utilisation, séquence, déploiement) | [uml.md](architecture/uml.md) | Livré |
+| Code source | dépôt ; `index.html`, `src/main.mjs`, `src/tactics/formations.mjs`, `manifest.json`, `sw.mjs` | Livré |
+| Documentation technique | README, [architecture.md](architecture.md), [guide-du-code.md](guide-du-code.md), [explications-techniques.md](architecture/explications-techniques.md) | Livré |
+| Manuel utilisateur illustré | [manuel-utilisateur.md](guides/manuel-utilisateur.md) | Livré |
+| Vidéo de 5 minutes au plus | [storyboard et voix off](guides/video-demonstration.md) | **À tourner par l'équipe** |
 | Déploiement GitHub Pages | site publié | Livré |
 
 ## 3. Résultats vérifiables
@@ -40,7 +40,7 @@ Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la fusion de
 | Suite | Résultat | Commande |
 |---|---|---|
 | Tests unitaires JavaScript | **393 réussis sur 393** | `npm run test:unit` |
-| Vérifications dans Chrome (3D, AR émulée, PWA, espaces, visualiseur) | **234 réussies sur 234**, aucune ignorée, avec la correction des actions du joueur sélectionné (`docs/ergonomie.md`, §4). Sans elle, six vérifications « Interface » du tableau échouaient sur `main` (`936fa78`) | `npm run test:e2e` |
+| Vérifications dans Chrome (3D, AR émulée, PWA, espaces, visualiseur) | **234 réussies sur 234**, aucune ignorée, avec la correction des actions du joueur sélectionné (`docs/architecture/ergonomie.md`, §4). Sans elle, six vérifications « Interface » du tableau échouaient sur `main` (`936fa78`) | `npm run test:e2e` |
 | Tests Python (analyse, export, stabilisation, référence, sécurité du serveur, équipes) | **150 réussis sur 150** | `python -m unittest discover -s tests` dans `analysis/` |
 | Parcours réel sur GPU (serveur local, interruption, arrêt brutal, reprise, lecture, export) | **12 étapes réussies sur 12** le 25 novembre, non relancé le 26 (clip de 12 s sous CC BY-SA ; reprise après arrêt brutal comprise, 155 s) | `node tests/visualizer-local-ai.mjs <vidéo>` |
 | Licences des fichiers (REUSE 3.3) | 443 fichiers sur 443 avec licence et droits ; conforme à REUSE 3.3 | `reuse lint` |
@@ -54,7 +54,7 @@ remplacent pas un essai sur téléphone.**
 
 | Mesure | Valeur | Conditions |
 |---|---|---|
-| Appels de dessin, terrain et 22 joueurs | 55 (115 avant l'instanciation) | `docs/sprint-6.md` |
+| Appels de dessin, terrain et 22 joueurs | 55 (115 avant l'instanciation) | `docs/academic/sprint-6.md` |
 | Images par seconde en AR émulée | 62,5 | PC, processeur ralenti 4 fois ; indicatif |
 | Chargement du tableau tactique | 0,69 s (médiane de 3 ; 1,76 s au premier chargement) | Chrome sur PC, serveur local, cache vide |
 | Ouverture du visualiseur jusqu'à la première image de la démo | 1,40 s (médiane de 3) ; changement de démonstration par la galerie : 0,32 s | idem |
@@ -70,7 +70,7 @@ remplacent pas un essai sur téléphone.**
 | Brésil–Afrique du Sud 2016 | 52,9 % → 10,9 % | fausse, positions 3D masquées |
 | France–Allemagne 2018 | 70,6 % → 11,2 % | fausse, positions 3D masquées |
 
-Mêmes détections avant et après ; méthode et limites : [stabilisation-homographie.md](stabilisation-homographie.md).
+Mêmes détections avant et après ; méthode et limites : [stabilisation-homographie.md](visualiseur/stabilisation-homographie.md).
 Les trois vidéos ajoutées le 26 novembre ont aussi une calibration fausse, masquée ; aucun rejeu sans
 stabilisation n'y a été fait.
 
@@ -90,7 +90,7 @@ contrôle a été fait par l'assistant IA, sans revue humaine ; ce n'est pas une
 | Samsunspor–Altınordu 2023 | 99 % (88 % avant) | — | — | — | — | fausses : arbitres contre joueurs |
 
 Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes, 0 erreur, 2 inconnus sur
-446 observations ([analyse-incrementale.md](analyse-incrementale.md)).
+446 observations ([analyse-incrementale.md](visualiseur/analyse-incrementale.md)).
 
 ## 4. Ce qui reste à faire, et par qui
 

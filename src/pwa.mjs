@@ -10,7 +10,7 @@
  *
  * Le navigateur n'accepte un Service Worker qu'en HTTPS, ou sur localhost.
  *
- * Depuis la migration en modules .mjs (docs/migration-mjs.md), le Service Worker est sw.mjs,
+ * Depuis la migration en modules .mjs (docs/architecture/migration-mjs.md), le Service Worker est sw.mjs,
  * enregistré comme module (type « module »). L'enregistrement remplace, pour la même portée, celui
  * de l'ancien sw.js : le navigateur installe sw.mjs à sa place.
  *

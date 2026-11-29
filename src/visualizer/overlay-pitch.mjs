@@ -16,13 +16,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BALL_RADIUS, PITCH_SCALE, PLAYER_SIZE } from '../config.mjs';
-import { createBall } from '../ball.mjs';
-import { createPitch } from '../pitch.mjs';
-import { PlayerFactory } from '../players.mjs';
-import { isTap } from '../pointer-input.mjs';
-import { pickTarget, pointerToNdc, setRayFromCamera } from '../raycasting.mjs';
-import { buildArrowGeometry } from '../tactical-arrows.mjs';
-import { createWebGpuRenderer } from '../webgpu.mjs';
+import { createBall } from '../renderer/ball.mjs';
+import { createPitch } from '../renderer/pitch.mjs';
+import { PlayerFactory } from '../renderer/players.mjs';
+import { isTap } from '../tactics/pointer-input.mjs';
+import { pickTarget, pointerToNdc, setRayFromCamera } from '../tactics/raycasting.mjs';
+import { buildArrowGeometry } from '../renderer/tactical-arrows.mjs';
+import { createWebGpuRenderer } from '../renderer/webgpu.mjs';
 import { isPlausibleStep } from './analytics.mjs';
 import { accentOnWhite } from './video-annotations.mjs';
 
@@ -163,7 +163,7 @@ export class OverlayPitch {
    * @param {(trackId: number|null) => void} onSelect appelé quand l'utilisateur touche un joueur
    *   (ou le vide)
    * @returns {Promise<OverlayPitch>}
-   * @throws {import('../webgpu.mjs').WebGpuUnavailableError} sans WebGPU : aucun repli
+   * @throws {import('../renderer/webgpu.mjs').WebGpuUnavailableError} sans WebGPU : aucun repli
    * @responsable Bilel Khlif
    * @date 2026-11-17
    * @role Visualiseur de match — terrain 3D

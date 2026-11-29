@@ -51,7 +51,7 @@ Des faiblesses subsistent :
 
 Comparaison du texte à 200 %, même profil Chrome 390 × 844 :
 [avant](../images/revue/avant-texte-200.png), [après](../images/revue/apres-texte-200.png).
-Les [comparaisons initiales bureau/portrait/paysage](../espaces-coaching.md#captures-avant-et-après)
+Les [comparaisons initiales bureau/portrait/paysage](../architecture/espaces-coaching.md#captures-avant-et-après)
 restent disponibles. Aucun changement de direction graphique ni du moteur tactique n'a été introduit.
 
 La simulation d'encoche remplace les expressions CSS `env(safe-area-inset-*)` dans la vraie
@@ -89,7 +89,7 @@ les vérifications réelles de raycasting, souris, doigt et AR.
 - À réaliser sur téléphone : caméra/permissions, DOM Overlay natif, cibles au doigt près des encoches, rotation portrait/paysage, annulation/Retour système, stabilité/ancre pendant une minute, sélection ≥9/10, FPS ≥30, installation et ouverture autonome, passage hors ligne/mise à jour. Les essais anciens ne valident pas automatiquement ce nouveau rail.
 
 Les frontières du futur visualiseur sont consignées dans la
-[note séparée](../integration-future-visualiseur.md#frontières-après-la-revue-de-la-pr-nº-17).
+[note séparée](../visualiseur/integration-future-visualiseur.md#frontières-après-la-revue-de-la-pr-nº-17).
 Aucun backend, modèle ou fichier vidéo n'est ajouté au produit académique.
 
 ## Mesures de rendu et de mémoire

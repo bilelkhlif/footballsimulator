@@ -8,15 +8,15 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import * as THREE from 'three';
-import { PlayerFactory } from '../../src/players.mjs';
-import { createTeam } from '../../src/team.mjs';
-import { createBall } from '../../src/ball.mjs';
+import { PlayerFactory } from '../../src/renderer/players.mjs';
+import { createTeam } from '../../src/renderer/team.mjs';
+import { createBall } from '../../src/renderer/ball.mjs';
 import { DEFAULT_FORMATIONS, TEAMS } from '../../src/config.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { CommandHistory } from '../../src/commands.mjs';
-import { FormationAnimator, TRANSITION_DURATION_MS } from '../../src/formation-transition.mjs';
-import { MOVE_DURATION_MS, TacticalView } from '../../src/tactical-view.mjs';
-import { TacticalInteraction } from '../../src/tactical-interaction.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { CommandHistory } from '../../src/tactics/commands.mjs';
+import { FormationAnimator, TRANSITION_DURATION_MS } from '../../src/animation/formation-transition.mjs';
+import { MOVE_DURATION_MS, TacticalView } from '../../src/renderer/tactical-view.mjs';
+import { TacticalInteraction } from '../../src/tactics/tactical-interaction.mjs';
 
 /**
  * Remplace document par un canvas 2D minimal le temps d'un test.

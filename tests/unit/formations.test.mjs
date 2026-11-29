@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de src/formations.mjs (patron Strategy) : chaque formation enregistrée respecte
+ * Tests unitaires de src/tactics/formations.mjs (patron Strategy) : chaque formation enregistrée respecte
  * le critère du cahier « 11 joueurs bien placés » (§4.3), et une nouvelle stratégie s'ajoute sans
  * toucher au reste du code.
  *
@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FORMATIONS, Formation433 as Formation433Base, FormationStrategy, getFormation, PHASES, POSTS, postOfNumber, postOfRole, toPitchCoordinates,
-} from '../../src/formations.mjs';
+} from '../../src/tactics/formations.mjs';
 import { PITCH_LENGTH, PITCH_WIDTH, PLAYER_SIZE, REAL_PITCH } from '../../src/config.mjs';
 
 /** Rayon du rond central, en mètres réels (lois du jeu). */
@@ -183,7 +183,7 @@ test('un rôle sans poste normalisé est refusé', () => {
  * @returns {number}
  * @responsable Iyed Rachdi
  * @date 2026-11-25
- * @role Tests unitaires (src/formations.mjs) — mesure
+ * @role Tests unitaires (src/tactics/formations.mjs) — mesure
  */
 function meanDepth(positions) {
   const outfield = positions.filter((p) => p.post !== 'GB');

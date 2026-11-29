@@ -1,6 +1,6 @@
 /**
- * Tests unitaires des calques de lecture du terrain : src/pitch-zones.mjs et
- * src/pitch-zones-layer.mjs. Mesures en mètres réels sur 105 × 68 m (tiers de 35 m, couloirs
+ * Tests unitaires des calques de lecture du terrain : src/tactics/pitch-zones.mjs et
+ * src/renderer/pitch-zones-layer.mjs. Mesures en mètres réels sur 105 × 68 m (tiers de 35 m, couloirs
  * alignés sur les surfaces, zone 14 devant la surface adverse), passage à la maquette, et couche
  * 3D masquée par défaut, aux couleurs des maillots, dans le repère du terrain.
  *
@@ -10,12 +10,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { DEFAULT_FORMATIONS, PITCH_SCALE, REAL_PITCH } from '../../src/config.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { ChangeTeamIdentityCommand, CommandHistory } from '../../src/commands.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { ChangeTeamIdentityCommand, CommandHistory } from '../../src/tactics/commands.mjs';
 import {
   describePitchArea, halfSpaces, LANE_LINES, laneLines, PITCH_LAYERS, THIRD_LINES, thirdLines, toModel, zone14,
-} from '../../src/pitch-zones.mjs';
-import { createRectanglesGeometry, PitchZonesLayer } from '../../src/pitch-zones-layer.mjs';
+} from '../../src/tactics/pitch-zones.mjs';
+import { createRectanglesGeometry, PitchZonesLayer } from '../../src/renderer/pitch-zones-layer.mjs';
 
 test('tiers : trois bandes de 35 m, lignes à ±17,5 m du point central, traits centrés', () => {
   assert.deepEqual(THIRD_LINES, [-17.5, 17.5]);
