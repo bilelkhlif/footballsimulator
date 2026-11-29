@@ -202,7 +202,10 @@ def colour_features(image: np.ndarray) -> np.ndarray:
     keep = ~((hsv[:, 0] >= 30) & (hsv[:, 0] <= 90) & (hsv[:, 1] >= 60))
     lab = lab[keep] if keep.sum() >= 10 else lab
     lightness = lab[:, 0]
-    return np.r_[np.median(lab, axis=0) / 255.0, np.percentile(lightness, [20, 80]) / 255.0,
+    median = np.median(lab, axis=0)
+    # Teinte (a, b) centrée et ramenée à l'échelle de la clarté : un maillot cyan diffère d'un blanc par sa
+    # teinte bien plus que par sa clarté, et compterait trop peu sur l'échelle 0-255 du canal L.
+    return np.r_[median[0] / 255.0, (median[1:] - 128.0) / 48.0, np.percentile(lightness, [20, 80]) / 255.0,
                  (lightness > 180).mean(), (lightness < 60).mean()].astype(np.float32)
 
 

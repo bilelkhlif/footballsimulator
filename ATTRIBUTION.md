@@ -144,6 +144,14 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
     * **Rôle dans le projet :** détection, suivi, équipes et calibration des vidéos de match, sur un serveur local ; jamais chargées par l'application AR ni publiées sur GitHub Pages. Seuls ultralytics, ultralytics-thop et ultralytics-platform sont sous AGPL-3.0 ; leurs obligations sont décrites dans `docs/visualiseur/opensource-research.md` (partie 6)
 
+*   **Bibliothèque :** PnLCalib (M. Gutiérrez-Pérez et A. Agudo, calibration du terrain par points et lignes), option `--calibration pnlcalib` du serveur d'analyse, depuis le 29 novembre 2026
+
+    * **Version fixée :** v1.0.0, commit `42088864170f75ea02e76d20e9a9a1db59edb3e3` ; poids `SV_kp` et `SV_lines` épinglés par taille et SHA-256 dans `analysis/models.lock.json` ; dépendances shapely et lsq-ellipse installées à part
+
+    * **Lien de référence :** https://github.com/mguti97/PnLCalib (licences relues le 29 novembre 2026 : code GPL-2.0 ou ultérieure, compatible avec l'AGPL-3.0 du serveur ; poids CC BY 4.0, entraînés sur SoccerNet-Calibration sous un accord de recherche expiré, sans autre restriction selon l'auteur)
+
+    * **Rôle dans le projet :** calibration du terrain des vues de tribune, contrôlée image par image sur les lignes visibles (`analysis/football_analysis/pnlcalib.py`). Ni son code ni ses poids ne sont copiés dans le dépôt ni publiés : ils sont lus dans un dossier local. Modifications : aucune
+
 Outils utilisés hors du projet, non distribués avec l'application : Google Chrome pour les tests et les captures, le lanceur de tests intégré à Node.js (`node --test`) pour les tests unitaires, sharp pour les icônes PNG, Python et Pillow pour le traitement des images, pptxgenjs et PowerPoint pour les présentations, MiKTeX (pdfLaTeX, polices Latin Modern) pour le rapport, la bibliothèque qrcode pour le QR code, et une copie locale de Mermaid 11.4.1 pour vérifier l'affichage des diagrammes ; pour le visualiseur de match, ffmpeg pour la vidéo de test synthétique et les copies réencodées des vidéos de validation.
 
 **Vérification du 29 novembre 2026 :** `package.json` et `package-lock.json` n'ont pas changé depuis le 25 novembre (`a5663c9`), ni `src/vendor/` depuis le 14 novembre (`21814e3`, three.js r187) ; les PR #32 à #41 n'ajoutent aucune bibliothèque. Le lien de partage d'une tactique (PR #40) utilise l'API `CompressionStream` du navigateur.
