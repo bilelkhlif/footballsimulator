@@ -65,6 +65,8 @@ La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la d
 | --- | --- |
 | `--fps 12.5` | Cadence d'analyse ; la vidéo est échantillonnée à cette cadence, quelle que soit la sienne |
 | `--teams siglip` ou `--teams clip` | Modèle de plongements des équipes : SigLIP (Apache-2.0, par défaut, comme Roboflow) ou CLIP ViT-L/14 (réservé à la recherche par sa fiche) |
+| `--teams couleur` | Équipes d'après la couleur du maillot, en trois groupes dont le plus petit (arbitres) reste sans équipe ; à choisir par vidéo et à contrôler sur planche (une équipe coupée par l'ombre au soleil peut former ce groupe) |
+| `--calibration pnlcalib --pnlcalib-dir <dossier>` | Calibration par PnLCalib (points et lignes), chaque image contrôlée sur les lignes visibles ; points clés de Roboflow par défaut. Voir ci-dessous |
 | `--no-ball-model` | Sans le modèle dédié au ballon : plus rapide, ballon moins souvent trouvé |
 | `--device cpu` | Force le processeur |
 | `--max-seconds 20` | N'analyse que le début |
@@ -73,6 +75,22 @@ La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la d
 | `serve --jobs data/jobs-test` | Dossier distinct pour un essai isolé, sans relancer les anciennes vidéos en file |
 | `serve --allow-origin https://exemple.test` | Page publique autorisée à utiliser le serveur (par défaut `https://bilelkhlif.github.io`) ; répétable |
 | `serve --allow-network` | Écoute sur une autre adresse que la boucle locale : déconseillé, vidéos et analyses privées |
+
+**Calibration PnLCalib (facultative).** Son code (GPL-2.0 ou ultérieure) et ses poids (CC BY 4.0) ne sont pas
+copiés dans le dépôt : récupérez-les dans un dossier à part, installez ses deux dépendances à part, puis indiquez
+le dossier à l'analyse. Les poids sont vérifiés contre `models.lock.json` avant tout chargement.
+
+```powershell
+git clone https://github.com/mguti97/PnLCalib ..\..\PnLCalib
+git -C ..\..\PnLCalib checkout 42088864170f75ea02e76d20e9a9a1db59edb3e3
+curl.exe -L -o ..\..\PnLCalib\SV_kp https://github.com/mguti97/PnLCalib/releases/download/v1.0.0/SV_kp
+curl.exe -L -o ..\..\PnLCalib\SV_lines https://github.com/mguti97/PnLCalib/releases/download/v1.0.0/SV_lines
+.venv\Scripts\python -m pip install --no-deps --target ..\..\pnl-deps shapely lsq-ellipse
+$env:PYTHONPATH = "..\..\pnl-deps"
+.venv\Scripts\python -m football_analysis analyse match.mp4 -o match.sqlite --calibration pnlcalib --pnlcalib-dir ..\..\PnLCalib
+```
+
+Banc et limites (vues de tribune haute seulement) : [docs/visualiseur/visualiseur-banc-calibration.md](../docs/visualiseur/visualiseur-banc-calibration.md).
 
 **Export statique et démonstration.** Une analyse terminée devient des fichiers lisibles sans serveur (mode démo) :
 
