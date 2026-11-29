@@ -180,7 +180,8 @@ class FrozenTeamModel:
         self._features = np.ascontiguousarray(features, dtype=np.float32)
         self._owners = np.asarray(owners, dtype=np.int64)
         projections = self._classifier.reducer.fit_transform(self._features)
-        labels, centers = split_teams(self._features, projections, self.seed)
+        labels, centers = split_teams(self._features, projections, self.seed,
+                                      colour=getattr(self._classifier, "colour", False))
         if labels.shape != (len(features),) or not {0, 1} <= set(labels.tolist()) <= {0, 1, OTHER}:
             raise InsufficientTeamEvidence("le regroupement ne fournit pas deux équipes")
         if centers.ndim != 2 or centers.shape[0] not in (2, 3) or not np.isfinite(centers).all():

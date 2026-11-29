@@ -288,7 +288,8 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument("--fps", type=float, default=12.5, help="cadence d'analyse, en images par seconde")
         sub.add_argument("--device", help="cuda:0, cpu… (par défaut : le GPU s'il existe)")
         sub.add_argument("--no-ball-model", action="store_true", help="sans le modèle dédié au ballon")
-        sub.add_argument("--teams", choices=("siglip", "clip"), default="siglip", help="modèle de plongements des équipes")
+        sub.add_argument("--teams", choices=("siglip", "clip", "couleur"), default="siglip",
+                         help="caractéristiques des équipes : plongements SigLIP ou CLIP, ou couleur du maillot (choix par vidéo)")
         sub.add_argument("--chunk-seconds", type=float, default=10, help="durée des segments, entre 0,5 et 30 s")
         sub.add_argument("--team-fit-seconds", type=float, default=30, help="amorçage des équipes, entre 1 et 120 s")
     arguments = parser.parse_args(argv)

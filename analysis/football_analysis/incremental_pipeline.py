@@ -224,8 +224,10 @@ def analysis_signature(path: Path, options: AnalysisOptions) -> dict:
         weights.update({f"pnlcalib-{name}": entry["sha256"] for name, entry in MODEL_LOCK["pnlcalib"]["weights"].items()})
     reference = None if options.reference_calibration is None else file_sha256(options.reference_calibration)
     return {"schema": 1, "sourceSha256": sha256(path), "settings": settings, "weights": weights, "reference": reference,
-            "teamWeights": {key: MODEL_LOCK["backbones"][options.team_backbone][key]
-                            for key in ("repository", "revision", "sha256")},
+            # Le mode « couleur » n'a pas de poids : la méthode suffit à le distinguer.
+            "teamWeights": ({key: MODEL_LOCK["backbones"][options.team_backbone][key]
+                             for key in ("repository", "revision", "sha256")}
+                            if options.team_backbone in MODEL_LOCK["backbones"] else {"method": options.team_backbone}),
             "implementation": {name: sha256(Path(__file__).with_name(name + ".py")) for name in (
                 "incremental_pipeline", "pipeline", "tracking", "teams", "streaming_teams", "calibration",
                 "detection", "contract", "chunk_storage", "identity", "reference_calibration", "pnlcalib",

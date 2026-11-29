@@ -198,11 +198,16 @@ def _load_models(options: AnalysisOptions, device: str) -> tuple[FootballDetecto
         described["calibration"] = describe()
     else:
         calibrator = PitchCalibrator(pitch, CalibrationSettings(), predict)
-    crop_method = "torse" if options.team_backbone == "siglip" else "personne entière"
-    described["teams"] = {"embeddings": BACKBONES[options.team_backbone],
-                          "revision": MODEL_LOCK["backbones"][options.team_backbone]["revision"],
-                          "sha256": MODEL_LOCK["backbones"][options.team_backbone]["sha256"],
-                          "method": f"{crop_method} + UMAP + KMeans, vote par trajectoire"}
+    if options.team_backbone == "couleur":
+        described["teams"] = {"embeddings": BACKBONES["couleur"],
+                              "method": "torse, couleur Lab sans pelouse + KMeans en trois groupes (le plus petit : autres), "
+                                        "vote par trajectoire"}
+    else:
+        crop_method = "torse" if options.team_backbone == "siglip" else "personne entière"
+        described["teams"] = {"embeddings": BACKBONES[options.team_backbone],
+                              "revision": MODEL_LOCK["backbones"][options.team_backbone]["revision"],
+                              "sha256": MODEL_LOCK["backbones"][options.team_backbone]["sha256"],
+                              "method": f"{crop_method} + UMAP + KMeans, vote par trajectoire"}
     return detector, calibrator, described
 
 
