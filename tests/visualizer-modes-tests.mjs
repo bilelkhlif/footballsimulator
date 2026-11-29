@@ -21,7 +21,7 @@ const DEMO_ID = 'match-synthetique';
 // Démonstration ouverte par défaut : la première du catalogue (ordre 0), dont la calibration a passé le contrôle visuel.
 const PUBLIC_DEMO_ID = 'samsunspor-altinordu-2023';
 const FPS = 25;
-const MANIFEST = JSON.parse(readFileSync(fileURLToPath(new URL(`../demo/matches/${DEMO_ID}/manifest.json`, import.meta.url)), 'utf8'));
+const MANIFEST = JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/archive-demo/matches/${DEMO_ID}/manifest.json`, import.meta.url)), 'utf8'));
 const CONTACT = MANIFEST.metrics.identity.scriptedContacts[0];
 
 /**
@@ -58,7 +58,7 @@ function installDemoFrameReader() {
  * @role Tests de bout en bout du visualiseur — outillage
  */
 async function serveDemoVideoLikePages(context) {
-  const video = readFileSync(fileURLToPath(new URL(`../demo/matches/${DEMO_ID}/video.mp4`, import.meta.url)));
+  const video = readFileSync(fileURLToPath(new URL(`./fixtures/archive-demo/matches/${DEMO_ID}/video.mp4`, import.meta.url)));
   await context.route(`**/demo/matches/${DEMO_ID}/video.mp4`, async (route) => {
     const match = /bytes=(\d*)-(\d*)/.exec(route.request().headers().range ?? '');
     const start = match?.[1] ? Number(match[1]) : 0;

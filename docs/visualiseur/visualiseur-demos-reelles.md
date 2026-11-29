@@ -123,7 +123,7 @@ le terrain 3D ; l'analyse de la vidéo réelle a déjà été calculée sur le P
 La [page du créateur sur Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Match_de_football_France-Allemagne_-_16_octobre_2018_-_Penalty_d%27Antoine_Griezmann.ogv)
 déclare une création personnelle de **Like tears in rain**, sous **CC BY-SA 4.0**. La vidéo adaptée
 et le poster gardent cette licence, distincte de celle du code. Le crédit, les liens, les transformations
-et les empreintes sont dans [SOURCE.md](../../demo/matches/france-allemagne-2018/SOURCE.md), le registre
+et les empreintes sont dans [SOURCE.md](../../tests/fixtures/archive-demo/matches/france-allemagne-2018/SOURCE.md), le registre
 [media-licenses.json](../../demo/media-licenses.json), le bandeau du visualiseur, `LICENSING.md` et REUSE.
 
 Le téléchargement local réutilisé était un vrai WebM VP9 1080p. L'extrait distribué couvre 2 à 28 s,

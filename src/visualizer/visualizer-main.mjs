@@ -364,6 +364,10 @@ class MatchVisualizer {
         return;
       }
       select.replaceChildren(...demos.map((demo) => new Option(demo.name, demo.id)));
+      select.disabled = demos.length === 0;
+      byId('demo-gallery-help').textContent = demos.length
+        ? 'Chaque carte indique la provenance et les mesures disponibles.'
+        : 'Aucun match de référence validé. Le mode « Analyser ma vidéo » reste disponible.';
       this.demoEntries = new Map(demos.map((demo) => [demo.id, demo]));
       const chosen = demos.find((demo) => demo.id === open) ?? demos[0];
       renderGallery(byId('demo-gallery'), demos, {
@@ -376,7 +380,7 @@ class MatchVisualizer {
         },
       });
       if (!chosen) {
-        this.setStatus('Aucune démonstration disponible.', 'error');
+        this.setStatus('Aucun match de référence validé.');
         return;
       }
       select.value = chosen.id;

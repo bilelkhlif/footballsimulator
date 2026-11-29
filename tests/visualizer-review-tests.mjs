@@ -67,7 +67,7 @@ export async function runVisualizerReviewTests(browser, url, record) {
     await tab.waitForTimeout(300);
     if (held.length === 0) throw new Error('Le scénario doit retarder au moins une requête vidéo.');
     const before = await tab.evaluate(() => ({ time: document.getElementById('match-video').currentTime, source: document.getElementById('match-video').getAttribute('src') }));
-    const bytes = await readFile(new URL('../demo/matches/match-synthetique/video.mp4', import.meta.url));
+    const bytes = await readFile(new URL('./fixtures/archive-demo/matches/match-synthetique/video.mp4', import.meta.url));
     await second.unroute('**/video.mp4');
     for (const item of held) {
       try {

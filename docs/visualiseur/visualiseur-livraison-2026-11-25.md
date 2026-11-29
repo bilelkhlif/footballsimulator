@@ -58,7 +58,7 @@ de récupération automatique. Aucun rétablissement du pilote n'est revendiqué
 ## Données réelles et indépendance des modes
 
 France–Allemagne est une création déclarée de **Like tears in rain**, sous **CC BY-SA 4.0**.
-La [notice du média](../../demo/matches/france-allemagne-2018/SOURCE.md) conserve la source, le crédit,
+La [notice du média](../../tests/fixtures/archive-demo/matches/france-allemagne-2018/SOURCE.md) conserve la source, le crédit,
 les modifications, les hashes et la même licence pour la vidéo adaptée et le poster. Aucun clip
 DFL/Bundesliga, FIFA, poids ou analyse privée n'est publié. Le candidat Orange County reste hors
 catalogue : sa copie locale est un MPD et sa licence de source n'est pas encore vérifiée.

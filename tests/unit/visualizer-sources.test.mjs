@@ -16,7 +16,7 @@ import { describeCalibration, describeIdentityCheck } from '../../src/visualizer
 
 /** Adresse fictive du site ; les fichiers viennent du dossier demo/ du dépôt. */
 const SITE = 'https://exemple.test/footballsimulator/';
-const DEMO = new URL('../../demo/', import.meta.url);
+const DEMO = new URL('../fixtures/archive-demo/', import.meta.url);
 
 /**
  * Faux fetch qui sert les fichiers du dépôt sous SITE, avec des modifications choisies par le test.

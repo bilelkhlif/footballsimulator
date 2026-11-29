@@ -127,3 +127,36 @@ export async function testRealDemo(browser, urls, record) {
     }
   }
 }
+
+/**
+ * Le catalogue vide est valide, y compris pour un ancien lien ou après un retour du mode local.
+ * @responsable Bilel Khlif
+ * @date 2026-11-29
+ * @role Tests de bout en bout — galerie publique sans référence validée
+ */
+export async function testPublicEmptyGallery(browser, url, record) {
+  const context = await browser.newContext();
+  const name = 'Galerie publique vide : ancien lien ignoré et analyse locale accessible';
+  try {
+    await context.route('http://127.0.0.1:8765/**', route => route.abort('connectionrefused'));
+    const page = await context.newPage();
+    const media = [];
+    page.on('request', request => { if (request.url().includes('/demo/matches/')) media.push(request.url()); });
+    await page.goto(`${url}visualizer.html?demo=samsunspor-altinordu-2023`);
+    await page.waitForFunction(() => document.getElementById('demo-gallery-help').textContent.includes('Aucun match'));
+    const empty = await page.evaluate(() => ({
+      cards: document.querySelector('#demo-gallery').childElementCount,
+      disabled: document.querySelector('#demo-select').disabled,
+      source: document.querySelector('#match-video').hasAttribute('src'),
+    }));
+    await page.click('#mode-local');
+    await page.waitForFunction(() => document.body.dataset.mode === 'local');
+    const retired = await context.request.get(`${url}demo/matches/samsunspor-altinordu-2023/video.mp4`);
+    record(name, empty.cards === 0 && empty.disabled && !empty.source && !media.length && retired.status() === 404
+      ? 'ok' : 'échec', JSON.stringify({ ...empty, requests: media.length, retired: retired.status() }));
+  } catch (error) {
+    record(name, 'échec', error.message);
+  } finally {
+    await context.close();
+  }
+}

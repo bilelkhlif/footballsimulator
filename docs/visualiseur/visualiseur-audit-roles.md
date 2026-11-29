@@ -113,7 +113,7 @@ Pages passe avec la coquille `b5ed9a55498217b6`. Les mesures physiques et la rev
 
 | Vidéo | Droits et observation | Issue |
 | --- | --- | --- |
-| [Samsunspor–Altınordu](../../demo/matches/samsunspor-altinordu-2023/SOURCE.md) | Création personnelle CC BY-SA 4.0. Vue haute, deux tenues, surface visible. | PnLCalib améliore l'alignement. Une attribution hors jeu et des identités ambiguës empêchent la validation. |
+| [Samsunspor–Altınordu](../../tests/fixtures/archive-demo/matches/samsunspor-altinordu-2023/SOURCE.md) | Création personnelle CC BY-SA 4.0. Vue haute, deux tenues, surface visible. | PnLCalib améliore l'alignement. Une attribution hors jeu et des identités ambiguës empêchent la validation. |
 | [Amateurfußball Torschuss von oben](https://commons.wikimedia.org/wiki/File:Amateurfu%C3%9Fball_Torschuss_von_oben.webm) | Maximilian Schönherr, création personnelle CC BY-SA 4.0. Original 4K contrôlé par SHA-1. Extrait de 4 à 13 s inspecté. | Les lignes nécessaires au modèle manquent. Écarté avant calcul intégral. |
 | Samsunspor–Manisa | Copie locale issue du banc précédent. La ligne médiane est visible mais la vue est basse et les gradins occupent une grande part de l'image. | Sur les dix premières secondes à 5 i/s, 50/50 images sans caméra PnLCalib. 55,92 s, 2 199 Mio relevés par le pipeline. |
 | [Ajax–Utrecht](https://commons.wikimedia.org/wiki/File:Ajax_v_Utrecht_Dec_2024_edited.webm) | Source originale CC BY 3.0 revue sur Commons. Import depuis YouTube. | Écarté pour le critère de dépôt par l'auteur. |

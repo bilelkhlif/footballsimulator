@@ -16,12 +16,12 @@ téléchargés par l'utilisateur ne sont pas dans le dépôt. Ils sont inventori
 
 **Exception médias réels.** Les six vidéos réelles de la démonstration, leurs affiches et leurs vignettes
 sont sous **CC BY-SA 4.0**, la licence choisie par les spectateurs qui les ont filmées :
-France–Allemagne 2018 de Like tears in rain ([notice](demo/matches/france-allemagne-2018/SOURCE.md)),
-Brésil–Afrique du Sud 2016 de Rodrigogomesonetwo ([notice](demo/matches/bresil-afrique-du-sud-2016/SOURCE.md)),
-et quatre vidéos de 𐰇𐱅𐰚𐰤 : Samsunspor–Altınordu 2023 ([notice](demo/matches/samsunspor-altinordu-2023/SOURCE.md)),
-Samsunspor–Trabzonspor 2025 ([notice](demo/matches/samsunspor-trabzonspor-2025/SOURCE.md)),
-Samsunspor–Rizespor 2024 ([notice](demo/matches/samsunspor-rizespor-2024/SOURCE.md)) et
-Samsunspor–Fenerbahçe 2025 ([notice](demo/matches/samsunspor-fenerbahce-2025/SOURCE.md)).
+France–Allemagne 2018 de Like tears in rain ([notice](tests/fixtures/archive-demo/matches/france-allemagne-2018/SOURCE.md)),
+Brésil–Afrique du Sud 2016 de Rodrigogomesonetwo ([notice](tests/fixtures/archive-demo/matches/bresil-afrique-du-sud-2016/SOURCE.md)),
+et quatre vidéos de 𐰇𐱅𐰚𐰤 : Samsunspor–Altınordu 2023 ([notice](tests/fixtures/archive-demo/matches/samsunspor-altinordu-2023/SOURCE.md)),
+Samsunspor–Trabzonspor 2025 ([notice](tests/fixtures/archive-demo/matches/samsunspor-trabzonspor-2025/SOURCE.md)),
+Samsunspor–Rizespor 2024 ([notice](tests/fixtures/archive-demo/matches/samsunspor-rizespor-2024/SOURCE.md)) et
+Samsunspor–Fenerbahçe 2025 ([notice](tests/fixtures/archive-demo/matches/samsunspor-fenerbahce-2025/SOURCE.md)).
 Les captures du visualiseur de `docs/images/glass/` montrent des images de ces vidéos : elles suivent la
 même licence. Rien de cela n'est relicencié sous AGPL. La correspondance REUSE les distingue du code ; le
 texte CC est dans `LICENSES/CC-BY-SA-4.0.txt`.

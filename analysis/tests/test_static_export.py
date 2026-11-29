@@ -452,10 +452,14 @@ class PublicDemoTest(unittest.TestCase):
         @date 2026-11-24
         @role Tests de la démonstration synthétique
         """
-        catalog = json.loads((REPOSITORY / "demo" / "index.json").read_text(encoding="utf-8"))
+        public = json.loads((REPOSITORY / "demo" / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(catalog_problems(public), [])
+        self.assertEqual(public["matches"], [])
+        archive = REPOSITORY / "tests" / "fixtures" / "archive-demo"
+        catalog = json.loads((archive / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(catalog_problems(catalog), [])
         for entry in catalog["matches"]:
-            bundle = REPOSITORY / "demo" / entry["path"]
+            bundle = archive / entry["path"]
             self.assertEqual(verify_bundle(bundle), [], entry["id"])
             manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
             if entry["kind"] == "synthetic":

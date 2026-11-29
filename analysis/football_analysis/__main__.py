@@ -283,8 +283,9 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--other-video", action="store_true", help="accepte une vidéo transcodée, différente de la source")
     verify = commands.add_parser("verify-export", help="vérifier un export statique")
     verify.add_argument("directory")
-    demo = commands.add_parser("demo", help="régénérer la démonstration synthétique publique")
-    demo.add_argument("--output", default=str(REPOSITORY_ROOT / "demo"), help="dossier public de la démonstration")
+    demo = commands.add_parser("demo", help="régénérer la fixture synthétique de développement")
+    demo.add_argument("--output", default=str(REPOSITORY_ROOT / "tests" / "fixtures" / "archive-demo"),
+                      help="dossier de développement pour la fixture synthétique")
     demo.add_argument("--work", default=str(DATA_DIR / "demo"), help="dossier de travail local (base SQLite)")
     for sub in (analyse, serve):
         sub.add_argument("--models", default=str(MODELS_DIR), help="dossier des poids")
