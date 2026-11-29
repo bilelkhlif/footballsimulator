@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du fichier JSON d'une tactique : src/tactic-file.mjs. Aller-retour complet avec
+ * Tests unitaires du fichier JSON d'une tactique : src/tactics/tactic-file.mjs. Aller-retour complet avec
  * la séquence, fichiers refusés (JSON illisible, autre format, version plus récente, tactique
  * corrompue), champs inconnus écartés et noms libres pour ne jamais remplacer une tactique.
  *
@@ -7,23 +7,23 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
 import {
   AddArrowCommand, AddKeyframeCommand, ChangeFormationCommand, CommandHistory, MovePlayerCommand,
-} from '../../src/commands.mjs';
+} from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
-import { captureTactic, restoreTactic } from '../../src/tactic-storage.mjs';
+import { captureTactic, restoreTactic } from '../../src/tactics/tactic-storage.mjs';
 import {
   createTacticFile, parseTacticFile, serializeTacticFile, TACTIC_FILE_FORMAT, TACTIC_FILE_VERSION, tacticFileName, uniqueTacticName,
-} from '../../src/tactic-file.mjs';
+} from '../../src/tactics/tactic-file.mjs';
 
 /**
  * Tactique modifiée : 3-5-2 pour les Bleus, n° 9 déplacé, une course et une image clé.
  * @returns {{board: TacticsBoard, sequence: TacticalSequence}}
  * @responsable Iyed Rachdi
  * @date 2026-11-26
- * @role Tests unitaires (src/tactic-file.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/tactic-file.mjs) — montage du test
  */
 function createEditedTactic() {
   const board = new TacticsBoard(DEFAULT_FORMATIONS);

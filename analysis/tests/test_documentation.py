@@ -1,5 +1,5 @@
 """Tests de la documentation du code Python, selon la convention du dépôt
-(docs/convention-de-documentation.md) : chaque fonction et chaque classe de premier niveau, et
+(docs/architecture/convention-de-documentation.md) : chaque fonction et chaque classe de premier niveau, et
 chaque méthode, porte un en-tête avec @responsable, @date et @role ; chaque fichier renvoie à
 ATTRIBUTION.md.
 

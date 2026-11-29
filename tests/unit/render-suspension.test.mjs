@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du rendu suspendu quand l'onglet est masqué (src/render-suspension.mjs) : boucle
+ * Tests unitaires du rendu suspendu quand l'onglet est masqué (src/renderer/render-suspension.mjs) : boucle
  * retirée puis remise, lecture de la séquence mise en pause puis reprise au même instant, rien de
  * suspendu pendant une session AR, masquages répétés sans effet de plus.
  *
@@ -8,10 +8,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { attachRenderSuspension } from '../../src/render-suspension.mjs';
-import { PLAYBACK_STATES, SequencePlayer, STEP_DURATION_MS } from '../../src/sequence-player.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
+import { attachRenderSuspension } from '../../src/renderer/render-suspension.mjs';
+import { PLAYBACK_STATES, SequencePlayer, STEP_DURATION_MS } from '../../src/animation/sequence-player.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 
 /**

@@ -1,12 +1,12 @@
 /**
- * Tests unitaires de la taille du terrain en AR (src/ar-size.mjs) : échelles des trois tailles,
+ * Tests unitaires de la taille du terrain en AR (src/ar/ar-size.mjs) : échelles des trois tailles,
  * boutons marqués, choix gardé et relu, stockage refusé ou valeur inconnue sans conséquence.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AR_PITCH_SIZES, AR_SIZE_STORAGE_KEY, createArSizeControl, scaleForSize } from '../../src/ar-size.mjs';
+import { AR_PITCH_SIZES, AR_SIZE_STORAGE_KEY, createArSizeControl, scaleForSize } from '../../src/ar/ar-size.mjs';
 
 /**
  * Boutons de test, avec data-ar-size, aria-pressed et clic.

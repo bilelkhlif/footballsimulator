@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du lien de partage d'une tactique : src/tactic-share.mjs. Aller-retour complet
+ * Tests unitaires du lien de partage d'une tactique : src/tactics/tactic-share.mjs. Aller-retour complet
  * par CompressionStream, adresse construite sans paramètres, sous-chemin gardé, liens refusés
  * (version inconnue, base64url invalide, contenu abîmé, bombe de décompression, tactique
  * corrompue) et longueur d'un lien de tactique pleine.
@@ -8,18 +8,18 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence, MAX_KEYFRAMES } from '../../src/tactical-sequence.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence, MAX_KEYFRAMES } from '../../src/animation/tactical-sequence.mjs';
 import {
   AddArrowCommand, AddKeyframeCommand, ChangeFormationCommand, CommandHistory, LoadSavedTacticCommand, MovePlayerCommand,
-} from '../../src/commands.mjs';
+} from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
-import { captureTactic } from '../../src/tactic-storage.mjs';
-import { TACTIC_FILE_FORMAT, TACTIC_FILE_VERSION } from '../../src/tactic-file.mjs';
+import { captureTactic } from '../../src/tactics/tactic-storage.mjs';
+import { TACTIC_FILE_FORMAT, TACTIC_FILE_VERSION } from '../../src/tactics/tactic-file.mjs';
 import {
   createShareUrl, decodeSharedTactic, encodeSharedTactic, fromBase64Url, MAX_SHARE_PAYLOAD_LENGTH, readSharePayload,
   SHARE_COMPRESSION, SHARE_HASH_KEY, SHARE_LINK_VERSION, toBase64Url,
-} from '../../src/tactic-share.mjs';
+} from '../../src/tactics/tactic-share.mjs';
 
 /**
  * Tactique modifiée : 3-5-2 pour les Bleus, n° 9 déplacé, une course et `keyframes` images clés.
@@ -27,7 +27,7 @@ import {
  * @returns {{board: TacticsBoard, sequence: TacticalSequence}}
  * @responsable Ghassen588
  * @date 2026-11-28
- * @role Tests unitaires (src/tactic-share.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/tactic-share.mjs) — montage du test
  */
 function createEditedTactic(keyframes = 1) {
   const board = new TacticsBoard(DEFAULT_FORMATIONS);
@@ -48,7 +48,7 @@ function createEditedTactic(keyframes = 1) {
  * @returns {Promise<string>} contenu base64url, sans la version
  * @responsable Ghassen588
  * @date 2026-11-28
- * @role Tests unitaires (src/tactic-share.mjs) — fabrication de liens
+ * @role Tests unitaires (src/tactics/tactic-share.mjs) — fabrication de liens
  */
 async function deflateToBase64Url(text) {
   const stream = new Blob([new TextEncoder().encode(text)]).stream().pipeThrough(new CompressionStream(SHARE_COMPRESSION));

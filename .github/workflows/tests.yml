@@ -2,7 +2,7 @@
 # Node 18 n'est pas testé : la carte d'import des tests (tests/unit/import-map.mjs) exige
 # module.register, apparu dans Node 20.6.
 # Les tests de bout en bout (npm run test:e2e) exigent un GPU compatible WebGPU et restent
-# lancés à la main sur un PC (docs/technique.md, §9).
+# lancés à la main sur un PC (docs/architecture/technique.md, §9).
 # Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 name: Tests
 

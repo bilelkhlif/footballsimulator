@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de src/arrow-rules.mjs : les règles des flèches tactiques, sans moteur de rendu.
+ * Tests unitaires de src/tactics/arrow-rules.mjs : les règles des flèches tactiques, sans moteur de rendu.
  * Les états tactiques sont écrits à la main, en données simples ; chaque refus est vérifié avec sa
  * raison, et chaque action légitime du football (passe longue, en retrait, centre, course croisée,
  * position de hors-jeu apparente) doit rester possible.
@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import {
   ARROW_REASONS, describeReason, findCarrier, passOrigins, POSSESSION_RADIUS, readTacticalState,
   resolveArrowEnd, resolveArrowStart, validateArrow,
-} from '../../src/arrow-rules.mjs';
-import { ARROW_KINDS, PITCH_HALF_EXTENTS, TacticsBoard } from '../../src/tactics-board.mjs';
+} from '../../src/tactics/arrow-rules.mjs';
+import { ARROW_KINDS, PITCH_HALF_EXTENTS, TacticsBoard } from '../../src/tactics/tactics-board.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 
 const PASS = ARROW_KINDS.PASS;
@@ -27,7 +27,7 @@ const RUN = ARROW_KINDS.RUN;
  * @returns {{type: 'player', teamId: string, number: number, x: number, z: number}}
  * @responsable Bilel Khlif
  * @date 2026-11-23
- * @role Tests unitaires (src/arrow-rules.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/arrow-rules.mjs) — montage du test
  */
 function player(teamId, number, x, z) {
   return { type: 'player', teamId, number, x, z };
@@ -40,7 +40,7 @@ function player(teamId, number, x, z) {
  * @returns {{type: 'player', teamId: string, number: number}}
  * @responsable Bilel Khlif
  * @date 2026-11-23
- * @role Tests unitaires (src/arrow-rules.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/arrow-rules.mjs) — montage du test
  */
 function on(teamId, number) {
   return { type: 'player', teamId, number };
@@ -53,7 +53,7 @@ function on(teamId, number) {
  * @returns {ReturnType<typeof readTacticalState>}
  * @responsable Bilel Khlif
  * @date 2026-11-23
- * @role Tests unitaires (src/arrow-rules.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/arrow-rules.mjs) — montage du test
  */
 function createState(arrows = []) {
   return {
@@ -80,7 +80,7 @@ function createState(arrows = []) {
  * @returns {object}
  * @responsable Bilel Khlif
  * @date 2026-11-23
- * @role Tests unitaires (src/arrow-rules.mjs) — outil de vérification
+ * @role Tests unitaires (src/tactics/arrow-rules.mjs) — outil de vérification
  */
 function draw(state, kind, start, end) {
   const draft = resolveArrowStart({ kind, target: start.target ?? null, point: start.point ?? null }, state);

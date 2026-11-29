@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du contenu football de chaque situation livrée dans scenarios/ : ce que
+ * Tests unitaires du contenu football de chaque situation livrée dans src/scenarios/ : ce que
  * vérifierait un entraîneur (nombre de passes, zones, porteur du ballon à chaque image clé,
  * placements), au-delà de la seule validité du format (tests/unit/scenarios.test.mjs).
  *
@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildScenarioState, fromRealMeters, validateScenario } from '../../src/scenarios.mjs';
+import { buildScenarioState, fromRealMeters, validateScenario } from '../../src/scenarios/scenarios.mjs';
 import { PITCH_SCALE } from '../../src/config.mjs';
 
 /**
@@ -20,7 +20,7 @@ import { PITCH_SCALE } from '../../src/config.mjs';
  * @role Tests unitaires (situations) — lecture de la bibliothèque
  */
 function load(id) {
-  const data = JSON.parse(readFileSync(new URL(`../../scenarios/${id}.json`, import.meta.url), 'utf8'));
+  const data = JSON.parse(readFileSync(new URL(`../../src/scenarios/${id}.json`, import.meta.url), 'utf8'));
   const verdict = validateScenario(data);
   assert.ok(verdict.ok, verdict.errors.join(' | '));
   return { data, state: buildScenarioState(data) };

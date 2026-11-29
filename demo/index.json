@@ -18,7 +18,7 @@
    },
    "teamCheck": {
     "verdict": "wrong",
-    "note": "Planche d'une vignette par trajectoire suivie au moins 8 images : joueurs blancs et rayés noir et rouge réunis dans un seul groupe (70 trajectoires) ; l'autre réunit neuf trajectoires d'arbitres en cyan et un joueur. Limite documentée dans docs/analyse-incrementale.md."
+    "note": "Planche d'une vignette par trajectoire suivie au moins 8 images : joueurs blancs et rayés noir et rouge réunis dans un seul groupe (70 trajectoires) ; l'autre réunit neuf trajectoires d'arbitres en cyan et un joueur. Limite documentée dans docs/visualiseur/analyse-incrementale.md."
    },
    "thumbnail": "matches/samsunspor-altinordu-2023/thumbnail.jpg",
    "quality": {

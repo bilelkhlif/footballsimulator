@@ -15,7 +15,7 @@ API (JSON) :
 - POST /api/analyses/<id>/interrupt : interruption au prochain lot d'images, reprenable ensuite ;
 - GET  /api/analyses/<id>/video : vidéo source, avec lecture partielle (Range) pour l'avance rapide.
 
-Pages : visualizer.html et les dossiers src/, assets/ et demo/ du dépôt. Le serveur ne sert ni index.html,
+Pages : visualizer.html et les dossiers src/, styles/, assets/ et demo/ du dépôt. Le serveur ne sert ni index.html,
 ni sw.js, ni sw.mjs, ni manifest.json : le Service Worker de l'application AR ne peut donc pas s'installer sur
 son origine, où il mettrait en cache les réponses de l'API et casserait la lecture partielle.
 
@@ -67,7 +67,7 @@ STATIC_TYPES = {
 }
 
 #: Chemins statiques servis, relatifs à la racine du dépôt.
-STATIC_PREFIXES = ("/visualizer.html", "/src/", "/assets/", "/demo/")
+STATIC_PREFIXES = ("/visualizer.html", "/src/", "/styles/", "/assets/", "/demo/")
 
 #: Page publique autorisée par défaut à utiliser le serveur local : le site GitHub Pages du projet.
 DEFAULT_ALLOWED_ORIGINS = ("https://bilelkhlif.github.io",)

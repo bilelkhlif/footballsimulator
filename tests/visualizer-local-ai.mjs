@@ -310,7 +310,7 @@ async function run(video) {
     }
     note('export statique de l\'analyse réelle, vérifié', { export: exported.stdout.trim(), verification: verified.stdout.trim() });
     server.kill();
-    for (const entry of ['visualizer.html', 'src', 'assets']) {
+    for (const entry of ['visualizer.html', 'src', 'styles', 'assets']) {
       cpSync(path.join(REPO_ROOT, entry), path.join(site, entry), { recursive: true });
     }
     const staticServer = await startServer({ root: site, basePath: '/footballsimulator/' });

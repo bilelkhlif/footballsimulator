@@ -20,7 +20,7 @@ import { applyHomography, AutoPlacer, candidateRects, scoreRegions, WEIGHTS } fr
 import { OverlayFrame } from './overlay-frame.mjs';
 import { OverlayPitch } from './overlay-pitch.mjs';
 import { markSelected, maskUncalibrated, renderGallery, TEAM_VERDICT_LABELS, VERDICT_LABELS } from './demo-gallery.mjs';
-import { createThemeControl } from '../theme.mjs';
+import { createThemeControl } from '../ui/theme.mjs';
 import { describeCalibration, describeIdentityCheck, describeIdentityValues, formatNumber, formatShare, formatTime } from './format.mjs';
 import { TrackingStore } from './tracking-store.mjs';
 import { PagedTrackingStore } from './paged-tracking-store.mjs';

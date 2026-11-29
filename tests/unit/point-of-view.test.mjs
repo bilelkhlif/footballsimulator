@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du point de vue d'un joueur : src/point-of-view.mjs. Caméra aux yeux du joueur
+ * Tests unitaires du point de vue d'un joueur : src/renderer/point-of-view.mjs. Caméra aux yeux du joueur
  * choisi et tournée vers le but adverse, regard borné, pion masqué puis rétabli, commandes de la
  * vue normale rendues, écouteurs retirés, et aucune modification de la scène des joueurs.
  *
@@ -9,18 +9,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { TEAMS } from '../../src/config.mjs';
-import { FORMATIONS } from '../../src/formations.mjs';
-import { createTeam } from '../../src/team.mjs';
+import { FORMATIONS } from '../../src/tactics/formations.mjs';
+import { createTeam } from '../../src/renderer/team.mjs';
 import {
   applyLookDelta, EYE_HEIGHT, MAX_LOOK_PITCH, PointOfView,
-} from '../../src/point-of-view.mjs';
+} from '../../src/renderer/point-of-view.mjs';
 
 /**
  * Cible d'événements minimale qui compte ses écouteurs.
  * @returns {{addEventListener: Function, removeEventListener: Function, count: () => number}}
  * @responsable Iyed Rachdi
  * @date 2026-11-26
- * @role Tests unitaires (src/point-of-view.mjs) — doublure du canvas et du document
+ * @role Tests unitaires (src/renderer/point-of-view.mjs) — doublure du canvas et du document
  */
 function createTarget() {
   const listeners = new Set();
@@ -36,7 +36,7 @@ function createTarget() {
  * @returns {object}
  * @responsable Iyed Rachdi
  * @date 2026-11-26
- * @role Tests unitaires (src/point-of-view.mjs) — montage du test
+ * @role Tests unitaires (src/renderer/point-of-view.mjs) — montage du test
  */
 function createSetup() {
   const pitchGroup = new THREE.Group();

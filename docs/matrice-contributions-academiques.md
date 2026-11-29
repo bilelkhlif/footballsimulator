@@ -2,7 +2,7 @@
 
 Qui a fait quoi dans Football Simulator, avec la preuve de chaque affirmation. Document du 25 novembre
 2026. Il complète [ATTRIBUTION.md](../ATTRIBUTION.md), qui reste la déclaration officielle, et reprend la
-méthode de la proposition de la PR #18 ([attribution-proposee.md](attribution-proposee.md)).
+méthode de la proposition de la PR #18 ([attribution-proposee.md](academic/attribution-proposee.md)).
 
 ## 1. Règles de preuve
 
@@ -39,18 +39,18 @@ Colonnes : responsabilité **prévue** par le cahier des charges (§5.2) ; **ré
 | Domaine | Prévu (§5.2) | Réalisation | Pilotage et relecture | Validation | Preuves |
 |---|---|---|---|---|---|
 | Cahier des charges | Équipe | Partagé : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji [É] | — | — | ATTRIBUTION.md §4 |
-| Session WebXR, hit test, ancre | Iyed Rachdi | Assisté par IA : Claude Code (sprints 2 et 3) [A] | Bilel Khlif : exigence WebGPU sans repli, mode test WebGL réservé aux tests [É] ; PR #3, #6, #7 fusionnées [G] | A, É ; P par Bilel Khlif les 12 et 14 novembre sur ces versions [P] | `src/xr-session.mjs`, `src/ar-surface.mjs`, `docs/sprint-2.md`, `docs/sprint-3.md` |
-| Scène three.js, terrain, joueurs, formations | Bilel Khlif | Assisté par IA : Claude Code [A] | Bilel Khlif : sprint 1 piloté, guide du code relu, PR #1 et #8 [G][É] | A, É | `src/scene.mjs`, `src/pitch.mjs`, `src/players.mjs`, `src/formations.mjs` |
-| Interface HTML | Ghassen Dalleji | Assisté par IA : Claude Code ; Codex pour les PR #16 et #17 [A] | Bilel Khlif : exigences d'ergonomie transmises, revue et fusions [É][G] | A | `index.html`, `src/styles.css`, `docs/espaces-coaching.md` |
-| Raycasting | Ghassen Dalleji | Assisté par IA : Claude Code (sprint 5) [A] | Bilel Khlif : consignes détaillées du sprint 5, PR #12 [É][G] | A, É | `src/raycasting.mjs`, `src/tactical-interaction.mjs` |
+| Session WebXR, hit test, ancre | Iyed Rachdi | Assisté par IA : Claude Code (sprints 2 et 3) [A] | Bilel Khlif : exigence WebGPU sans repli, mode test WebGL réservé aux tests [É] ; PR #3, #6, #7 fusionnées [G] | A, É ; P par Bilel Khlif les 12 et 14 novembre sur ces versions [P] | `src/ar/xr-session.mjs`, `src/ar/ar-surface.mjs`, `docs/academic/sprint-2.md`, `docs/academic/sprint-3.md` |
+| Scène three.js, terrain, joueurs, formations | Bilel Khlif | Assisté par IA : Claude Code [A] | Bilel Khlif : sprint 1 piloté, guide du code relu, PR #1 et #8 [G][É] | A, É | `src/renderer/scene.mjs`, `src/renderer/pitch.mjs`, `src/renderer/players.mjs`, `src/tactics/formations.mjs` |
+| Interface HTML | Ghassen Dalleji | Assisté par IA : Claude Code ; Codex pour les PR #16 et #17 [A] | Bilel Khlif : exigences d'ergonomie transmises, revue et fusions [É][G] | A | `index.html`, `styles/app.css`, `docs/architecture/espaces-coaching.md` |
+| Raycasting | Ghassen Dalleji | Assisté par IA : Claude Code (sprint 5) [A] | Bilel Khlif : consignes détaillées du sprint 5, PR #12 [É][G] | A, É | `src/tactics/raycasting.mjs`, `src/tactics/tactical-interaction.mjs` |
 | PWA et Service Worker | Ghassen Dalleji | Assisté par IA : Claude Code ; Codex (migration) [A] | Bilel Khlif : défaut du réseau lent signalé le 12 novembre, PR #5 [É][G] | A ; site publié vérifié dans Chrome sur PC [A] | `sw.mjs`, `src/pwa.mjs` |
 | Documentation | Ghassen Dalleji | Assisté par IA : Claude Code, Codex [A] | Bilel Khlif : demandes de documentation, ATTRIBUTION.md relu le 9 novembre [É] | D | `README.md`, `docs/` |
-| Tactique : commandes, flèches, séquences | — | Assisté par IA : Claude Code ; Codex (choix du porteur) [A] | Bilel Khlif : sprints 4 à 6 lancés, exigence du professeur sur les flèches transmise [É] ; PR #8, #12, #13, #16 [G] | A, É | `src/commands.mjs`, `src/arrow-rules.mjs`, `src/tactical-sequence.mjs` |
-| Sept espaces de coaching | — | Assisté par IA : Codex (`2885bd2`, `94bee9e`) [G][A] | Bilel Khlif : demande, revue finale exigée, fusion autorisée [É] ; PR #17 [G] | A | `docs/espaces-coaching.md`, `docs/archives/revue-finale-pr17.md` |
-| Visualiseur de match par IA | — (hors cahier) | Assisté par IA : Claude Code [A] | Bilel Khlif : demande, revue critique, règle « aucune coordonnée inventée » [É] ; PR #15, #19, #20, #21, #23 [G] | A ; analyses réelles sur RTX 2050 [A] | `analysis/`, `src/visualizer/`, `docs/visualiseur-match.md` |
+| Tactique : commandes, flèches, séquences | — | Assisté par IA : Claude Code ; Codex (choix du porteur) [A] | Bilel Khlif : sprints 4 à 6 lancés, exigence du professeur sur les flèches transmise [É] ; PR #8, #12, #13, #16 [G] | A, É | `src/tactics/commands.mjs`, `src/tactics/arrow-rules.mjs`, `src/animation/tactical-sequence.mjs` |
+| Sept espaces de coaching | — | Assisté par IA : Codex (`2885bd2`, `94bee9e`) [G][A] | Bilel Khlif : demande, revue finale exigée, fusion autorisée [É] ; PR #17 [G] | A | `docs/architecture/espaces-coaching.md`, `docs/archives/revue-finale-pr17.md` |
+| Visualiseur de match par IA | — (hors cahier) | Assisté par IA : Claude Code [A] | Bilel Khlif : demande, revue critique, règle « aucune coordonnée inventée » [É] ; PR #15, #19, #20, #21, #23 [G] | A ; analyses réelles sur RTX 2050 [A] | `analysis/`, `src/visualizer/`, `docs/visualiseur/visualiseur-match.md` |
 | Interface « verre », démonstrations réelles, dossier d'évaluation | — (hors cahier) | Assisté par IA : Claude Code, 25 novembre [A] | Bilel Khlif : consignes et interdits de la contribution 27 [É] | A ; aucun essai sur téléphone | Cette branche ; [dossier-evaluation.md](dossier-evaluation.md) |
-| Essais sur téléphone de la version actuelle | Équipe (§5.2 : « tests réalisés par toute l'équipe ») | Non faits | — | — | [recette.md](recette.md) |
-| Vidéo de démonstration | Équipe | Non faite (storyboard prêt) | — | — | [video-demonstration.md](video-demonstration.md) |
+| Essais sur téléphone de la version actuelle | Équipe (§5.2 : « tests réalisés par toute l'équipe ») | Non faits | — | — | [recette.md](validation/recette.md) |
+| Vidéo de démonstration | Équipe | Non faite (storyboard prêt) | — | — | [video-demonstration.md](guides/video-demonstration.md) |
 
 ## 4. Contributions vérifiables de Bilel Khlif
 
@@ -65,10 +65,10 @@ d'ATTRIBUTION.md). Rien ici ne lui attribue du code qu'il n'a pas écrit.
 - **Difficulté** : la liaison WebXR–WebGPU (`XRGPUBinding`) était encore expérimentale dans Chrome ; le
   `WebGPURenderer` de three.js bascule seul vers WebGL ; un défaut de cible de rendu XR de three.js r187
   cassait l'AR sur un appareil à une seule vue.
-- **Où** : `src/webgpu.mjs` (classe `WebGpuOnlyRenderer`), `src/webgl-test-mode.mjs`, PR #6 et #7 [G].
+- **Où** : `src/renderer/webgpu.mjs` (classe `WebGpuOnlyRenderer`), `src/renderer/webgl-test-mode.mjs`, PR #6 et #7 [G].
 - **Tests** : vérifications « aucun contexte WebGL » et parcours AR émulé dans les deux modes [A].
 - **Résultat** : AR rendue en WebGPU réussie sur le TECNO POVA 6 Pro 5G, et AR du mode test sur le
-  Galaxy S10e, essais de Bilel Khlif du 14 novembre 2026 [P] (`docs/sprint-3.md`, partie 13).
+  Galaxy S10e, essais de Bilel Khlif du 14 novembre 2026 [P] (`docs/academic/sprint-3.md`, partie 13).
 
 ### 4.2 Essais sur appareils réels et défaut du réseau lent
 
@@ -87,7 +87,7 @@ d'ATTRIBUTION.md). Rien ici ne lui attribue du code qu'il n'a pas écrit.
 - **Difficulté** : faire respecter par un assistant les patrons imposés (Strategy, Command, Observer,
   Factory), la mesure avant/après des performances et l'interdiction d'inventer un résultat physique.
 - **Résultat** : six sprints livrés en douze jours, chacun avec ses tests et son compte rendu
-  (`docs/sprint-1.md` à `docs/sprint-6.md`).
+  (`docs/academic/sprint-1.md` à `docs/academic/sprint-6.md`).
 
 ### 4.4 Retours d'évaluation et espaces de coaching
 
@@ -106,11 +106,11 @@ d'ATTRIBUTION.md). Rien ici ne lui attribue du code qu'il n'a pas écrit.
 - **Où** : PR #15, #19, #20, #21, #23 [G] ; contribution 27 sur cette branche.
 - **Résultat** : déplacements invraisemblables ramenés de 70,6 % à 11,2 % (France–Allemagne) et de 29,2 % à
   5,0 % (Samsunspor–Altınordu) sur les mêmes détections ; calibrations fausses détectées et masquées
-  ([stabilisation-homographie.md](stabilisation-homographie.md)) [A].
+  ([stabilisation-homographie.md](visualiseur/stabilisation-homographie.md)) [A].
 - **26 novembre** : demande de démonstrations supplémentaires au bon classement des joueurs [É]. Trois
   vidéos ajoutées, de 93 à 96 % d'observations classées et de 1 à 3 erreurs nettes au contrôle visuel
   fait par l'assistant. Défaut des clips courts corrigé, groupe « autres » ajouté, audit des huit vidéos
-  inchangé ([visualiseur-demos-reelles.md](visualiseur-demos-reelles.md)) [A].
+  inchangé ([visualiseur-demos-reelles.md](visualiseur/visualiseur-demos-reelles.md)) [A].
 
 ### 4.6 Traçabilité académique
 
@@ -149,13 +149,13 @@ des versions des 12 et 14 novembre, et, le 25 novembre, contrôle visuel de la c
 ## 7. En-têtes des fonctions
 
 - `@responsable Bilel Khlif` figure sur les fonctions du dépôt : la convention
-  ([convention-de-documentation.md](convention-de-documentation.md)) le définit comme la personne qui a fixé
+  ([convention-de-documentation.md](architecture/convention-de-documentation.md)) le définit comme la personne qui a fixé
   les consignes, relu et fusionné. Ce n'est pas une déclaration d'écriture : la réalisation par les
   assistants est déclarée au §4 d'ATTRIBUTION.md. Attribuer une fonction à Iyed Rachdi ou à Ghassen
   Dalleji demanderait une preuve de leur responsabilité sur cette fonction.
 - `@date` : date du premier commit qui introduit la fonction (`git log -S`). Deux dates inexactes relevées
   par la PR #18 ont été vérifiées dans Git et corrigées le 25 novembre 2026 : `resetPitchPose`
-  (`src/ar-view.mjs`, 14 novembre, commit `b4925a9`) et `targetLabel` (`src/arrow-rules.mjs`, 23 novembre,
+  (`src/ar/ar-view.mjs`, 14 novembre, commit `b4925a9`) et `targetLabel` (`src/tactics/arrow-rules.mjs`, 23 novembre,
   commit `e219f15`).
 - Les bibliothèques tierces (`src/vendor/`) ne sont jamais modifiées ni annotées.
 - Les nouvelles fonctions du 25 novembre (JavaScript et Python) portent les trois balises, vérifiées par

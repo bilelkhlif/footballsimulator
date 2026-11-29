@@ -18,15 +18,15 @@
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 
-  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/theme.mjs) -->
+  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/ui/theme.mjs) -->
   <script>try{var t=localStorage.getItem('football-simulator:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 
   <!-- Feuille de style principale -->
-  <link rel="stylesheet" href="src/styles.css">
+  <link rel="stylesheet" href="styles/app.css">
 
   <!-- Carte d'import : three.js r187, version WebGPU, copiée dans le dépôt et servie depuis la même origine.
        « three » pointe vers le build WebGPU : le build WebGL (three.module.js) n'est pas livré.
-       Ce sont les seuls fichiers .js chargés : bibliothèque tierce, non renommée (docs/migration-mjs.md). -->
+       Ce sont les seuls fichiers .js chargés : bibliothèque tierce, non renommée (docs/architecture/migration-mjs.md). -->
   <script type="importmap">
     {
       "imports": {

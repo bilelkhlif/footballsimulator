@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import {
   applyTheme, createThemeControl, readThemePreference, resolveTheme, THEME_COLORS, THEME_STORAGE_KEY,
   writeThemePreference,
-} from '../../src/theme.mjs';
+} from '../../src/ui/theme.mjs';
 import { describeQuality, formatDuration, maskUncalibrated } from '../../src/visualizer/demo-gallery.mjs';
 import { galleryFields } from '../../src/visualizer/static-source.mjs';
 
@@ -197,7 +197,7 @@ test('les deux pages posent le thème mémorisé avant le premier affichage, ave
 });
 
 test('les feuilles de style définissent les jetons des deux thèmes et respectent la réduction des animations', () => {
-  for (const file of ['src/styles.css', 'src/visualizer/visualizer.css']) {
+  for (const file of ['styles/app.css', 'styles/visualizer.css']) {
     const css = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
     assert.match(css, /@media \(prefers-color-scheme: light\)/, file);
     assert.match(css, /:root\[data-theme="light"\]/, file);

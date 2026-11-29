@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de la sauvegarde automatique de la tactique : src/tactic-storage.mjs.
+ * Tests unitaires de la sauvegarde automatique de la tactique : src/tactics/tactic-storage.mjs.
  * Vérification des données enregistrées, aller-retour par un faux IndexedDB, rétablissement au
  * lancement, enregistrement quand la page est masquée, et absence de toute panne quand le stockage
  * manque, échoue ou contient une donnée invalide.
@@ -8,20 +8,20 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence, MAX_KEYFRAMES } from '../../src/tactical-sequence.mjs';
-import { AddKeyframeCommand, AddArrowCommand, ChangeFormationCommand, CommandHistory, MovePlayerCommand } from '../../src/commands.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence, MAX_KEYFRAMES } from '../../src/animation/tactical-sequence.mjs';
+import { AddKeyframeCommand, AddArrowCommand, ChangeFormationCommand, CommandHistory, MovePlayerCommand } from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 import {
   attachTacticAutosave, captureTactic, createTacticStore, isValidTactic, restoreTactic, TACTIC_FORMAT_VERSION,
-} from '../../src/tactic-storage.mjs';
+} from '../../src/tactics/tactic-storage.mjs';
 
 /**
  * Tactique modifiée : formation des Bleus changée, n° 9 déplacé, une course et une image clé.
  * @returns {{board: TacticsBoard, sequence: TacticalSequence}}
  * @responsable Iyed Rachdi
  * @date 2026-11-25
- * @role Tests unitaires (src/tactic-storage.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/tactic-storage.mjs) — montage du test
  */
 function createEditedTactic() {
   const board = new TacticsBoard(DEFAULT_FORMATIONS);
@@ -41,7 +41,7 @@ function createEditedTactic() {
  * @returns {{factory: object, data: Map}}
  * @responsable Iyed Rachdi
  * @date 2026-11-25
- * @role Tests unitaires (src/tactic-storage.mjs) — doublure d'IndexedDB
+ * @role Tests unitaires (src/tactics/tactic-storage.mjs) — doublure d'IndexedDB
  */
 function createFakeIndexedDb({ failOpen = false } = {}) {
   const stores = new Map();
@@ -93,7 +93,7 @@ function createFakeIndexedDb({ failOpen = false } = {}) {
  * @returns {EventTarget & {visibilityState: string, hide: () => void}}
  * @responsable Iyed Rachdi
  * @date 2026-11-25
- * @role Tests unitaires (src/tactic-storage.mjs) — doublure du document
+ * @role Tests unitaires (src/tactics/tactic-storage.mjs) — doublure du document
  */
 function createFakeDocument() {
   const target = new EventTarget();

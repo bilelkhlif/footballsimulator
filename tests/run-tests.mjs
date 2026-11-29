@@ -1,8 +1,8 @@
 /**
  * Tests de bout en bout des sprints 1 à 4, et du mode test WebGL, exécutés dans Chrome sans interface.
  * Depuis le visualiseur de match, aussi ceux de visualizer.html (tests/visualizer-tests.mjs).
- * Ils rejouent les vérifications consignées dans docs/sprint-1.md, docs/sprint-2.md et
- * docs/sprint-3.md.
+ * Ils rejouent les vérifications consignées dans docs/academic/sprint-1.md, docs/academic/sprint-2.md et
+ * docs/academic/sprint-3.md.
  *
  * Prérequis : Node.js 18 ou plus, Google Chrome installé, un processeur graphique compatible
  * WebGPU (l'application n'a pas de repli WebGL), puis « npm install ».
@@ -18,8 +18,8 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { REPO_ROOT, startServer } from './serve.mjs';
 import { readShellVersion } from './shell-version.mjs';
-import { FORMATIONS } from '../src/formations.mjs';
-import { computeTeamTargets } from '../src/formation-transition.mjs';
+import { FORMATIONS } from '../src/tactics/formations.mjs';
+import { computeTeamTargets } from '../src/animation/formation-transition.mjs';
 import { clickUi, tapUi, installAimTools, openWorkspace } from './workspace-test-helpers.mjs';
 import { runWorkspaceTests, verifyArWorkspaces } from './workspace-tests.mjs';
 import { runFinalUxReviewTests } from './final-ux-review-tests.mjs';
@@ -99,7 +99,7 @@ function withTimeout(promise, ms) {
 
 /**
  * Script injecté avant la page : l'aide au premier lancement est réputée vue, pour que les tests
- * qui ne la concernent pas trouvent le terrain dégagé (src/onboarding.mjs).
+ * qui ne la concernent pas trouvent le terrain dégagé (src/ui/onboarding.mjs).
  * @responsable Bilel Khlif
  * @date 2026-11-23
  * @role Tests de bout en bout — outillage
@@ -178,7 +178,7 @@ async function testFormations(browser, url) {
     const { page } = await openApp(context, url);
     const issues = await page.evaluate(async () => {
       const base = new URL('.', location.href).href;
-      const { FORMATIONS } = await import(`${base}src/formations.mjs`);
+      const { FORMATIONS } = await import(`${base}src/tactics/formations.mjs`);
       const { PITCH_LENGTH, PITCH_WIDTH, PLAYER_SIZE } = await import(`${base}src/config.mjs`);
       const tokenDiameter = PLAYER_SIZE.radius * 2.8; // socle du pion : rayon 1,4 × celui du corps
       const found = [];
@@ -368,7 +368,7 @@ async function testManifest(browser, url) {
 
 /**
  * Lit la formation en place d'une équipe et l'écart, en centimètres, entre ses joueurs et les
- * places de cette formation (src/formation-transition.mjs). Page ouverte avec ?debug.
+ * places de cette formation (src/animation/formation-transition.mjs). Page ouverte avec ?debug.
  * @param {import('playwright-core').Page} page
  * @param {string} teamId 'blue' ou 'red'
  * @returns {Promise<{formation: string, worstCm: number, chip: string, pressed: string[], animating: boolean, roles: boolean}>}
@@ -379,7 +379,7 @@ async function testManifest(browser, url) {
 function readTeamPlacement(page, teamId) {
   return page.evaluate(async (id) => {
     const base = new URL('.', document.baseURI).href;
-    const { computeTeamTargets } = await import(`${base}src/formation-transition.mjs`);
+    const { computeTeamTargets } = await import(`${base}src/animation/formation-transition.mjs`);
     const { TEAMS } = await import(`${base}src/config.mjs`);
     const app = window.__footballSimulator;
     const formation = app.board.getFormation(id);
@@ -1068,7 +1068,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
       record(label('parcours complet'), 'ignoré', 'émulateur indisponible (réseau ?)');
       return;
     }
-    const table = await page.evaluate(async () => (await import(new URL('src/dev-xr-emulation.mjs', document.baseURI).href)).VIRTUAL_TABLE);
+    const table = await page.evaluate(async () => (await import(new URL('src/ar/dev-xr-emulation.mjs', document.baseURI).href)).VIRTUAL_TABLE);
 
     /**
      * Oriente le téléphone émulé : inclinaison vers le bas, puis rotation vers la gauche, en degrés.
@@ -1083,7 +1083,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
       window.__footballSimulator.xrDevice.quaternion.set(cy * sp, sy * cp, -sy * sp, cy * cp);
     }, [pitchDown, yawLeft]);
 
-    /** Attend un état de la pose du terrain (src/ar-surface.mjs). */
+    /** Attend un état de la pose du terrain (src/ar/ar-surface.mjs). */
     const waitForPlacementState = (state) => page.waitForFunction(
       (expected) => window.__footballSimulator.placement?.state === expected, state, { timeout: 15000 },
     );
@@ -1330,7 +1330,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
       ['séquence animée en AR sur le terrain tourné : lecture dans le repère du terrain, terrain toujours ancré', async () => {
         const toggleVisible = await page.evaluate(() => !document.getElementById('sequence-toggle').hidden);
         const { start, to } = await page.evaluate(async () => {
-          const { AddKeyframeCommand, MovePlayerCommand } = await import(new URL('src/commands.mjs', document.baseURI).href);
+          const { AddKeyframeCommand, MovePlayerCommand } = await import(new URL('src/tactics/commands.mjs', document.baseURI).href);
           const app = window.__footballSimulator;
           app.history.execute(new AddKeyframeCommand({ sequence: app.sequence, board: app.board }));
           const from = app.board.getPlayerPosition('red', 10);
@@ -1732,7 +1732,7 @@ async function testSequencePlayback(browser, url) {
     const { page, errors } = await openApp(context, `${url}?debug`);
     /** Déplace un objet par une commande annulable, comme un geste de l'utilisateur. */
     const move = (teamId, number, to) => page.evaluate(async ([team, n, target]) => {
-      const { MoveBallCommand, MovePlayerCommand } = await import(new URL('src/commands.mjs', document.baseURI).href);
+      const { MoveBallCommand, MovePlayerCommand } = await import(new URL('src/tactics/commands.mjs', document.baseURI).href);
       const app = window.__footballSimulator;
       app.history.execute(team === 'ball'
         ? new MoveBallCommand({ board: app.board, to: target })
@@ -1936,7 +1936,7 @@ async function testDiagnostics(browser, url) {
 }
 
 /**
- * Règles des flèches dans la vraie page (docs/regles-des-fleches.md) : chaque action impossible est
+ * Règles des flèches dans la vraie page (docs/architecture/regles-des-fleches.md) : chaque action impossible est
  * refusée avant d'exister, avec un aperçu rouge et une raison ; rien de refusé n'entre dans
  * l'historique ; le départ est marqué, l'annulation se fait par Échap ou par le bouton
  * « Abandonner » ; un double clic involontaire ne crée ni n'annule rien ; les raccourcis clavier
@@ -2011,7 +2011,7 @@ async function testArrowRules(browser, url) {
       }],
       ['passe du porteur vers un adversaire : refusée ; vers un partenaire : receveur entouré, flèche accrochée à lui', async () => {
         await page.evaluate(async () => {
-          const { MoveBallCommand } = await import(new URL('src/commands.mjs', document.baseURI).href);
+          const { MoveBallCommand } = await import(new URL('src/tactics/commands.mjs', document.baseURI).href);
           const app = window.__footballSimulator;
           const nine = app.board.getPlayerPosition('blue', 9);
           app.history.execute(new MoveBallCommand({ board: app.board, to: { x: nine.x + 0.016, z: nine.z } }));
@@ -2349,7 +2349,8 @@ async function testServiceWorkerMigration(browser) {
       ['ancienne version installée : sw.js contrôle la page, son cache est en place', async () => {
         await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 20000 });
         const state = await read();
-        const ok = state.module === 'src/main.js' && state.controller?.endsWith('/sw.js') && state.caches.length === 1;
+        // La version A est celle d'avant la migration : son module principal porte l'ancien nom.
+        const ok = state.module === 'src/main.js' /* nom historique */ && state.controller?.endsWith('/sw.js') && state.caches.length === 1;
         return [ok, `page : ${state.module}, Service Worker : ${state.controller}, caches : ${state.caches.join(', ')}`];
       }],
       ['nouvelle version déployée : sw.js de migration, rechargement, puis sw.mjs en module', async () => {

@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de la migration des modules en .mjs (docs/migration-mjs.md) : plus aucun fichier
+ * Tests unitaires de la migration des modules en .mjs (docs/architecture/migration-mjs.md) : plus aucun fichier
  * JavaScript du projet en .js, hors bibliothèques tierces et script de migration sw.js ; chaque
  * import relatif pointe vers un fichier existant ; la page charge src/main.mjs ; le Service Worker
  * s'enregistre en module ; sw.js fait passer une ancienne installation à sw.mjs.
