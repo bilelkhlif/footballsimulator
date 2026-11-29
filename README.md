@@ -10,6 +10,30 @@
 
 ---
 
+## Commencer ici — Guide pour l'enseignant
+
+Chaque question renvoie directement au code ou au document qui y répond. Chaque module est à deux clics
+d'ici : ce README → le [guide du code](docs/guide-du-code.md) → le module ; un contrôle automatique
+([`tests/navigation-check.mjs`](tests/navigation-check.mjs)) refuse un lien cassé ou un module oublié.
+
+| Question | Réponse | Où regarder |
+| --- | --- | --- |
+| 1. Que fait le projet ? | Tableau tactique de football en réalité augmentée, ouvert depuis un lien ; PWA, WebGPU, WebXR | [En deux minutes](#en-deux-minutes) · [application en ligne](https://bilelkhlif.github.io/footballsimulator/) |
+| 2. Où est le code source ? | `src/`, rangé par responsabilité ; point d'entrée `src/main.mjs` | [Code source](src/README.md) · [guide du code](docs/guide-du-code.md) · [architecture](docs/architecture.md) |
+| 3. Où est WebGPU ? | moteur **sans repli WebGL**, scène, boucle de rendu | [`src/renderer/webgpu.mjs`](src/renderer/webgpu.mjs) · [dossier `renderer/`](src/renderer/README.md) |
+| 4. Où est WebXR ? | session `immersive-ar`, hit test, ancre, saisie en AR | [`src/ar/xr-session.mjs`](src/ar/xr-session.mjs) · [`src/ar/ar-surface.mjs`](src/ar/ar-surface.mjs) · [dossier `ar/`](src/ar/README.md) |
+| 5. Où sont les formations et les flèches ? | formations (patron Strategy), règles des flèches, commandes annulables (patron Command), flèches 3D | [`formations.mjs`](src/tactics/formations.mjs) · [`arrow-rules.mjs`](src/tactics/arrow-rules.mjs) · [`commands.mjs`](src/tactics/commands.mjs) · [`tactical-arrows.mjs`](src/renderer/tactical-arrows.mjs) |
+| 6. Où est le visualiseur IA ? | extension distincte du projet : vidéo et terrain 3D synchronisés, serveur d'analyse Python optionnel | [`src/visualizer/`](src/visualizer/README.md) · [`analysis/`](analysis/README.md) · [en ligne](https://bilelkhlif.github.io/footballsimulator/visualizer.html) |
+| 7. Quels modèles, et pourquoi ? | Roboflow Sports (joueurs, ballon, 32 points du terrain), ByteTrack, SigLIP pour les équipes, homographie OpenCV ; choisis pour leur licence et leur taille (GPU de 4 Go) | [modèles verrouillés](analysis/models.lock.json) · [recherche et comparaison](docs/visualiseur/opensource-research.md) · [limites mesurées](docs/visualiseur/visualiseur-demos-reelles.md) |
+| 8. Où sont les tests ? | tests unitaires, vérifications dans Chrome (AR émulée), tests Python | [Tests](tests/README.md) · [`analysis/tests/`](analysis/tests/) |
+| 9. Quelles exigences sont satisfaites ? | 54 exigences tracées, avec leur preuve | [Conformité au cahier des charges](docs/conformite-cahier-des-charges.md) |
+| 10. Qui a fait quoi ? | contributions d'après Git et les PR | [Matrice des contributions](docs/matrice-contributions-academiques.md) · [ATTRIBUTION.md](ATTRIBUTION.md) |
+| 11. Comment l'IA a-t-elle été utilisée ? | déclaration par composant, déclarations des coauteurs à confirmer | [ATTRIBUTION.md, §4](ATTRIBUTION.md#4-déclaration-de-lusage-des-assistants-ia-copilot-chatgpt-claude) |
+| 12. Comment reproduire la démonstration ? | parcours de soutenance, protocole sur téléphone | [Guide de démonstration](docs/guide-demonstration-soutenance.md) · [recette](docs/validation/recette.md) · [manuel](docs/guides/manuel-utilisateur.md) |
+
+Pour une lecture d'ensemble : le [dossier d'évaluation](docs/dossier-evaluation.md) (résultats, preuves,
+limites) et l'[index de la documentation](docs/README.md).
+
 ## En deux minutes
 
 **Ce que c'est.** Un tableau tactique de football en réalité augmentée, ouvert depuis un lien : le téléphone

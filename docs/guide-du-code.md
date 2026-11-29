@@ -29,6 +29,183 @@ Les sprints 4, 5 et 6 ont aussi leur document : [sprint-4.md](academic/sprint-4.
 
 ---
 
+<!-- organisation:début (section générée depuis les en-têtes des modules) -->
+## 0. Organisation du code
+
+Le code de l'application est rangé par responsabilité (réorganisation du 29 novembre 2026). Chaque
+module ci-dessous est un lien ; chaque dossier a aussi un `README.md` qui dit par quel fichier commencer.
+
+```text
+src/
+├── main.mjs            point d'entrée, chargé par index.html
+├── config.mjs, events.mjs, pwa.mjs
+├── ar/                 WebXR : session, pose du terrain, saisie en AR
+├── renderer/           WebGPU : scène, boucle de rendu, terrain, joueurs, couches 3D
+├── tactics/            état tactique, formations, flèches, commandes, sauvegarde
+├── animation/          séquence animée, transitions de formation
+├── scenarios/          situations de jeu (module et fichiers JSON)
+├── ui/                 espaces, panneaux, thème, aide
+├── visualizer/         visualiseur de match (extension IA)
+└── vendor/three-r187/  three.js r187, tiers, non modifié
+styles/                 app.css (application), visualizer.css (visualiseur)
+```
+
+**Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `src/vendor/three-r187/`), charge
+`styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
+(`tactics/`), la séquence (`animation/`), l'interface (`ui/`), branche l'AR (`ar/`) et la PWA (`pwa.mjs`,
+qui enregistre `sw.mjs`). Le visualiseur a sa propre page, `visualizer.html`, et son propre point d'entrée.
+Une action suit toujours : saisie → rayon → interaction → commande → état → scène
+([architecture](architecture.md#flux-dune-action)).
+
+### Modules partagés et point d'entrée — [`src/`](../src/)
+
+Quatre modules à la racine de `src/` : le point d'entrée et ce que tous les dossiers partagent. Commencer par [`main.mjs`](../src/main.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`main.mjs`](../src/main.mjs) | Point d'entrée : crée la scène, les équipes, le tableau tactique et l'historique, branche l'interface, l'AR et la PWA, puis lance la boucle de rendu. | `migration-mjs.test.mjs`, `service-worker.test.mjs` |
+| [`config.mjs`](../src/config.mjs) | Constantes partagées : dimensions du terrain et du plateau, échelle, équipes, couleurs de départ. | `arrow-rules.test.mjs`, `commands.test.mjs`, `finishing-arrows.test.mjs` |
+| [`events.mjs`](../src/events.mjs) | Émetteur d'événements minimal, base du patron Observer (abonnement, désabonnement, notification). | `events.test.mjs` |
+| [`pwa.mjs`](../src/pwa.mjs) | Application installable : enregistrement du Service Worker, installation, avis de nouvelle version, état du réseau. | `pwa.test.mjs` |
+
+### Réalité augmentée (WebXR) — [`src/ar/`](../src/ar/)
+
+Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, taille et rotation du terrain posé, émulation sur PC. Commencer par [`xr-session.mjs`](../src/ar/xr-session.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`xr-support.mjs`](../src/ar/xr-support.mjs) | Détecte la réalité augmentée (`immersive-ar`) et affiche son état dans l'interface. | — |
+| [`xr-session.mjs`](../src/ar/xr-session.mjs) | Ouvre et ferme la session `immersive-ar` rendue en WebGPU (`hit-test`, `anchors`, DOM Overlay) et signale son cycle de vie. | `xr-session.test.mjs` |
+| [`xr-input.mjs`](../src/ar/xr-input.mjs) | Touchers en AR : rayon de la source d'entrée (`targetRaySpace`) transmis à l'interaction tactique. | `xr-input.test.mjs` |
+| [`ar-surface.mjs`](../src/ar/ar-surface.mjs) | Pose du terrain sur une surface réelle : hit test, réticule, toucher pour poser, ancre, états de la pose. | `ar-surface.test.mjs` |
+| [`ar-placement.mjs`](../src/ar/ar-placement.mjs) | Calculs purs de la pose du terrain : sur la surface visée, ou devant l'utilisateur sans hit test. | `ar-placement.test.mjs`, `ar-surface.test.mjs`, `ar-view.test.mjs` |
+| [`ar-view.mjs`](../src/ar/ar-view.mjs) | Passage de la scène entre la vue 3D et la vue AR ; recalage sur l'ancre, rotation et échelle du terrain posé. | `ar-view.test.mjs` |
+| [`ar-size.mjs`](../src/ar/ar-size.mjs) | Taille du terrain en AR (table de 60 cm ou sol de 2 m), choisie avant ou après la pose. | `ar-size.test.mjs` |
+| [`ar-gestures.mjs`](../src/ar/ar-gestures.mjs) | Rotation du terrain posé par un geste à deux doigts. | `ar-gestures.test.mjs` |
+| [`reticle.mjs`](../src/ar/reticle.mjs) | Réticule de visée, matériau en TSL (langage de shaders de three.js). | — |
+| [`dev-emulator.mjs`](../src/ar/dev-emulator.mjs) | Installe l'émulateur WebXR IWER avec `?iwer`, pour tester l'AR sur PC. | — |
+| [`dev-xr-emulation.mjs`](../src/ar/dev-xr-emulation.mjs) | Compléments de l'émulation (`?iwer` seulement) : liaison WebXR/WebGPU, table virtuelle, toucher simulé. | `dev-xr-emulation.test.mjs` |
+
+### Rendu WebGPU et scène 3D — [`src/renderer/`](../src/renderer/)
+
+Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballon et couches 3D qui suivent le tableau tactique. Commencer par [`webgpu.mjs`](../src/renderer/webgpu.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`webgpu.mjs`](../src/renderer/webgpu.mjs) | Moteur de rendu **WebGPU sans repli WebGL** (`WebGpuOnlyRenderer`) et causes d'échec affichées. | `webgpu.test.mjs` |
+| [`webgl-test-mode.mjs`](../src/renderer/webgl-test-mode.mjs) | Rendu WebGL réservé aux tests (`?webgl`), jamais choisi comme repli. | `webgl-test-mode.test.mjs` |
+| [`scene.mjs`](../src/renderer/scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. | — |
+| [`render-loop.mjs`](../src/renderer/render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. | `render-loop.test.mjs` |
+| [`render-suspension.mjs`](../src/renderer/render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. | `render-suspension.test.mjs` |
+| [`pitch.mjs`](../src/renderer/pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts. | — |
+| [`players.mjs`](../src/renderer/players.mjs) | Fabrique des joueurs (patron Factory) et maillages instanciés de chaque équipe. | `player-appearance.test.mjs`, `team-identity.test.mjs`, `team-meshes.test.mjs` |
+| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-appearance.test.mjs` |
+| [`player-appearance-view.mjs`](../src/renderer/player-appearance-view.mjs) | Applique coupe, couleur des cheveux et teint aux joueurs en 3D, aperçu compris. | — |
+| [`team.mjs`](../src/renderer/team.mjs) | Composition d'une équipe : 11 joueurs placés selon la formation, poste de chaque numéro. | `team-identity.test.mjs`, `team-meshes.test.mjs` |
+| [`ball.mjs`](../src/renderer/ball.mjs) | Ballon et sa zone de sélection invisible. | — |
+| [`team-kits-view.mjs`](../src/renderer/team-kits-view.mjs) | Recolore maillots et pastilles quand l'identité d'une équipe change (Observer). | `team-identity.test.mjs` |
+| [`point-of-view.mjs`](../src/renderer/point-of-view.mjs) | Vue à la première personne du joueur sélectionné, sans toucher au tableau tactique. | `point-of-view.test.mjs` |
+| [`tactical-view.mjs`](../src/renderer/tactical-view.mjs) | La scène suit le tableau tactique (Observer) : joueurs, ballon, flèches, anneau de sélection, aperçus. | `tactical-view.test.mjs` |
+| [`tactical-arrows.mjs`](../src/renderer/tactical-arrows.mjs) | Flèches de passe et de course en 3D, dans le repère du terrain. | `tactical-view.test.mjs` |
+| [`marking-layer.mjs`](../src/renderer/marking-layer.mjs) | Traits de marquage individuel, du défenseur vers l'attaquant. | `marking.test.mjs` |
+| [`offside-layer.mjs`](../src/renderer/offside-layer.mjs) | Lignes de hors-jeu en 3D. | `offside.test.mjs` |
+| [`pitch-zones-layer.mjs`](../src/renderer/pitch-zones-layer.mjs) | Calques de lecture du terrain : tiers, demi-espaces, couloirs, zone 14. | `pitch-zones.test.mjs` |
+| [`zone-layer.mjs`](../src/renderer/zone-layer.mjs) | Zones rectangulaires surlignées par l'entraîneur. | `zones.test.mjs` |
+
+### Moteur tactique — [`src/tactics/`](../src/tactics/)
+
+État tactique, formations, règles des flèches, commandes annulables, interaction, sauvegarde et partage des tactiques. Commencer par [`tactics-board.mjs`](../src/tactics/tactics-board.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`tactics-board.mjs`](../src/tactics/tactics-board.mjs) | **État tactique** (sujet Observer) : formations, places, ballon, flèches, zones ; refuse un état incohérent. | `tactics-board.test.mjs` |
+| [`formations.mjs`](../src/tactics/formations.mjs) | **Formations** (patron Strategy) : 11 places et postes, en trois phases de jeu. | `formations.test.mjs` |
+| [`arrow-rules.mjs`](../src/tactics/arrow-rules.mjs) | **Règles des flèches** : fonctions pures qui valident passes et courses avant toute commande. | `arrow-rules.test.mjs` |
+| [`commands.mjs`](../src/tactics/commands.mjs) | **Commandes annulables** et historique Annuler / Rétablir (patron Command). | `commands.test.mjs` |
+| [`tactical-interaction.mjs`](../src/tactics/tactical-interaction.mjs) | Machine à états : un rayon devient sélection, déplacement, flèche ou zone. | `tactical-interaction.test.mjs` |
+| [`pointer-input.mjs`](../src/tactics/pointer-input.mjs) | Souris et doigt hors AR : tap, visée au doigt, suppression du clic fantôme. | `pointer-input.test.mjs` |
+| [`raycasting.mjs`](../src/tactics/raycasting.mjs) | Rayons depuis la caméra ou une pose WebXR, cibles sélectionnables, plan du terrain. | `raycasting.test.mjs` |
+| [`tactical-metrics.mjs`](../src/tactics/tactical-metrics.mjs) | Mesures d'une équipe en mètres réels : largeur, profondeur, compacité. | `tactical-metrics.test.mjs` |
+| [`offside.mjs`](../src/tactics/offside.mjs) | Ligne de hors-jeu (loi 11 de l'IFAB), calculée sur le tableau tactique. | `offside.test.mjs` |
+| [`pitch-zones.mjs`](../src/tactics/pitch-zones.mjs) | Découpage du terrain en zones de lecture (fonctions pures, sans three.js). | `pitch-zones.test.mjs` |
+| [`tactic-storage.mjs`](../src/tactics/tactic-storage.mjs) | Sauvegarde automatique de la tactique dans IndexedDB, et rétablissement au lancement. | `tactic-file.test.mjs`, `tactic-library.test.mjs`, `tactic-share.test.mjs` |
+| [`tactic-library.mjs`](../src/tactics/tactic-library.mjs) | Tactiques enregistrées : enregistrer, relire, renommer, dupliquer, supprimer. | `tactic-library.test.mjs` |
+| [`tactic-file.mjs`](../src/tactics/tactic-file.mjs) | Export et import d'une tactique en fichier JSON vérifié. | `tactic-file.test.mjs`, `tactic-share.test.mjs` |
+| [`tactic-share.mjs`](../src/tactics/tactic-share.mjs) | Lien de partage : tactique compressée dans l'adresse, sans serveur. | `tactic-share.test.mjs` |
+| [`team-identity.mjs`](../src/tactics/team-identity.mjs) | Noms des équipes dans les textes de l'application. | `team-identity.test.mjs` |
+| [`team-colors.mjs`](../src/tactics/team-colors.mjs) | Palette de maillots et contrôle de contraste pour les daltonismes. | `team-identity.test.mjs` |
+| [`player-appearance.mjs`](../src/tactics/player-appearance.mjs) | Apparence d'un joueur (coupe, couleurs, teint) et sa validation. | `player-appearance.test.mjs` |
+
+### Animation — [`src/animation/`](../src/animation/)
+
+Séquence animée image clé par image clé, et déplacement des joueurs lors d'un changement de formation. Commencer par [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs) | Images clés de la séquence animée (sujet Observer), 12 au plus. | `marking.test.mjs`, `player-appearance.test.mjs`, `render-suspension.test.mjs` |
+| [`sequence-player.mjs`](../src/animation/sequence-player.mjs) | Lecture de la séquence : interpolation, pause, vitesse, arrêt à tout changement. | `sequence.test.mjs` |
+| [`formation-transition.mjs`](../src/animation/formation-transition.mjs) | Places cibles d'une formation et déplacement des joueurs, image par image. | `formation-transition.test.mjs` |
+
+### Situations de jeu — [`src/scenarios/`](../src/scenarios/)
+
+Bibliothèque de situations (contre-attaque, pressing, corner, coup franc…) : un module de chargement et des fichiers JSON de données. Commencer par [`scenarios.mjs`](../src/scenarios/scenarios.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`scenarios.mjs`](../src/scenarios/scenarios.mjs) | Chargement et validation des situations de jeu (fichiers JSON du même dossier). | `scenarios.test.mjs` |
+
+### Interface — [`src/ui/`](../src/ui/)
+
+Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mode présentation et mode diagnostic. Commencer par [`workspace-controller.mjs`](../src/ui/workspace-controller.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`workspace-controller.mjs`](../src/ui/workspace-controller.mjs) | État des sept espaces de coaching (espace actif, panneau ouvert), sans donnée tactique. | `workspace-controller.test.mjs` |
+| [`workspace-navigation.mjs`](../src/ui/workspace-navigation.mjs) | Rail et panneaux persistants, focus, bouton Retour, états AR et PWA. | — |
+| [`onboarding.mjs`](../src/ui/onboarding.mjs) | Aide au premier lancement, non modale. | `interface.test.mjs` |
+| [`keyboard-shortcuts.mjs`](../src/ui/keyboard-shortcuts.mjs) | Raccourcis clavier des outils, de l'abandon et de l'historique. | `interface.test.mjs`, `zones.test.mjs` |
+| [`theme.mjs`](../src/ui/theme.mjs) | Thème clair, sombre ou automatique, partagé avec le visualiseur. | `theme-gallery.test.mjs` |
+| [`diagnostics.mjs`](../src/ui/diagnostics.mjs) | Mode diagnostic (`?diagnostics`) : images par seconde, durée d'image, mémoire GPU estimée. | `diagnostics.test.mjs` |
+| [`tactical-toolbar.mjs`](../src/ui/tactical-toolbar.mjs) | Barre d'outils tactique et bandeau d'aide. | `tactical-toolbar.test.mjs` |
+| [`formation-panel.mjs`](../src/ui/formation-panel.mjs) | Boutons de formation, créés depuis le registre des stratégies. | — |
+| [`team-panel.mjs`](../src/ui/team-panel.mjs) | Panneau « Équipes » : noms et maillots. | — |
+| [`analysis-panel.mjs`](../src/ui/analysis-panel.mjs) | Panneau « Analyse tactique » : mesures et calques de lecture. | `tactical-metrics.test.mjs` |
+| [`scenario-panel.mjs`](../src/ui/scenario-panel.mjs) | Panneau « Situations ». | — |
+| [`sequence-panel.mjs`](../src/ui/sequence-panel.mjs) | Panneau de la séquence animée : image clé, lecture, vitesses. | `sequence.test.mjs` |
+| [`saved-tactics-panel.mjs`](../src/ui/saved-tactics-panel.mjs) | Panneau « Tactiques enregistrées » : bibliothèque, fichiers, liens de partage. | — |
+| [`zone-panel.mjs`](../src/ui/zone-panel.mjs) | Carte « Zones surlignées » de l'espace Outils tactiques. | `zones.test.mjs` |
+| [`player-customization-panel.mjs`](../src/ui/player-customization-panel.mjs) | Panneau « Personnaliser le joueur » : coupe, cheveux, teint. | — |
+| [`selected-player-actions.mjs`](../src/ui/selected-player-actions.mjs) | Boutons « Point de vue » et « Personnaliser le joueur » du joueur sélectionné. | `selected-player-actions.test.mjs` |
+| [`presentation-mode.mjs`](../src/ui/presentation-mode.mjs) | Mode présentation « vestiaire » : interface masquée, numéros agrandis. | `presentation-mode.test.mjs` |
+
+### Visualiseur de match (extension IA) — [`src/visualizer/`](../src/visualizer/)
+
+Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés, d'après des démonstrations publiées ou une analyse locale par le serveur Python (`analysis/`). Commencer par [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs) | Point d'entrée du visualiseur (`visualizer.html`) : vidéo, terrain 3D, sources, galerie, qualité. | — |
+| [`static-source.mjs`](../src/visualizer/static-source.mjs) | Source « démonstration » : exports statiques de `demo/`, vérifiés à la lecture. | `theme-gallery.test.mjs`, `visualizer-sources.test.mjs` |
+| [`local-source.mjs`](../src/visualizer/local-source.mjs) | Source « analyse locale » : vidéo de l'utilisateur, analysée par le serveur Python de la machine. | `visualizer-sources.test.mjs` |
+| [`api-client.mjs`](../src/visualizer/api-client.mjs) | Client de l'API du serveur d'analyse (`analysis/football_analysis/server.py`). | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
+| [`tracking-store.mjs`](../src/visualizer/tracking-store.mjs) | Données de suivi en mémoire, interpolation à un instant de la vidéo. | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
+| [`paged-tracking-store.mjs`](../src/visualizer/paged-tracking-store.mjs) | Lecture horodatée des longues analyses, segment par segment. | `paged-tracking.test.mjs` |
+| [`overlay-pitch.mjs`](../src/visualizer/overlay-pitch.mjs) | Terrain 3D WebGPU synchronisé à la vidéo. | `visualizer.test.mjs` |
+| [`overlay-frame.mjs`](../src/visualizer/overlay-frame.mjs) | Panneau flottant du terrain 3D, posé sur la vidéo. | `visualizer.test.mjs` |
+| [`auto-placement.mjs`](../src/visualizer/auto-placement.mjs) | Placement automatique du panneau 3D dans la vidéo. | `visualizer.test.mjs` |
+| [`video-annotations.mjs`](../src/visualizer/video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). | `visualizer.test.mjs` |
+| [`demo-gallery.mjs`](../src/visualizer/demo-gallery.mjs) | Galerie des démonstrations, verdicts de contrôle et masquage d'une calibration rejetée. | `theme-gallery.test.mjs` |
+| [`analytics.mjs`](../src/visualizer/analytics.mjs) | Mesures tactiques simples sur les positions mesurées d'un joueur. | `visualizer.test.mjs` |
+| [`format.mjs`](../src/visualizer/format.mjs) | Mise en forme des valeurs affichées (durées, distances, vitesses). | `visualizer-sources.test.mjs`, `visualizer.test.mjs` |
+
+Hors de `src/` : [`index.html`](../index.html), [`visualizer.html`](../visualizer.html), [`sw.mjs`](../sw.mjs)
+(Service Worker), [`sw.js`](../sw.js) (migration des installations anciennes), [`manifest.json`](../manifest.json),
+[`styles/`](../styles/), [`tests/`](../tests/) et, pour le visualiseur, le serveur d'analyse Python
+[`analysis/`](../analysis/README.md).
+<!-- organisation:fin -->
+
+---
+
 ## 1. Ce qui se passe au chargement
 
 Le navigateur charge `index.html`, qui déclare une carte d'import puis lance `src/main.mjs`. Tout le reste découle de ce fichier, dans cet ordre :
@@ -399,7 +576,7 @@ Depuis le sprint 2, la boucle de rendu elle-même est dans `render-loop.mjs`, et
 
 ### [`src/vendor/three-r187/`](../src/vendor/three-r187/)
 
-Une copie de three.js r187 (version 0.187.0), sous licence MIT : le build WebGPU (`three.webgpu.js`, `three.core.js`, `three.tsl.js`) et `OrbitControls.js`. Son `README.md` explique comment la mettre à jour, et donne les empreintes des fichiers, identiques au paquet npm. Aux sprints 1 et 2, c'était la r186, dans `src/vendor/three/`.
+Une copie de three.js r187 (version 0.187.0), sous licence MIT : le build WebGPU (`three.webgpu.js`, `three.core.js`, `three.tsl.js`) et `OrbitControls.js`. Son `README.md` explique comment la mettre à jour, et donne les empreintes des fichiers, identiques au paquet npm. Aux sprints 1 et 2, c'était la r186, dans `src/vendor/three/` (chemin historique).
 
 ### Fichiers du sprint 5
 
