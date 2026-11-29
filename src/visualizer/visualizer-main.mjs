@@ -184,6 +184,9 @@ class MatchVisualizer {
   async #startOverlay() {
     try {
       this.overlay = await OverlayPitch.create(byId('pitch-view'), (id) => this.select(id));
+      if (this.store) {
+        this.overlay.setTeams(this.store.teams);
+      }
       this.overlay.resize(byId('pitch-view').clientWidth, byId('pitch-view').clientHeight);
       this.overlay.renderer.onDeviceLost = (info) => this.#stopOverlay(info);
     } catch (error) {
