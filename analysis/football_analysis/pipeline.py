@@ -69,6 +69,8 @@ class AnalysisOptions:
     calibration_method: str = "points"
     #: Dossier local de PnLCalib : son code et ses poids SV_kp, SV_lines (jamais copiés dans le dépôt).
     pnlcalib_dir: Path | None = None
+    #: Essai conservateur : suspendre le vote des personnes toujours hors des lignes validées.
+    reject_touchline_teams: bool = False
 
 
 def probe_video(path: Path) -> dict[str, Any]:

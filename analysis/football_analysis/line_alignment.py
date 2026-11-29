@@ -139,10 +139,13 @@ def alignment(frame: np.ndarray, image_to_pitch: np.ndarray, boxes: list[list[fl
     """
     lines, valid = masks if masks is not None else line_mask(frame, boxes)
     height, width = lines.shape
+    empty = {"points": 0, "precision": None, "recall": None, "alignment": None, "medianDistancePx": None}
     try:
         pitch_to_image = np.linalg.inv(np.asarray(image_to_pitch, dtype=float).reshape(3, 3))
-    except np.linalg.LinAlgError:
-        return {"points": 0, "precision": None, "recall": None, "medianDistancePx": None}
+    except (ValueError, np.linalg.LinAlgError):
+        return empty
+    if not np.isfinite(pitch_to_image).all():
+        return empty
     projected = project(pitch_line_points(), pitch_to_image)
     keep = np.isfinite(projected).all(axis=1)
     keep[keep] &= (projected[keep, 0] >= 0) & (projected[keep, 0] < width) & (projected[keep, 1] >= 0) & (projected[keep, 1] < height)
@@ -151,8 +154,7 @@ def alignment(frame: np.ndarray, image_to_pitch: np.ndarray, boxes: list[list[fl
     pixels[:, 1] = pixels[:, 1].clip(0, height - 1)
     pixels = pixels[valid[pixels[:, 1], pixels[:, 0]] > 0]
     if len(pixels) < MIN_POINTS:
-        return {"points": int(len(pixels)), "precision": None, "recall": None, "alignment": None,
-                "medianDistancePx": None}
+        return {**empty, "points": int(len(pixels))}
     to_lines = cv2.distanceTransform((lines == 0).astype(np.uint8), cv2.DIST_L2, 3)
     distances = to_lines[pixels[:, 1], pixels[:, 0]]
     drawn = np.zeros_like(lines)

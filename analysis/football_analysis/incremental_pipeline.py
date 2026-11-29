@@ -31,6 +31,7 @@ from .metrics import describe_limitations
 from .models import MODEL_LOCK, model_path, sha256
 from .pipeline import (AnalysisOptions, FrameClock, Progress, ResourceMeter, VideoError,
                        _ball_record, _load_models, choose_device, probe_video)
+from .role_evidence import team_eligible
 from .streaming_teams import FrozenTeamModel, TeamState
 from .teams import CropCollector, TeamAssignment, overlap_share, resolve_goalkeepers
 from .tracking import CutDetector, PeopleTracker
@@ -231,7 +232,7 @@ def analysis_signature(path: Path, options: AnalysisOptions) -> dict:
             "implementation": {name: sha256(Path(__file__).with_name(name + ".py")) for name in (
                 "incremental_pipeline", "pipeline", "tracking", "teams", "streaming_teams", "calibration",
                 "detection", "contract", "chunk_storage", "identity", "reference_calibration", "pnlcalib",
-                "line_alignment")},
+                "line_alignment", "role_evidence")},
             "versions": {name: version(name) for name in ("trackers", "scenedetect", "opencv-python", "numpy",
                 "supervision", "ultralytics", "torch", "transformers", "scikit-learn", "umap-learn")}}
 
@@ -256,6 +257,8 @@ def validate_options(options: AnalysisOptions) -> None:
         raise ValueError("Méthode de calibration inconnue.")
     if options.calibration_method == "pnlcalib" and (options.pnlcalib_dir is None or not Path(options.pnlcalib_dir).is_dir()):
         raise ValueError("PnLCalib demande son dossier local (--pnlcalib-dir).")
+    if options.reject_touchline_teams and (options.calibration_method != "pnlcalib" or options.reference_calibration is not None):
+        raise ValueError("--reject-touchline-teams demande la calibration automatique contrôlée de PnLCalib.")
 
 
 def _events(store: ChunkStore) -> Iterator[tuple[dict, dict]]:
@@ -346,6 +349,8 @@ def detect_chunks(path: Path, store: ChunkStore, video: dict, options: AnalysisO
             measured = calibrator.calibrate(image)
             calibration = (referee.update(image, index, measured, new_shot=cut) if referee is not None
                            else stabilizer.update(image, measured, new_shot=cut))
+            if referee is None and options.calibration_method == "pnlcalib":
+                calibration = calibrator.validate_stabilized(image, measured, calibration)
             positions = calibration.project(foot_points(tracked.xyxy)) if calibration.ok else None
             objects, crop_boxes = [], []
             for k in range(len(tracked)):
@@ -423,6 +428,9 @@ def fit_team_reference(path: Path, store: ChunkStore, options: AnalysisOptions, 
         for chunk in store.iter_raw():
             if chunk["frames"][0]["time"] > options.team_fit_seconds:
                 break
+            if options.reject_touchline_teams:
+                spans = _roles(store, chunk["frames"])
+                collector.wanted = {track for track, span in spans.items() if team_eligible(span)}
             reader.collect(chunk["frames"], chunk["replay"], collector, to_time=options.team_fit_seconds)
         crops = {track: images for track, images in collector.crops.items() if store.track(track)["role"] == "player"}
         model = FrozenTeamModel(options.team_backbone, device, options.seed)
@@ -435,11 +443,12 @@ def fit_team_reference(path: Path, store: ChunkStore, options: AnalysisOptions, 
     for chunk in store.iter_raw():
         if chunk["frames"][0]["time"] > options.team_fit_seconds:
             break
-        _roles(store, chunk["frames"])
+        spans = _roles(store, chunk["frames"])
         for frame in chunk["frames"]:
             if frame["time"] > options.team_fit_seconds:
                 break
-            keepers = {obj["id"] for obj in frame["objects"] if obj["role"] == "goalkeeper"}
+            keepers = {obj["id"] for obj in frame["objects"] if obj["role"] == "goalkeeper"
+                       and (not options.reject_touchline_teams or team_eligible(spans[obj["id"]]))}
             for track, assignment in resolve_goalkeepers([frame], keepers, teams).items():
                 if assignment.team is not None:
                     counts.setdefault(track, Counter())[assignment.team] += 1
@@ -455,7 +464,7 @@ def fit_team_reference(path: Path, store: ChunkStore, options: AnalysisOptions, 
     return model, initial_keepers
 
 
-def check_identities(path: Path, store: ChunkStore, model: FrozenTeamModel) -> dict:
+def check_identities(path: Path, store: ChunkStore, model: FrozenTeamModel, reject_touchline_teams: bool = False) -> dict:
     """Contrôle les identités aux contacts masqués entre joueurs, d'après les maillots (identity.py).
 
     Lit le journal deux fois, sans le charger entier : contacts, puis maillots des seules fenêtres
@@ -477,7 +486,8 @@ def check_identities(path: Path, store: ChunkStore, model: FrozenTeamModel) -> d
         """Rôle majoritaire de la trajectoire, lu une fois."""
         if track not in roles:
             span = store.track(track)
-            roles[track] = span is not None and span["role"] == "player"
+            roles[track] = (span is not None and span["role"] == "player"
+                            and (not reject_touchline_teams or team_eligible(span)))
         return roles[track]
 
     contacts, truncated = identity.find_contacts(identity.iter_frames(store.iter_raw()), is_player)
@@ -511,7 +521,7 @@ def classify_chunks(path: Path, store: ChunkStore, options: AnalysisOptions, dev
     """
     model, keepers = fit_team_reference(path, store, options, "cuda" if device.startswith("cuda") else "cpu")
     progress("identités", 0.8, "Contrôle des identités aux contacts entre joueurs")
-    plan = check_identities(path, store, model)
+    plan = check_identities(path, store, model, options.reject_touchline_teams)
     mapper = identity.IdentityMapper(plan)
     corrected = identity.evidence_assignments(plan)
     votes = TeamState(model)
@@ -534,15 +544,17 @@ def classify_chunks(path: Path, store: ChunkStore, options: AnalysisOptions, dev
             for frame, event in zip(frames, chunk["replay"]):
                 mapper.apply(frame, event)
             spans = _roles(store, frames)
+            eligible = {track for track, span in spans.items()
+                        if not options.reject_touchline_teams or team_eligible(span)}
             warmup = frames[-1]["time"] <= options.team_fit_seconds
             # Pendant l'amorçage, un joueur apparu après le remplissage de la réserve d'apprentissage
             # (MAX_CROP_TRACKS trajectoires) n'a aucun vote du regroupement : il est prédit comme après
             # l'amorçage. Sans cela, sur un clip plus court que l'amorçage, toutes les trajectoires
             # tardives restaient sans équipe (46 joueurs sur Samsunspor–Trabzonspor, 26 novembre 2026).
-            outside = {track for track, span in spans.items() if span["role"] == "player" and track not in corrected
+            outside = {track for track in eligible if spans[track]["role"] == "player" and track not in corrected
                        and (track not in fitted or fitted[track].votes == 0)} if warmup else set()
             if not warmup or outside:
-                collector = BoundedCrops(wanted=outside if warmup else None)
+                collector = BoundedCrops(wanted=outside if warmup else eligible)
                 reader.collect(frames, chunk["replay"], collector,
                                from_time=0.0 if warmup else options.team_fit_seconds + 0.00001)
                 player_crops = {track: crops for track, crops in collector.crops.items()
@@ -551,9 +563,9 @@ def classify_chunks(path: Path, store: ChunkStore, options: AnalysisOptions, dev
                 del collector, player_crops
             assignments = {track: (corrected[track] if warmup and track in corrected
                                    else fitted.get(track) if warmup and track not in outside
-                                   else votes.assignment(track)) for track in spans}
+                                   else votes.assignment(track)) for track in eligible}
             teams = {track: assignment.team if assignment else None for track, assignment in assignments.items()}
-            goalkeeper_ids = {track for track, span in spans.items() if span["role"] == "goalkeeper"}
+            goalkeeper_ids = {track for track in eligible if spans[track]["role"] == "goalkeeper"}
             if warmup:
                 assignments.update({track: TeamAssignment(**keepers[str(track)]) for track in goalkeeper_ids
                                     if str(track) in keepers})

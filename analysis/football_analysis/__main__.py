@@ -39,7 +39,8 @@ def build_options(arguments: argparse.Namespace):
                            reference_calibration=(Path(arguments.reference_calibration)
                                                   if getattr(arguments, "reference_calibration", None) else None),
                            calibration_method=getattr(arguments, "calibration", "points") or "points",
-                           pnlcalib_dir=(Path(arguments.pnlcalib_dir) if getattr(arguments, "pnlcalib_dir", None) else None))
+                           pnlcalib_dir=(Path(arguments.pnlcalib_dir) if getattr(arguments, "pnlcalib_dir", None) else None),
+                           reject_touchline_teams=getattr(arguments, "reject_touchline_teams", False))
 
 
 def disable_ultralytics_analytics() -> None:
@@ -251,6 +252,8 @@ def main(argv: list[str] | None = None) -> int:
                          help="points : 32 points clés de Roboflow Sports ; pnlcalib : points et lignes, contrôlée sur les lignes visibles")
     analyse.add_argument("--pnlcalib-dir", metavar="DOSSIER",
                          help="dossier local de PnLCalib (code, poids SV_kp et SV_lines), exigé par --calibration pnlcalib")
+    analyse.add_argument("--reject-touchline-teams", action="store_true",
+                         help="essai PnLCalib : ne classe pas les trajectoires observées constamment hors du terrain")
     serve = commands.add_parser("serve", help="lancer le serveur du visualiseur")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)

@@ -15,6 +15,8 @@ import sqlite3
 from typing import Any, Iterable, Iterator
 import zlib
 
+from .role_evidence import record_role_evidence
+
 #: Version du schéma local, indépendante du contrat JSON des images.
 SCHEMA_VERSION = 1
 
@@ -173,6 +175,7 @@ class ChunkStore:
                     votes[obj["role"]] = votes.get(obj["role"], 0) + 1
                     span.update(lastTime=frame["time"], observations=span["observations"] + 1,
                                 role=max(votes, key=votes.get))
+                    record_role_evidence(span, obj, frame.get("calibration", {}))
                     self._write_track(span)
             self._set("checkpoint", checkpoint)
             self._set("raw_tail", previous)
@@ -347,7 +350,7 @@ class ChunkStore:
         cursor = self._connection.execute("SELECT value FROM tracks ORDER BY id")
         try:
             for (value,) in cursor:
-                yield {key: item for key, item in json.loads(value).items() if key != "roleVotes"}
+                yield {key: item for key, item in json.loads(value).items() if key not in ("roleVotes", "roleEvidence")}
         finally:
             cursor.close()
 

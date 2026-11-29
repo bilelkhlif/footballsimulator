@@ -17,6 +17,7 @@ Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 from __future__ import annotations
 
 import importlib
+import subprocess
 import sys
 from pathlib import Path
 from typing import Callable
@@ -26,7 +27,7 @@ import numpy as np
 
 from .calibration import CalibrationResult, failed
 from .line_alignment import confusion_check
-from .models import MODEL_LOCK, verify_file
+from .models import MODEL_LOCK, require_secure_torch, verify_file
 
 #: Alignement minimal d'une image pour que sa calibration soit gardée. Sur l'image synthétique à vérité
 #: connue, un décalage de 3 m obtient 0,49 et un décalage de 1 m 0,53 ; sur Samsunspor–Altınordu, les
@@ -52,6 +53,25 @@ def describe() -> dict:
     return {"method": "pnlcalib", "repository": lock["repository"], "commit": lock["commit"], "license": lock["license"],
             "weightsLicense": lock["weightsLicense"],
             "weights": {name: entry["sha256"] for name, entry in lock["weights"].items()}}
+
+
+def verify_checkout(root: Path) -> None:
+    """Vérifie que le code local correspond à la révision déclarée dans la provenance.
+
+    @responsable Bilel Khlif
+    @date 2026-11-29
+    @role Analyse vidéo — provenance du code PnLCalib
+    """
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True,
+                              timeout=10, check=True).stdout.strip()
+        pinned = MODEL_LOCK["pnlcalib"]["commit"]
+        if head != pinned:
+            raise ValueError(f"Révision PnLCalib inattendue : {head}. Révision requise : {pinned}.")
+        subprocess.run(["git", "diff", "--quiet", "HEAD", "--"], cwd=root, capture_output=True,
+                       timeout=10, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("PnLCalib exige la copie Git épinglée, sans modification des fichiers du dépôt.") from error
 
 
 class PnLCalibCalibrator:
@@ -82,11 +102,13 @@ class PnLCalibCalibrator:
         @date 2026-11-29
         @role Analyse vidéo — calibration PnLCalib (chargement)
         """
+        root = Path(root).resolve()
+        verify_checkout(root)
+        require_secure_torch()
         import torch
         import torchvision.transforms as transforms
         import yaml
 
-        root = Path(root).resolve()
         weights = MODEL_LOCK["pnlcalib"]["weights"]
         for entry in weights.values():
             verify_file(root / entry["file"], entry)
@@ -134,6 +156,32 @@ class PnLCalibCalibrator:
         homography = self.estimate(frame)
         if homography is None:
             return _failed("pnlcalib-no-camera")
+        return self._validate(frame, homography)
+
+    def validate_stabilized(self, frame: np.ndarray, measured: CalibrationResult,
+                            stabilized: CalibrationResult) -> CalibrationResult:
+        """Vérifie la matrice affichée et revient à la mesure validée si le lissage dévie.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Analyse vidéo — contrôle de la calibration affichée
+        """
+        if not measured.ok or stabilized is measured:
+            return measured
+        checked = self._validate(frame, stabilized.image_to_pitch)
+        if not checked.ok:
+            return measured
+        checked.measured_image_to_pitch = measured.image_to_pitch
+        checked.measurement_rejected = stabilized.measurement_rejected
+        return checked
+
+    def _validate(self, frame: np.ndarray, homography: np.ndarray) -> CalibrationResult:
+        """Mesure l'alignement de la matrice fournie sur l'image courante.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Analyse vidéo — calibration PnLCalib (contrôle)
+        """
         height, width = frame.shape[:2]
         scale_x, scale_y = GATE_SIZE[0] / width, GATE_SIZE[1] / height
         small = frame if (width, height) == GATE_SIZE else cv2.resize(frame, GATE_SIZE, interpolation=cv2.INTER_AREA)
