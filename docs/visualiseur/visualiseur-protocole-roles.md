@@ -32,7 +32,8 @@ PnLCalib acceptées. Les exports de ce banc ne contiennent pas cette calibration
 reste au [banc historique](visualiseur-audit-roles.md).
 
 Les deux candidats extraient les plongements visuels de trois recadrages corps entier avec une marge
-de 10 % de chaque côté. On normalise chaque plongement, puis leur moyenne. Chaque encodeur reçoit sa
+de 10 % de chaque côté. Un fond gris complète les carrés et conserve le corps entier à 224 × 224 pixels.
+On normalise chaque plongement, puis leur moyenne. Chaque encodeur reçoit sa
 propre tête logistique multiclasse, `C=1`, classes pondérées, 1 000 itérations, graine 0. Les annotations
 `unknown` sont exclues de l'apprentissage. Les classes absentes de l'apprentissage ne peuvent pas être
 prédites. Le modèle s'abstient sous 0,60 de probabilité maximale ou sous 0,15 d'écart entre les deux
