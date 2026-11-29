@@ -85,13 +85,29 @@ Le calcul complet de l'extrait de 29,8 s sur RTX 2050 a traité 447 images en 59
 relevé 2 199 Mio au pic GPU, 100 % de calibrations affichées, 2,2 % de déplacements invraisemblables
 et 2,07 s de durée médiane de suivi. À partir des matrices affichées, le contrôle séparé d'une image
 par seconde, avec les personnes masquées, a mesuré un alignement médian de 0,698 et zéro confusion
-connue sur 30 images. Les superpositions à 0, 5, 10, 15, 20 et 25 s ont été relues par Codex. Cette
+connue sur 30 images. Le contrôle identique de la démonstration actuelle donne 0,206 et 30/30
+confusions. Les superpositions à 0, 5, 10, 15, 20 et 25 s ont été relues par Codex. Cette
 mesure décrit l'alignement visuel et ne fournit pas une vérité terrain en mètres.
 
 La relecture des équipes sur le nouveau journal retrouve 9 puis 1 non-joueur attribué. L'export
 privé passe le contrôle d'intégrité. Servi sous `/footballsimulator/` dans Chrome, il lit la vidéo,
 se synchronise à 4, 12,5 et 25,5 s, permet de sélectionner la trajectoire 37 et reçoit bien HTTP 206.
 Ce parcours mesure le fonctionnement du visualiseur avant toute décision sur la qualité sportive.
+
+### Vérification de la branche
+
+Sur `de760a3`, 448 tests unitaires JavaScript, 251 contrôles Chrome et 168 tests Python réussissent.
+Aucun cas échoué ou ignoré. Les contrôles Chrome couvrent WebGPU, l'AR émulée, les sept espaces,
+la navigation et l'ancienne version du service worker. Le contrôle de démarrage WebGPU a aussi exercé
+le cas où la vidéo ouvre la source avant la création du terrain. La première version de la correction
+oubliait alors les équipes du terrain. La branche finale relit les équipes de la source active.
+
+La seconde recette du vrai serveur sur RTX 2050 réussit ses 12 étapes en 180 s jusqu'à l'analyse
+terminée après reprise. Elle vérifie ensuite la lecture 3D, la sélection, l'accès depuis une origine
+publique émulée et l'export relu sans Python. Le pilote n'a pas été réinitialisé pendant cette recette.
+Le scénario Chrome qui provoque une perte GPU séparément confirme l'erreur de décodage, le maintien
+des annotations et le retour de la 3D après rechargement. REUSE couvre 500 fichiers et la préparation
+Pages passe avec la coquille `b5ed9a55498217b6`. Les mesures physiques et la revue humaine restent ouvertes.
 
 ## Choix des vidéos
 
