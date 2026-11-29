@@ -64,6 +64,11 @@ class AnalysisOptions:
     team_fit_seconds: float = 30.0
     #: Fichier de calibration de référence (reference_calibration.py) ; None : points clés stabilisés.
     reference_calibration: Path | None = None
+    #: Méthode de calibration automatique : « points » (32 points clés de Roboflow Sports) ou « pnlcalib »
+    #: (points et lignes, contrôlée sur les lignes visibles ; pnlcalib.py), qui exige pnlcalib_dir.
+    calibration_method: str = "points"
+    #: Dossier local de PnLCalib : son code et ses poids SV_kp, SV_lines (jamais copiés dans le dépôt).
+    pnlcalib_dir: Path | None = None
 
 
 def probe_video(path: Path) -> dict[str, Any]:
@@ -187,7 +192,12 @@ def _load_models(options: AnalysisOptions, device: str) -> tuple[FootballDetecto
     ball = YOLO(str(model_path("ball", options.models_dir))) if options.use_ball_model else None
     pitch = YOLO(str(model_path("pitch", options.models_dir)))
     detector = FootballDetector(people, ball, DetectionSettings(), predict)
-    calibrator = PitchCalibrator(pitch, CalibrationSettings(), predict)
+    if options.calibration_method == "pnlcalib":
+        from .pnlcalib import PnLCalibCalibrator, describe
+        calibrator = PnLCalibCalibrator.load(options.pnlcalib_dir, device)
+        described["calibration"] = describe()
+    else:
+        calibrator = PitchCalibrator(pitch, CalibrationSettings(), predict)
     crop_method = "torse" if options.team_backbone == "siglip" else "personne entière"
     described["teams"] = {"embeddings": BACKBONES[options.team_backbone],
                           "revision": MODEL_LOCK["backbones"][options.team_backbone]["revision"],

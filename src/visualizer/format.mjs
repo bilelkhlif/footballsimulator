@@ -14,6 +14,11 @@ export const CALIBRATION_REASONS = Object.freeze({
   'reprojection-error': 'erreur de reprojection trop grande',
   'homography-failed': 'homographie impossible',
   'no-pitch-detected': 'terrain non détecté',
+  // Calibration par PnLCalib, contrôlée sur les lignes visibles (analysis/football_analysis/pnlcalib.py).
+  'pnlcalib-no-camera': 'caméra introuvable par PnLCalib',
+  'lines-not-visible': 'trop peu de lignes du terrain visibles',
+  'lines-misaligned': 'lignes projetées décalées des lignes visibles',
+  'ambiguous-landmarks': 'repères ambigus (ligne médiane et ligne de but, ou rond central et surface, confondables)',
 });
 
 /**
@@ -123,6 +128,12 @@ export function describeCalibration(calibration) {
   }
   if (calibration.status === 'ok' && calibration.synthetic) {
     return `Calibration exacte par construction (vidéo synthétique) : ${calibration.keypoints} repères du terrain visibles.`;
+  }
+  if (calibration.status === 'ok' && calibration.source === 'pnlcalib') {
+    // Pas de repères comptés ni d'erreur hors échantillon : la calibration est jugée sur les lignes visibles.
+    return `Calibration par points et lignes (PnLCalib) : ${formatShare(calibration.alignment)} d'alignement des lignes `
+      + `projetées sur les lignes visibles, écart médian ${formatNumber(calibration.fitErrorPx)} px `
+      + `(${formatNumber(calibration.fitErrorM, 2)} m).`;
   }
   if (calibration.status === 'ok') {
     // Erreur hors échantillon : chaque repère prédit sans lui. Ce n'est pas la précision des joueurs.

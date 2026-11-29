@@ -15,13 +15,19 @@ from .metrics import AUTOMATIC_AGREEMENT_M, _share
 
 
 def _calibration_source(connection: sqlite3.Connection, reference_frames: int, calibrated: int, rejected: int,
-                        motion_lost: int, automatic_frames: int, automatic_ok: int, automatic_close: int) -> dict:
-    """Origine de la calibration et mesures qui en dépendent (stabilisation, ou comparaison à la référence).
+                        motion_lost: int, automatic_frames: int, automatic_ok: int, automatic_close: int,
+                        pnlcalib_frames: int = 0) -> dict:
+    """Origine de la calibration et mesures qui en dépendent (stabilisation, comparaison à la référence, ou
+    alignement des lignes de PnLCalib).
 
     @responsable Bilel Khlif
     @date 2026-11-25
     @role Analyse incrémentale — qualité de la calibration
     """
+    if pnlcalib_frames and not reference_frames:
+        return {"source": "pnlcalib", "rejectedMeasurementShare": _share(rejected, calibrated),
+                "medianAlignment": quantile(connection, "alignment", digits=3),
+                "p10Alignment": quantile(connection, "alignment", .1, 3)}
     if not reference_frames:
         return {"source": "keypoints", "rejectedMeasurementShare": _share(rejected, calibrated)}
     return {"source": "reference", "motionLostShare": _share(motion_lost, calibrated),
@@ -70,7 +76,7 @@ def quality_metrics_stream(chunks: Iterable[list[dict]]) -> dict:
         CREATE TABLE shots(id INTEGER PRIMARY KEY,peak INTEGER);
     """)
     count = ball = calibrated = observations = placed = outside = pairs = jumps = players = known = 0
-    rejected = motion_lost = reference_frames = automatic_frames = automatic_ok = automatic_close = 0
+    rejected = motion_lost = reference_frames = automatic_frames = automatic_ok = automatic_close = pnlcalib_frames = 0
     roles, failures = Counter(), Counter()
     try:
         for chunk in chunks:
@@ -90,8 +96,11 @@ def quality_metrics_stream(chunks: Iterable[list[dict]]) -> dict:
                         motion_lost += bool(calibration.get("motionLost"))
                         if calibration.get("referenceDriftM") is not None:
                             samples.append(("referenceDriftM", calibration["referenceDriftM"]))
+                        if calibration.get("alignment") is not None:
+                            samples.append(("alignment", calibration["alignment"]))
                     else:
                         failures[calibration.get("reason")] += 1
+                    pnlcalib_frames += calibration.get("source") == "pnlcalib"
                     if calibration.get("source") == "reference":
                         reference_frames += 1
                         automatic = calibration.get("automatic") or {}
@@ -158,7 +167,7 @@ def quality_metrics_stream(chunks: Iterable[list[dict]]) -> dict:
                 "medianHoldoutErrorM": quantile(connection, "holdoutErrorM", digits=3),
                 "p90HoldoutErrorM": quantile(connection, "holdoutErrorM", .9, 3),
                 **_calibration_source(connection, reference_frames, calibrated, rejected, motion_lost,
-                                      automatic_frames, automatic_ok, automatic_close)},
+                                      automatic_frames, automatic_ok, automatic_close, pnlcalib_frames)},
             "positions": {"placedShare": _share(placed, observations), "outsidePitchShare": _share(outside, observations),
                 "implausibleSpeedShare": _share(jumps, pairs), "medianSpeed": quantile(connection, "speed", digits=2)},
             "teams": {"tracksByTeam": dict(connection.execute("SELECT team,COUNT(*) FROM memberships GROUP BY team ORDER BY team")),

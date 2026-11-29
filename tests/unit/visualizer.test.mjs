@@ -221,6 +221,14 @@ test('mise en forme : durées, parts et calibration en clair', () => {
   assert.match(describeCalibration(null), /Aucune image analysée/);
 });
 
+test('mise en forme : calibration par PnLCalib décrite par son alignement, refus en clair', () => {
+  const pnlcalib = { status: 'ok', source: 'pnlcalib', alignment: 0.687, fitErrorPx: 2.4, fitErrorM: 0.31, keypoints: 1500, inliers: 1400 };
+  assert.match(describeCalibration(pnlcalib), /PnLCalib\) : 69 % d'alignement des lignes projetées sur les lignes visibles, écart médian 2,4 px \(0,31 m\)/);
+  assert.doesNotMatch(describeCalibration(pnlcalib), /repères cohérents/);
+  assert.match(describeCalibration({ status: 'failed', reason: 'ambiguous-landmarks', source: 'pnlcalib' }), /repères ambigus/);
+  assert.match(describeCalibration({ status: 'failed', reason: 'lines-misaligned', source: 'pnlcalib' }), /lignes projetées décalées/);
+});
+
 test('client de l\'API : serveur absent, erreurs lisibles, attente de la fin d\'une analyse', async () => {
   assert.equal(await getHealth(async () => { throw new TypeError('réseau'); }), null);
   const failing = async () => ({ ok: false, status: 409, json: async () => ({ error: 'Analyse pas encore terminée.' }) });

@@ -101,8 +101,10 @@ class CalibrationResult:
     #: Vrai si la mesure de cette image a été écartée : l'homographie est alors la seule prédiction.
     measurement_rejected: bool = False
     #: « reference » pour une calibration annotée à la main et suivie (reference_calibration.py) ;
-    #: None pour la calibration automatique par points clés.
+    #: « pnlcalib » pour PnLCalib, points et lignes (pnlcalib.py) ; None pour les points clés de Roboflow.
     source: str | None = None
+    #: Alignement des lignes projetées sur les lignes visibles de l'image (line_alignment.py), de 0 à 1.
+    alignment: float | None = None
     #: Calibration automatique de la même image, comparée à la référence (statut, écart en mètres).
     automatic: dict[str, Any] | None = None
     #: Dérive du suivi mesurée en arrivant sur une image clé, en mètres.
@@ -155,6 +157,8 @@ class CalibrationResult:
             record["reason"] = self.reason
         if self.source is not None:
             record["source"] = self.source
+        if self.alignment is not None:
+            record["alignment"] = round(float(self.alignment), 3)
         if self.automatic is not None:
             record["automatic"] = self.automatic
         return record
@@ -545,7 +549,7 @@ class HomographyStabilizer:
                                  inliers=measured.inliers, fit_error_px=measured.fit_error_px, fit_error_m=measured.fit_error_m,
                                  holdout_error_px=measured.holdout_error_px, holdout_error_m=measured.holdout_error_m,
                                  image_to_pitch=self.smoothed, measured_image_to_pitch=measured.image_to_pitch,
-                                 measurement_rejected=rejected)
+                                 measurement_rejected=rejected, source=measured.source, alignment=measured.alignment)
 
 
 def calibration_from_record(record: dict) -> CalibrationResult:
@@ -556,9 +560,12 @@ def calibration_from_record(record: dict) -> CalibrationResult:
     @role Analyse vidéo — calibration (reprise de la stabilisation)
     """
     if record.get("status") != "ok":
-        return failed(record.get("reason") or "unknown", record.get("keypoints", 0))
+        result = failed(record.get("reason") or "unknown", record.get("keypoints", 0))
+        result.source, result.alignment = record.get("source"), record.get("alignment")
+        return result
     raw = record.get("measuredHomography") or record.get("homography")
     return CalibrationResult(status="ok", keypoints=record.get("keypoints", 0), inliers=record.get("inliers", 0),
                              fit_error_px=record.get("fitErrorPx"), fit_error_m=record.get("fitErrorM"),
                              holdout_error_px=record.get("holdoutErrorPx"), holdout_error_m=record.get("holdoutErrorM"),
-                             image_to_pitch=None if raw is None else np.array(raw, dtype=np.float64).reshape(3, 3))
+                             image_to_pitch=None if raw is None else np.array(raw, dtype=np.float64).reshape(3, 3),
+                             source=record.get("source"), alignment=record.get("alignment"))

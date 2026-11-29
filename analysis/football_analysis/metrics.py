@@ -178,8 +178,14 @@ def calibration_source_metrics(calibrations: list[dict[str, Any]]) -> dict[str, 
     """
     ok = [c for c in calibrations if c["status"] == "ok"]
     reference = [c for c in calibrations if c.get("source") == "reference"]
+    rejected_share = _share(sum(bool(c.get("measurementRejected")) for c in ok), len(ok))
+    if not reference and any(c.get("source") == "pnlcalib" for c in calibrations):
+        alignments = sorted(c["alignment"] for c in ok if c.get("alignment") is not None)
+        return {"source": "pnlcalib", "rejectedMeasurementShare": rejected_share,
+                "medianAlignment": None if not alignments else round(median(alignments), 3),
+                "p10Alignment": None if not alignments else round(_quantile(alignments, 0.1), 3)}
     if not reference:
-        return {"source": "keypoints", "rejectedMeasurementShare": _share(sum(bool(c.get("measurementRejected")) for c in ok), len(ok))}
+        return {"source": "keypoints", "rejectedMeasurementShare": rejected_share}
     drifts = [c["referenceDriftM"] for c in ok if c.get("referenceDriftM") is not None]
     automatic = [c.get("automatic") or {} for c in reference]
     automatic_ok = [a for a in automatic if a.get("status") == "ok"]
