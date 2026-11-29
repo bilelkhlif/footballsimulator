@@ -99,6 +99,7 @@ async function waitState(page, wanted, timeout = 900000) {
  * @role Vérification de bout en bout — lecture et terrain 3D
  */
 async function playAndSelect(page) {
+  await page.waitForFunction(() => window.__matchVisualizer?.snapshot().webgpu);
   try {
     await page.evaluate(async () => {
       const video = document.getElementById('match-video');
