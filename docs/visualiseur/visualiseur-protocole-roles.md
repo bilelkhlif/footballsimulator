@@ -55,3 +55,15 @@ validation académique. Les seuils sont gelés sur la partition finale.
 
 La démonstration de référence suit ses [critères dédiés](visualiseur-criteres-demonstration.md). La couverture
 et les résultats du banc de rôles ne valident pas une démonstration.
+
+### Comparaison exploratoire multimodale
+
+Après le premier passage supervisé, on ajoute une comparaison exploratoire, sans ajuster les deux
+candidats ni changer le banc principal. Qwen3.5-0.8B reçoit les mêmes trois recadrages assemblés dans
+l'ordre temporel, sans indication d'identité, de match, de position ou d'équipe. Le texte de la question
+et la correspondance des sept lettres sont gelés dans le
+[script](../../analysis/validation/benchmark_roles_qwen.py) avant son exécution. Une seule inférence
+par trajectoire, sans apprentissage, en bfloat16. Le score est la probabilité conditionnelle sur les
+sept lettres au premier jeton. On applique les seuils 0,60 et 0,15 déjà définis, sans adaptation
+à l'évaluation. Les scores de développement et évaluation sont rapportés séparément. Aucune
+activation à partir de cet essai exploratoire.
