@@ -215,17 +215,23 @@ def analysis_signature(path: Path, options: AnalysisOptions) -> dict:
     @role Analyse incrémentale — compatibilité des points de reprise
     """
     settings = {key: value for key, value in asdict(options).items()
-                if key not in ("models_dir", "device", "reference_calibration")}
+                if key not in ("models_dir", "device", "reference_calibration", "pnlcalib_dir")}
     names = ("players", "pitch", "ball") if options.use_ball_model else ("players", "pitch")
     weights = {name: sha256(model_path(name, options.models_dir)) if model_path(name, options.models_dir).is_file()
                else None for name in names}
+    if options.calibration_method == "pnlcalib":
+        # Empreintes approuvées : load() refuse tout autre octet avant chargement.
+        weights.update({f"pnlcalib-{name}": entry["sha256"] for name, entry in MODEL_LOCK["pnlcalib"]["weights"].items()})
     reference = None if options.reference_calibration is None else file_sha256(options.reference_calibration)
     return {"schema": 1, "sourceSha256": sha256(path), "settings": settings, "weights": weights, "reference": reference,
-            "teamWeights": {key: MODEL_LOCK["backbones"][options.team_backbone][key]
-                            for key in ("repository", "revision", "sha256")},
+            # Le mode « couleur » n'a pas de poids : la méthode suffit à le distinguer.
+            "teamWeights": ({key: MODEL_LOCK["backbones"][options.team_backbone][key]
+                             for key in ("repository", "revision", "sha256")}
+                            if options.team_backbone in MODEL_LOCK["backbones"] else {"method": options.team_backbone}),
             "implementation": {name: sha256(Path(__file__).with_name(name + ".py")) for name in (
                 "incremental_pipeline", "pipeline", "tracking", "teams", "streaming_teams", "calibration",
-                "detection", "contract", "chunk_storage", "identity", "reference_calibration")},
+                "detection", "contract", "chunk_storage", "identity", "reference_calibration", "pnlcalib",
+                "line_alignment")},
             "versions": {name: version(name) for name in ("trackers", "scenedetect", "opencv-python", "numpy",
                 "supervision", "ultralytics", "torch", "transformers", "scikit-learn", "umap-learn")}}
 
@@ -246,6 +252,10 @@ def validate_options(options: AnalysisOptions) -> None:
             raise ValueError(f"Réglage invalide : {label}.")
     if options.max_seconds is not None and (not math.isfinite(options.max_seconds) or options.max_seconds <= 0):
         raise ValueError("Durée maximale invalide.")
+    if options.calibration_method not in ("points", "pnlcalib"):
+        raise ValueError("Méthode de calibration inconnue.")
+    if options.calibration_method == "pnlcalib" and (options.pnlcalib_dir is None or not Path(options.pnlcalib_dir).is_dir()):
+        raise ValueError("PnLCalib demande son dossier local (--pnlcalib-dir).")
 
 
 def _events(store: ChunkStore) -> Iterator[tuple[dict, dict]]:

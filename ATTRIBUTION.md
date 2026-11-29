@@ -144,6 +144,14 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
     * **Rôle dans le projet :** détection, suivi, équipes et calibration des vidéos de match, sur un serveur local ; jamais chargées par l'application AR ni publiées sur GitHub Pages. Seuls ultralytics, ultralytics-thop et ultralytics-platform sont sous AGPL-3.0 ; leurs obligations sont décrites dans `docs/visualiseur/opensource-research.md` (partie 6)
 
+*   **Bibliothèque :** PnLCalib (M. Gutiérrez-Pérez et A. Agudo, calibration du terrain par points et lignes), option `--calibration pnlcalib` du serveur d'analyse, depuis le 29 novembre 2026
+
+    * **Version fixée :** v1.0.0, commit `42088864170f75ea02e76d20e9a9a1db59edb3e3` ; poids `SV_kp` et `SV_lines` épinglés par taille et SHA-256 dans `analysis/models.lock.json` ; dépendances shapely et lsq-ellipse installées à part
+
+    * **Lien de référence :** https://github.com/mguti97/PnLCalib (licences relues le 29 novembre 2026 : code GPL-2.0 ou ultérieure, compatible avec l'AGPL-3.0 du serveur ; poids CC BY 4.0, entraînés sur SoccerNet-Calibration sous un accord de recherche expiré, sans autre restriction selon l'auteur)
+
+    * **Rôle dans le projet :** calibration du terrain des vues de tribune, contrôlée image par image sur les lignes visibles (`analysis/football_analysis/pnlcalib.py`). Ni son code ni ses poids ne sont copiés dans le dépôt ni publiés : ils sont lus dans un dossier local. Modifications : aucune
+
 Outils utilisés hors du projet, non distribués avec l'application : Google Chrome pour les tests et les captures, le lanceur de tests intégré à Node.js (`node --test`) pour les tests unitaires, sharp pour les icônes PNG, Python et Pillow pour le traitement des images, pptxgenjs et PowerPoint pour les présentations, MiKTeX (pdfLaTeX, polices Latin Modern) pour le rapport, la bibliothèque qrcode pour le QR code, et une copie locale de Mermaid 11.4.1 pour vérifier l'affichage des diagrammes ; pour le visualiseur de match, ffmpeg pour la vidéo de test synthétique et les copies réencodées des vidéos de validation.
 
 **Vérification du 29 novembre 2026 :** `package.json` et `package-lock.json` n'ont pas changé depuis le 25 novembre (`a5663c9`), ni `src/vendor/` depuis le 14 novembre (`21814e3`, three.js r187) ; les PR #32 à #41 n'ajoutent aucune bibliothèque. Le lien de partage d'une tactique (PR #40) utilise l'API `CompressionStream` du navigateur.
@@ -277,6 +285,8 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
 28. **Démonstrations au classement des équipes contrôlé** (26 novembre 2026) : demande de nouvelles démonstrations au bon classement des joueurs, fusion de la PR #37 ordonnée (« merge »), puis demande d'ajouter cette entrée et de corriger la disposition du bouton « Personnaliser le joueur » dans la même PR (#39), fusionnée sur son ordre.
 
 29. **Organisation du dépôt pour l'évaluation** (29 novembre 2026) : demande de ranger le dépôt d'après le croquis de l'enseignant, de rendre chaque module accessible depuis le README en trois clics, de tenir cette attribution à jour avec des preuves, et de ne jamais déclarer à la place d'Iyed Rachdi ou de Ghassen Dalleji leur usage d'un assistant.
+
+30. **IA plus fiable et nouvelles démonstrations** (29 novembre 2026) : demande d'évaluer des modèles libres plus récents sur les vraies vidéos, avec des critères de qualité fixés avant la mesure, de ne remplacer une démonstration publiée que si la nouvelle les respecte tous, de ne publier aucune vidéo aux droits non vérifiés ni aucun résultat non validé, et de documenter un blocage plutôt que d'expérimenter sans fin ; aucune fusion ni aucun déploiement sans son accord.
 
 **Déclaration détaillée par composant**
 
@@ -517,6 +527,12 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
     * **Prompt ou usage principal :** contribution 29 de Bilel Khlif. Déplacements (`git mv`, historique conservé), réécriture des imports et des liens, documents et contrôles réalisés par Claude Code. Les entrées des coauteurs ci-dessous sont tirées de Git et de GitHub ; l'usage d'un assistant n'y est jamais déclaré à leur place.
 
     * **Axe de vérification appliqué par l’étudiant :** consignes fixées par Bilel Khlif. Vérifications faites par l'assistant, aucune sur téléphone : tests unitaires, vérifications dans Chrome et tests Python avant et après la réorganisation (nombres dans `docs/dossier-evaluation.md`) ; licence de chacun des fichiers identique à celle de `main` d'après `reuse spdx` ; contrôle de navigation sans problème.
+
+*   **Composant ou Shader concerné :** calibration mesurée et mode « couleur » des équipes, 29 novembre 2026 (contribution 30, PR #43) : mesure de l'alignement des lignes (`analysis/football_analysis/line_alignment.py`, `analysis/validation/line_alignment.py`), banc de calibration (`analysis/validation/compare_calibration.py`), calibration PnLCalib contrôlée image par image (`analysis/football_analysis/pnlcalib.py` ; modifications de `calibration.py`, `pipeline.py`, `incremental_pipeline.py`, `__main__.py`, `metrics.py`, `incremental_metrics.py`, `analysis/models.lock.json`), mode « couleur » des équipes (`teams.py`, `streaming_teams.py`, `analysis/validation/validate_chunked_teams.py`), affichage de la nouvelle source de calibration dans le visualiseur (`src/visualizer/format.mjs`, `src/visualizer/visualizer-main.mjs`) ; tests (`analysis/tests/test_line_alignment.py`, `test_pnlcalib.py`, `test_team_colour.py`, `tests/unit/visualizer.test.mjs`) ; `docs/visualiseur/visualiseur-criteres-demonstration.md`, `docs/visualiseur/visualiseur-banc-calibration.md`, `docs/validation/validation-calibration-2026-11-29.json`, `analysis/README.md`, `THIRD_PARTY_NOTICES.md`
+
+    * **Prompt ou usage principal :** contribution 30 de Bilel Khlif. Recherche des modèles et de leurs licences, critères, mesure, code, analyses GPU, contrôles visuels, tests et documents réalisés par Claude Code. Les critères et leurs deux amendements (définition de la mesure, réglage de la détection des lignes) sont datés dans `visualiseur-criteres-demonstration.md`, avant toute comparaison.
+
+    * **Axe de vérification appliqué par l’étudiant :** consignes et condition de remplacement fixées par Bilel Khlif. Vérifications faites par l'assistant, aucune sur téléphone ni revue humaine des planches : mesure validée sur une image synthétique à vérité connue et par superposition sur de vraies images ; poids de PnLCalib vérifiés par SHA-256 ; contrôle des équipes sur planches par trajectoire ; résultats et blocage dans `visualiseur-banc-calibration.md`. Aucune démonstration publiée n'a été remplacée.
 
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 

@@ -18,7 +18,12 @@ Adaptations :
 - UMAP et KMeans reçoivent une graine : deux analyses de la même vidéo donnent les mêmes équipes ;
 - CLIP ViT-L/14 peut remplacer SigLIP (option « clip ») ; sa fiche le réserve à la recherche ;
 - les gardiens rejoignent l'équipe dont le centre est le plus proche, comme chez Roboflow, mais
-  par un vote sur toutes les images de leur trajectoire.
+  par un vote sur toutes les images de leur trajectoire ;
+- mode « couleur » (option, sans modèle) : la couleur du maillot (Lab, pelouse retirée) remplace les
+  plongements, et trois groupes sont toujours formés, le plus petit devenant « autres » s'il reste petit.
+  Sur Samsunspor–Altınordu, de nuit, SigLIP réunissait les deux équipes contre les arbitres en cyan ;
+  la couleur sépare équipe blanche, équipe rayée et arbitres. Sous un soleil franc, une équipe coupée par
+  l'ombre risque de former ce petit groupe : le mode reste un choix par vidéo, contrôlé sur planche.
 
 Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 """
@@ -36,6 +41,7 @@ from .models import backbone_directory
 BACKBONES = {
     "siglip": "google/siglip-base-patch16-224",
     "clip": "openai/clip-vit-large-patch14",
+    "couleur": "couleur du maillot (statistiques Lab, sans modèle)",
 }
 
 #: Part minimale des votes pour attribuer une équipe ; en dessous, l'équipe reste inconnue.
@@ -157,6 +163,8 @@ def build_classifier(backbone: str, device: str, seed: int = 0) -> Any:
     """
     if backbone not in BACKBONES:
         raise ValueError(f"modèle de plongements inconnu : {backbone}")
+    if backbone == "couleur":
+        return ColourClassifier(seed)
     import umap
     from sklearn.cluster import KMeans
     from sports.common.team import TeamClassifier
@@ -177,6 +185,81 @@ def build_classifier(backbone: str, device: str, seed: int = 0) -> Any:
     classifier.reducer = umap.UMAP(n_components=3, random_state=seed, compatibility_layout=True)
     classifier.cluster_model = KMeans(n_clusters=2, n_init=10, random_state=seed)
     return classifier
+
+
+def colour_features(image: np.ndarray) -> np.ndarray:
+    """Couleur d'un torse : médianes L, a, b, 20e et 80e centiles de la clarté, parts de pixels clairs et
+    sombres, la pelouse retirée ; toutes ramenées entre 0 et 1 pour que les voisins les pèsent également.
+
+    @responsable Bilel Khlif
+    @date 2026-11-29
+    @role Analyse vidéo — équipes (mode couleur)
+    """
+    import cv2
+
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV).reshape(-1, 3).astype(np.float64)
+    lab = cv2.cvtColor(image, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float64)
+    keep = ~((hsv[:, 0] >= 30) & (hsv[:, 0] <= 90) & (hsv[:, 1] >= 60))
+    lab = lab[keep] if keep.sum() >= 10 else lab
+    lightness = lab[:, 0]
+    median = np.median(lab, axis=0)
+    # Teinte (a, b) centrée et ramenée à l'échelle de la clarté : un maillot cyan diffère d'un blanc par sa
+    # teinte bien plus que par sa clarté, et compterait trop peu sur l'échelle 0-255 du canal L.
+    return np.r_[median[0] / 255.0, (median[1:] - 128.0) / 48.0, np.percentile(lightness, [20, 80]) / 255.0,
+                 (lightness > 180).mean(), (lightness < 60).mean()].astype(np.float32)
+
+
+class _Identity:
+    """Réduction neutre : les couleurs ont déjà peu de dimensions.
+
+    @responsable Bilel Khlif
+    @date 2026-11-29
+    @role Analyse vidéo — équipes (mode couleur)
+    """
+
+    def fit_transform(self, features: np.ndarray) -> np.ndarray:
+        """Renvoie les caractéristiques telles quelles.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Analyse vidéo — équipes (mode couleur)
+        """
+        return np.asarray(features, dtype=np.float64)
+
+
+class ColourClassifier:
+    """Classifieur au même contrat que celui de Roboflow (extract_features, reducer, cluster_model),
+    sur la couleur du maillot.
+
+    @responsable Bilel Khlif
+    @date 2026-11-29
+    @role Analyse vidéo — équipes (mode couleur)
+    """
+
+    colour = True
+    crop_torso = True
+    batch_size = 64
+
+    def __init__(self, seed: int = 0):
+        """Prépare la réduction neutre et la graine du regroupement.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Analyse vidéo — équipes (mode couleur)
+        """
+        from sklearn.cluster import KMeans
+
+        self.reducer = _Identity()
+        self.cluster_model = KMeans(n_clusters=3, n_init=10, random_state=seed)
+
+    def extract_features(self, images: list[np.ndarray]) -> np.ndarray:
+        """Couleurs d'un lot de torses.
+
+        @responsable Bilel Khlif
+        @date 2026-11-29
+        @role Analyse vidéo — équipes (mode couleur)
+        """
+        return np.stack([colour_features(image) for image in images]) if images else np.empty((0, 7), np.float32)
 
 
 def prepare_team_crop(image: np.ndarray) -> np.ndarray:
@@ -219,7 +302,8 @@ def extract_team_features(classifier: Any, crops: list[np.ndarray]) -> np.ndarra
     return np.concatenate(features)
 
 
-def split_teams(features: np.ndarray, projections: np.ndarray, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+def split_teams(features: np.ndarray, projections: np.ndarray, seed: int = 0,
+                colour: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """Regroupe les images en deux équipes, avec un groupe « autres » quand il est démontré.
 
     Le regroupement en deux de Roboflow suppose que les images ne montrent que des joueurs. Or le
@@ -235,6 +319,10 @@ def split_teams(features: np.ndarray, projections: np.ndarray, seed: int = 0) ->
     plus proches l'une de l'autre que des arbitres en cyan. Le regroupement en deux, « arbitres »
     contre « joueurs », est alors gardé et les équipes restent fausses. L'isoler malgré tout traiterait
     de la même façon une petite équipe face à une équipe coupée en deux par l'ombre.
+
+    Mode couleur (colour=True, choisi par vidéo) : le contrôle des distances n'y vaut pas, car un maillot
+    cyan est plus proche d'un maillot blanc que deux maillots blanc et rayé ne le sont entre eux. Le plus
+    petit des trois groupes devient « autres » dès qu'il réunit au plus MAX_OTHER_SHARE des images.
 
     Returns:
         les étiquettes (0, 1, ou OTHER) et les centres des groupes dans l'espace réduit.
@@ -255,11 +343,12 @@ def split_teams(features: np.ndarray, projections: np.ndarray, seed: int = 0) ->
     big, second, small = (int(group) for group in np.argsort(-sizes, kind="stable"))
     if sizes[small] == 0 or sizes[small] > MAX_OTHER_SHARE * len(labels3):
         return fallback
-    normalised = features / np.maximum(np.linalg.norm(features, axis=1, keepdims=True), 1e-12)
-    centre = {group: normalised[labels3 == group].mean(axis=0) for group in (big, second, small)}
-    distance = lambda a, b: float(np.linalg.norm(centre[a] - centre[b]))  # noqa: E731
-    if distance(big, second) < min(distance(big, small), distance(second, small)):
-        return fallback
+    if not colour:
+        normalised = features / np.maximum(np.linalg.norm(features, axis=1, keepdims=True), 1e-12)
+        centre = {group: normalised[labels3 == group].mean(axis=0) for group in (big, second, small)}
+        distance = lambda a, b: float(np.linalg.norm(centre[a] - centre[b]))  # noqa: E731
+        if distance(big, second) < min(distance(big, small), distance(second, small)):
+            return fallback
     mapping = np.empty(3, dtype=np.int64)
     mapping[[big, second, small]] = [0, 1, OTHER]
     centers = np.asarray(three.cluster_centers_, dtype=np.float64)[[big, second, small]]
@@ -277,7 +366,8 @@ def cluster_crops(classifier: Any, crops: list[np.ndarray]) -> np.ndarray:
     """
     features = extract_team_features(classifier, crops)
     projections = classifier.reducer.fit_transform(features)
-    labels, _ = split_teams(features, projections, getattr(classifier.cluster_model, "random_state", 0) or 0)
+    labels, _ = split_teams(features, projections, getattr(classifier.cluster_model, "random_state", 0) or 0,
+                            colour=getattr(classifier, "colour", False))
     return labels
 
 

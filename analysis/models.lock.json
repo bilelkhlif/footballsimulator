@@ -10,5 +10,13 @@
   "backbones": {
     "siglip": {"repository": "google/siglip-base-patch16-224", "revision": "7fd15f0689c79d79e38b1c2e2e2370a7bf2761ed", "file": "model.safetensors", "bytes": 812672320, "sha256": "2c63cb7d1f2e95ba501893cbb8faeb4ea9a3af295498d35097126228659c2af8", "license": "Apache-2.0"},
     "clip": {"repository": "openai/clip-vit-large-patch14", "revision": "32bd64288804d66eefd0ccbe215aa642df71cc41", "file": "model.safetensors", "bytes": 1710540580, "sha256": "a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb", "license": "research scope in model card; distribution pending owner review"}
+  },
+  "pnlcalib": {
+    "repository": "https://github.com/mguti97/PnLCalib", "release": "v1.0.0", "commit": "42088864170f75ea02e76d20e9a9a1db59edb3e3",
+    "license": "GPL-2.0-or-later", "weightsLicense": "CC-BY-4.0", "verifiedAt": "2026-11-29",
+    "weights": {
+      "keypoints": {"file": "SV_kp", "bytes": 264964645, "sha256": "7ea78fa76aaf94976a8eca428d6e3c59697a93430cba1a4603e20284b61f5113"},
+      "lines": {"file": "SV_lines", "bytes": 264857893, "sha256": "d72f4ed71734a2e3df9fa084f666e9b8adaef21bf69bac8952d6d3f970ff7455"}
+    }
   }
 }

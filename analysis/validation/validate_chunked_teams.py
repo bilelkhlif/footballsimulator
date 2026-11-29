@@ -37,8 +37,10 @@ def main() -> int:
     parser.add_argument("--output", type=Path, default=Path("data/runs/chunk-identity-validation.json"))
     parser.add_argument("--prefix", default="chunk-identity-", help="préfixe des bases ; une base terminée n'est pas recalculée")
     parser.add_argument("--fit-seconds", type=float, default=30, help="durée de référence ; 10 s pour un contrôle sur la suite du clip")
+    parser.add_argument("--teams", choices=("siglip", "clip", "couleur"), default="siglip",
+                        help="caractéristiques des équipes ; « couleur » pour comparer le mode couleur à SigLIP")
     args = parser.parse_args()
-    options = AnalysisOptions(chunk_seconds=10, device="cuda:0", team_fit_seconds=args.fit_seconds)
+    options = AnalysisOptions(chunk_seconds=10, device="cuda:0", team_fit_seconds=args.fit_seconds, team_backbone=args.teams)
     validate_options(options)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     audit_path = Path(__file__).with_name("team-audit.json")

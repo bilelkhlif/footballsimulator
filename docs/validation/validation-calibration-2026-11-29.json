@@ -1,0 +1,365 @@
+{
+ "format": "football-calibration-benchmark",
+ "version": 1,
+ "date": "2026-11-29",
+ "protocol": "docs/visualiseur/visualiseur-criteres-demonstration.md ; analysis/validation/line_alignment.py ; analysis/validation/compare_calibration.py",
+ "hardware": "NVIDIA GeForce RTX 2050 (4 Go), pilote 566.07, torch 2.14.1+cu126",
+ "methods": {
+  "published": "calibration publiée des démonstrations : Roboflow Sports, 32 points (football-pitch-detection.pt), stabilisée",
+  "pnlcalib": "PnLCalib v1.0.0 (commit 42088864), poids SV_kp et SV_lines (CC BY 4.0), affinage points et lignes"
+ },
+ "weights": {
+  "SV_kp": "7ea78fa76aaf94976a8eca428d6e3c59697a93430cba1a4603e20284b61f5113",
+  "SV_lines": "d72f4ed71734a2e3df9fa084f666e9b8adaef21bf69bac8952d6d3f970ff7455"
+ },
+ "demos": [
+  {
+   "id": "bresil-afrique-du-sud-2016",
+   "published": {
+    "sampledFrames": 27,
+    "acceptedShare": 0.815,
+    "analysedFrames": 392,
+    "scoredFrames": 22,
+    "medianAlignment": 0.036,
+    "medianPrecision": 0.045,
+    "medianRecall": 0.03,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 27,
+    "acceptedShare": 0.0,
+    "analysedFrames": 392,
+    "scoredFrames": 0,
+    "medianAlignment": null,
+    "medianPrecision": null,
+    "medianRecall": null,
+    "falseAcceptedShare": null
+   },
+   "pnlcalibSecondsPerFrame": 0.525,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "france-allemagne-2018",
+   "published": {
+    "sampledFrames": 25,
+    "acceptedShare": 0.92,
+    "analysedFrames": 325,
+    "scoredFrames": 23,
+    "medianAlignment": 0.079,
+    "medianPrecision": 0.243,
+    "medianRecall": 0.047,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 25,
+    "acceptedShare": 0.0,
+    "analysedFrames": 325,
+    "scoredFrames": 0,
+    "medianAlignment": null,
+    "medianPrecision": null,
+    "medianRecall": null,
+    "falseAcceptedShare": null
+   },
+   "pnlcalibSecondsPerFrame": 0.528,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "match-synthetique",
+   "published": {
+    "sampledFrames": 35,
+    "acceptedShare": 0.914,
+    "analysedFrames": 450,
+    "scoredFrames": 32,
+    "medianAlignment": 0.998,
+    "medianPrecision": 1.0,
+    "medianRecall": 0.996,
+    "falseAcceptedShare": 0.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 35,
+    "acceptedShare": 0.343,
+    "analysedFrames": 450,
+    "scoredFrames": 12,
+    "medianAlignment": 0.064,
+    "medianPrecision": 0.08,
+    "medianRecall": 0.055,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalibSecondsPerFrame": 0.516,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "samsunspor-altinordu-2023",
+   "published": {
+    "sampledFrames": 30,
+    "acceptedShare": 1.0,
+    "analysedFrames": 447,
+    "scoredFrames": 30,
+    "medianAlignment": 0.206,
+    "medianPrecision": 0.25,
+    "medianRecall": 0.179,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 30,
+    "acceptedShare": 1.0,
+    "analysedFrames": 447,
+    "scoredFrames": 30,
+    "medianAlignment": 0.691,
+    "medianPrecision": 0.941,
+    "medianRecall": 0.544,
+    "falseAcceptedShare": 0.0
+   },
+   "pnlcalibSecondsPerFrame": 0.809,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "samsunspor-fenerbahce-2025",
+   "published": {
+    "sampledFrames": 23,
+    "acceptedShare": 0.609,
+    "analysedFrames": 341,
+    "scoredFrames": 13,
+    "medianAlignment": 0.11,
+    "medianPrecision": 0.429,
+    "medianRecall": 0.063,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 23,
+    "acceptedShare": 1.0,
+    "analysedFrames": 341,
+    "scoredFrames": 23,
+    "medianAlignment": 0.206,
+    "medianPrecision": 0.859,
+    "medianRecall": 0.117,
+    "falseAcceptedShare": 0.87
+   },
+   "pnlcalibSecondsPerFrame": 0.844,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "samsunspor-rizespor-2024",
+   "published": {
+    "sampledFrames": 20,
+    "acceptedShare": 1.0,
+    "analysedFrames": 234,
+    "scoredFrames": 20,
+    "medianAlignment": 0.113,
+    "medianPrecision": 0.272,
+    "medianRecall": 0.072,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 20,
+    "acceptedShare": 0.0,
+    "analysedFrames": 234,
+    "scoredFrames": 0,
+    "medianAlignment": null,
+    "medianPrecision": null,
+    "medianRecall": null,
+    "falseAcceptedShare": null
+   },
+   "pnlcalibSecondsPerFrame": 0.523,
+   "peakGpuMemoryMiB": 1931
+  },
+  {
+   "id": "samsunspor-trabzonspor-2025",
+   "published": {
+    "sampledFrames": 16,
+    "acceptedShare": 0.562,
+    "analysedFrames": 230,
+    "scoredFrames": 9,
+    "medianAlignment": 0.086,
+    "medianPrecision": 0.146,
+    "medianRecall": 0.059,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalib": {
+    "sampledFrames": 16,
+    "acceptedShare": 0.375,
+    "analysedFrames": 230,
+    "scoredFrames": 6,
+    "medianAlignment": 0.14,
+    "medianPrecision": 0.291,
+    "medianRecall": 0.096,
+    "falseAcceptedShare": 1.0
+   },
+   "pnlcalibSecondsPerFrame": 0.528,
+   "peakGpuMemoryMiB": 1932
+  }
+ ],
+ "candidates": {
+  "tizenegyes": {
+   "method": "pnlcalib",
+   "playersExcluded": true,
+   "sampledFrames": 46,
+   "acceptedShare": 0.957,
+   "analysedFrames": 46,
+   "scoredFrames": 44,
+   "medianAlignment": 0.447,
+   "medianPrecision": 0.821,
+   "medianRecall": 0.311,
+   "falseAcceptedShare": 0.045
+  },
+  "arsenal-kyiv-vorskla": {
+   "method": "pnlcalib",
+   "playersExcluded": false,
+   "sampledFrames": 14,
+   "acceptedShare": 0.0,
+   "analysedFrames": 14,
+   "scoredFrames": 0,
+   "medianAlignment": null,
+   "medianPrecision": null,
+   "medianRecall": null,
+   "falseAcceptedShare": null
+  }
+ },
+ "integration": {
+  "video": "samsunspor-altinordu-2023",
+  "videoSha256": "d0deee315c00843d58106be27eafb3e22d9448f4b80f300234798262d991baf3",
+  "command": "python -m football_analysis analyse <vidéo> --calibration pnlcalib --pnlcalib-dir <dossier> --teams couleur",
+  "code": "0365bb8",
+  "analysedFrames": 447,
+  "published": {
+   "medianAlignment": 0.206,
+   "acceptedShare": 1.0,
+   "falseAcceptedShare": 1.0,
+   "implausibleSpeedShare": 0.05,
+   "medianTrackSeconds": 2.07,
+   "knownTeamShare": 0.991,
+   "tracksByTeam": {
+    "0": 80,
+    "1": 15,
+    "None": 11
+   }
+  },
+  "new": {
+   "medianAlignment": 0.698,
+   "acceptedShare": 1.0,
+   "falseAcceptedShare": 0.0,
+   "calibrationMetrics": {
+    "source": "pnlcalib",
+    "calibratedShare": 1.0,
+    "rejectedMeasurementShare": 0.0,
+    "medianAlignment": 0.652,
+    "p10Alignment": 0.612
+   },
+   "implausibleSpeedShare": 0.022,
+   "outsidePitchShare": 0.015,
+   "medianTrackSeconds": 2.07,
+   "knownTeamShare": 0.853,
+   "tracksByTeam": {
+    "0": 47,
+    "1": 40,
+    "None": 23
+   }
+  },
+  "resources": {
+   "processingSeconds": 572,
+   "wallSeconds": 583,
+   "gpuPeakGiB": 2.2,
+   "note": "première analyse complète (91a2c43, mêmes calibration et suivi), seule sur la machine ; la seconde (0365bb8) a tourné en même temps que les tests : 686 s au mur, non représentatif"
+  },
+  "teamCheck": {
+   "verdict": "wrong",
+   "note": "Planche d'une vignette par trajectoire suivie au moins 8 images : les neuf trajectoires d'arbitres en cyan sont sans équipe et les deux équipes sont séparées (39 trajectoires en blanc, 30 en noir et rouge), mais 9 non-joueurs sont rangés dans une équipe : ramasseurs de balles assis au bord du terrain et encadrement (7 avec les noir et rouge, 2 en chasuble avec les blancs) ; quelques vignettes montrent deux joueurs superposés. Contrôle fait par l'assistant IA, sans revue humaine."
+  },
+  "decision": "non remplacée : le critère des équipes (aucun non-joueur dans une équipe) n'est pas atteint"
+ },
+ "teamsColour": {
+  "protocol": "suivis v4 figés des huit vidéos annotées, segments 10 s, référence 30 s, mode « couleur » ; analysis/validation/validate_chunked_teams.py --teams couleur",
+  "code": "0365bb8",
+  "annotationsSha256": "836d3b4ebe67b5133417c87ba60a64248eb8234decfd649866c76049fec098fa",
+  "totals": {
+   "couleur": {
+    "correct": 435,
+    "wrong": 0,
+    "unknown": 11
+   },
+   "siglip2026-11-26": {
+    "correct": 444,
+    "wrong": 0,
+    "unknown": 2
+   }
+  },
+  "strictPerClipGateFailures": [
+   "roboflow-dfl-08fd33_0"
+  ],
+  "videos": [
+   {
+    "name": "roboflow-dfl-2e57b9_0",
+    "sourceSha256": "7788719b32b944e42d8f1024fb4802f681bc2053d6301218a5bff6705b549f96",
+    "couleur": {
+     "correct": 59,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "roboflow-dfl-2e57b9_0-720p30",
+    "sourceSha256": "b260692f030cf1a27ef4a7792af6fa10dc85bc885670eada969f0c9354290e78",
+    "couleur": {
+     "correct": 58,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "test-vfr-2e57b9",
+    "sourceSha256": "8467131f8f51f103e2593958fd2fb55504fad34758e790bde135f71221d18a08",
+    "couleur": {
+     "correct": 39,
+     "wrong": 0,
+     "unknown": 2
+    }
+   },
+   {
+    "name": "montage-coupures-2e57b9",
+    "sourceSha256": "060446fcad6885348398dd95a1b8486c270234335dae3bf2026b93e141d100b6",
+    "couleur": {
+     "correct": 51,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "roboflow-dfl-573e61_0",
+    "sourceSha256": "ed1038048d56e86c2eac93394344aadcd45df26a01e158c5dd55cd6409104685",
+    "couleur": {
+     "correct": 61,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "roboflow-dfl-0bfacc_0",
+    "sourceSha256": "43d342c78fbb40e522f48ab378fbee83b5b880d35c056836e0d493ec2b15ee51",
+    "couleur": {
+     "correct": 58,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "roboflow-dfl-121364_0",
+    "sourceSha256": "4f3ef60e27f925f2462b725c85fc30e983e27345ce52dad158148e265011f842",
+    "couleur": {
+     "correct": 59,
+     "wrong": 0,
+     "unknown": 0
+    }
+   },
+   {
+    "name": "roboflow-dfl-08fd33_0",
+    "sourceSha256": "07886454cec2e859edb69b1bef5a3013fed54b887d9b8c5d563619bb511c1766",
+    "couleur": {
+     "correct": 50,
+     "wrong": 0,
+     "unknown": 9
+    }
+   }
+  ],
+  "decision": "SigLIP reste le défaut ; le mode couleur est une option choisie par vidéo"
+ }
+}

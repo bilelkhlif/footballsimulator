@@ -1212,13 +1212,17 @@ class MatchVisualizer {
       ['Calibration réussie', `${formatShare(calibration.calibratedShare)} des images`],
       ["Erreur d'ajustement", synthetic ? notApplicable
         : `${formatNumber(calibration.medianFitErrorPx)} px, ${formatNumber(calibration.medianFitErrorM, 2)} m (médianes, optimistes)`],
-      ['Erreur hors échantillon', synthetic ? notApplicable
+      ['Erreur hors échantillon', synthetic ? notApplicable : calibration.source === 'pnlcalib'
+        ? 'sans objet : la calibration par PnLCalib est jugée sur l\'alignement des lignes (voir son origine)'
         : `${formatNumber(calibration.medianHoldoutErrorPx)} px, ${formatNumber(calibration.medianHoldoutErrorM, 2)} m `
         + `(médianes ; 90 % sous ${formatNumber(calibration.p90HoldoutErrorM, 2)} m), sur les repères du terrain`],
       ...(this.calibrationCheck ? [['Contrôle visuel de la calibration',
         `${VERDICT_LABELS[this.calibrationCheck.verdict] ?? this.calibrationCheck.verdict}. ${this.calibrationCheck.note}`]] : []),
       ['Origine de la calibration', synthetic ? notApplicable : calibration.source === 'reference'
         ? 'référence annotée à la main, suivie par le mouvement de la caméra'
+        : calibration.source === 'pnlcalib'
+          ? `points et lignes (PnLCalib), chaque image contrôlée sur les lignes visibles : alignement médian `
+            + `${formatShare(calibration.medianAlignment)}, un dixième des images sous ${formatShare(calibration.p10Alignment)}`
         : calibration.rejectedMeasurementShare === undefined ? 'points clés, image par image'
           : `points clés stabilisés dans le temps (${formatShare(calibration.rejectedMeasurementShare)} des mesures écartées)`],
       ['Positions sur le terrain', this.#positionsMasked() ? 'masquées : calibration rejetée' : formatShare(positions.placedShare)],
