@@ -208,6 +208,8 @@ export class PlayerFactory {
     // Numéro dans le dos (phase 5) : un plan partagé, une texture par équipe et par numéro.
     this.shirtNumberGeometry = createShirtNumberGeometry(height);
 
+    // Tenue : blanc, la couleur du maillot vient de chaque instance ; nuances portées par les sommets.
+    this.kitMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0, vertexColors: true });
     this.bodyMaterials = new Map();
     this.labelMaterials = new Map();
     this.shirtNumberMaterials = new Map();
@@ -278,7 +280,7 @@ export class PlayerFactory {
     if (!this.bodyMaterials.has(team.id)) {
       // Blanc : la couleur du maillot est celle de chaque instance (TeamMeshes.setKitColors), ce qui
       // donne au gardien un maillot distinct dans le même appel de dessin.
-      this.bodyMaterials.set(team.id, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0, vertexColors: true }));
+      this.bodyMaterials.set(team.id, this.kitMaterial.clone());
     }
     return this.bodyMaterials.get(team.id);
   }
@@ -375,11 +377,11 @@ export class PlayerFactory {
       parts: [
         [this.baseGeometry, this.getBodyMaterial(team), true],
         [this.markerGeometry, this.markerMaterial, false],
-        [this.bodyGeometry, this.getBodyMaterial(team), true],
+        [this.bodyGeometry, this.getBodyMaterial(team), true, { kit: true }],
         [this.skinGeometry, this.skinMaterial, false, { skin: true }],
         // Une coupe par maillage : chaque joueur n'est visible que dans celui de sa coupe.
         ...HAIR_STYLE_IDS.map((style) => [this.hairGeometries[style], this.hairMaterial, false, { hair: style }]),
-        [this.bootsGeometry, this.bootsMaterial, false],
+        [this.bootsGeometry, this.bootsMaterial, false, { boots: true }],
       ],
     });
   }
@@ -406,16 +408,26 @@ export class TeamMeshes {
   #hairStyles;
   /** Maillages de la peau (teint de chaque joueur). */
   #skinMeshes;
+  /** Maillages du corps : tout, sauf le socle et la flèche. */
+  #bodyMeshes;
+  /** Maillage de la tenue. */
+  #kitMesh;
+  /** Joueurs dont le corps est dessiné ailleurs (animation), par indice d'instance. */
+  #detached = new Set();
+  /** Apparence rendue par lookOf, réutilisée : aucune allocation par image. */
+  #look = { kit: new THREE.Color(), skin: new THREE.Color(), hairColor: new THREE.Color(), hair: '' };
 
   /**
    * @param {object} options
    * @param {{id: string}} options.team
    * @param {THREE.Object3D[]} options.players joueurs de l'équipe
-   * @param {Array<[THREE.BufferGeometry, THREE.Material, boolean?, {hair?: string, skin?: boolean}?]>} options.parts
+   * @param {Array<[THREE.BufferGeometry, THREE.Material, boolean?,
+   *   {hair?: string, skin?: boolean, kit?: boolean, boots?: boolean}?]>} options.parts
    *   géométrie et matériau de chaque partie du pion, partagés avec la fabrique ; vrai si la partie
    *   prend la couleur du maillot (socle et tenue), faux sinon ; enfin, son rôle dans l'apparence :
    *   `hair`, l'identifiant d'une coupe (seuls les joueurs de cette coupe y sont visibles) ; `skin`,
-   *   la peau (teint de chaque joueur)
+   *   la peau (teint de chaque joueur) ; `kit` et `boots`, la tenue et les chaussures. Les parties
+   *   qui ont un rôle forment le corps, que detach retire ; socle et flèche restent
    * @responsable Bilel Khlif
    * @date 2026-11-16
    * @role Scène 3D — joueurs (instanciation)
@@ -438,6 +450,8 @@ export class TeamMeshes {
       .map((mesh, index) => ({ mesh, style: parts[index][3]?.hair ?? null }))
       .filter(({ style }) => style !== null);
     this.#skinMeshes = this.#meshes.filter((mesh, index) => parts[index][3]?.skin === true);
+    this.#bodyMeshes = this.#meshes.filter((mesh, index) => parts[index][3]);
+    this.#kitMesh = this.#meshes.find((mesh, index) => parts[index][3]?.kit === true);
     this.#hairStyles = players.map(() => DEFAULT_APPEARANCE.hair);
     this.#written = new Float64Array(players.length * 4).fill(Number.NaN);
     // Couleurs d'instance créées avant le premier rendu : le matériau les prend en compte dès sa
@@ -518,6 +532,57 @@ export class TeamMeshes {
   }
 
   /**
+   * Retire le corps d'un joueur des pions, le temps qu'un corps articulé le remplace (socle et
+   * flèche restent).
+   * @param {number} number numéro du joueur
+   * @returns {boolean} faux si aucun joueur de l'équipe ne porte ce numéro
+   * @responsable Iyed Rachdi
+   * @date 2026-12-01
+   * @role Scène 3D — joueurs (instanciation)
+   */
+  detach(number) {
+    const index = this.#players.findIndex((player) => player.userData.number === number);
+    if (index < 0) {
+      return false;
+    }
+    this.#detached.add(index);
+    this.#written[index * 4] = Number.NaN;
+    return true;
+  }
+
+  /**
+   * Rend son corps à un joueur retiré par detach.
+   * @param {number} number numéro du joueur
+   * @returns {boolean} faux si ce joueur n'était pas retiré
+   * @responsable Iyed Rachdi
+   * @date 2026-12-01
+   * @role Scène 3D — joueurs (instanciation)
+   */
+  attach(number) {
+    const index = this.#players.findIndex((player) => player.userData.number === number);
+    this.#written[index * 4] = Number.NaN;
+    return this.#detached.delete(index);
+  }
+
+  /**
+   * Couleurs et coupe d'un joueur, telles que ses pions les montrent.
+   * @param {number} number numéro du joueur
+   * @returns {{kit: THREE.Color, skin: THREE.Color, hairColor: THREE.Color, hair: string}} objet
+   *   réutilisé à chaque appel
+   * @responsable Iyed Rachdi
+   * @date 2026-12-01
+   * @role Scène 3D — joueurs (instanciation)
+   */
+  lookOf(number) {
+    const index = this.#players.findIndex((player) => player.userData.number === number);
+    this.#kitMesh.getColorAt(index, this.#look.kit);
+    this.#skinMeshes[0].getColorAt(index, this.#look.skin);
+    this.#hairMeshes[0].mesh.getColorAt(index, this.#look.hairColor);
+    this.#look.hair = this.#hairStyles[index];
+    return this.#look;
+  }
+
+  /**
    * Force la réécriture de toutes les instances à la prochaine image (après qu'un autre module les
    * a modifiées, comme le point de vue qui masque un joueur).
    * @responsable Iyed Rachdi
@@ -572,6 +637,11 @@ export class TeamMeshes {
         const { mesh, style } = this.#hairMeshes[hair];
         if (style !== this.#hairStyles[index]) {
           mesh.setMatrixAt(index, HIDDEN_INSTANCE);
+        }
+      }
+      if (this.#detached.has(index)) {
+        for (let part = 0; part < this.#bodyMeshes.length; part += 1) {
+          this.#bodyMeshes[part].setMatrixAt(index, HIDDEN_INSTANCE);
         }
       }
       changed = true;

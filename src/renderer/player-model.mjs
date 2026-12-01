@@ -11,6 +11,8 @@
  * - `skin` : tête, cou, bras, mains et genoux, au teint du joueur ;
  * - `hair` : la coupe du joueur ;
  * - `boots` : chaussures et semelles.
+ * Chaque sommet est aussi rattaché aux os d'un squelette (src/renderer/player-rig.mjs), dont seul le
+ * joueur animé se sert.
  * Une couleur par sommet nuance une matière sans appel de dessin de plus : short un peu plus
  * sombre que le maillot, ourlets, semelles. Elle multiplie la couleur de l'instance.
  * Chaque géométrie est dessinée par un maillage instancié par équipe (src/renderer/players.mjs) : 22 joueurs
@@ -24,6 +26,7 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import * as THREE from 'three';
+import { attachToBones } from './player-rig.mjs';
 
 /** Couleurs communes à tous les joueurs (sRGB). */
 export const FOOTBALLER_COLORS = Object.freeze({
@@ -238,8 +241,8 @@ function loft(H, sections, { segments = 12, steps = 1, shade = SHADE.plain, axis
 }
 
 /**
- * Réunit plusieurs géométries indexées en une seule (positions, normales et nuances), pour un seul
- * maillage. Les géométries d'origine sont libérées. Une partie sans nuance est unie.
+ * Réunit plusieurs géométries indexées en une seule (positions, normales, nuances et, si toutes en
+ * ont, poids de peau), pour un seul maillage. Les géométries d'origine sont libérées. Une partie sans nuance est unie.
  * @param {THREE.BufferGeometry[]} parts
  * @returns {THREE.BufferGeometry}
  * @responsable Iyed Rachdi
@@ -251,6 +254,9 @@ export function mergeParts(parts) {
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3).fill(SHADE.plain);
+  const skinned = parts.every((part) => part.attributes.skinIndex);
+  const skinIndices = new Uint16Array(skinned ? count * 4 : 0);
+  const skinWeights = new Float32Array(skinned ? count * 4 : 0);
   const triangles = [];
   let offset = 0;
   for (const part of parts) {
@@ -258,6 +264,10 @@ export function mergeParts(parts) {
     normals.set(part.attributes.normal.array, offset * 3);
     if (part.attributes.color) {
       colors.set(part.attributes.color.array, offset * 3);
+    }
+    if (skinned) {
+      skinIndices.set(part.attributes.skinIndex.array, offset * 4);
+      skinWeights.set(part.attributes.skinWeight.array, offset * 4);
     }
     for (const vertex of part.index.array) {
       triangles.push(offset + vertex);
@@ -269,6 +279,10 @@ export function mergeParts(parts) {
   merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
   merged.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  if (skinned) {
+    merged.setAttribute('skinIndex', new THREE.BufferAttribute(skinIndices, 4));
+    merged.setAttribute('skinWeight', new THREE.BufferAttribute(skinWeights, 4));
+  }
   merged.setIndex(triangles);
   merged.computeBoundingBox();
   merged.computeBoundingSphere();
@@ -290,6 +304,21 @@ function stand(geometry, H) {
   geometry.scale(scale, scale, scale);
   geometry.translate(0, SOLE_LEVEL * H, 0);
   return geometry;
+}
+
+/**
+ * Place d'un point du corps une fois le joueur posé sur son socle (voir stand).
+ * @param {THREE.Vector3} point point du corps, en mètres de la maquette ; modifié
+ * @param {number} H hauteur du pion
+ * @returns {THREE.Vector3} le même point
+ * @responsable Iyed Rachdi
+ * @date 2026-12-01
+ * @role Scène 3D — modèle du footballeur
+ */
+export function placeOnBase(point, H) {
+  point.multiplyScalar(1 - SOLE_LEVEL);
+  point.y += SOLE_LEVEL * H;
+  return point;
 }
 
 /**
@@ -339,16 +368,16 @@ function createHead(H) {
     return fitHead(geometry, H);
   };
   return [
-    fitHead(loft(H, [...face, ...skull], { segments: 16 }), H),
-    ear(-1),
-    ear(1),
-    loft(H, [
+    attachToBones(fitHead(loft(H, [...face, ...skull], { segments: 16 }), H), H, 'skull'),
+    attachToBones(ear(-1), H, 'skull'),
+    attachToBones(ear(1), H, 'skull'),
+    attachToBones(loft(H, [
       { y: 0.785, x: -0.013, front: 0.038, back: 0.042, side: 0.046 },
       { y: 0.815, x: -0.011, front: 0.032, back: 0.035, side: 0.036 },
       { y: 0.838, x: -0.007, front: 0.0305, back: 0.034, side: 0.0325 },
       { y: 0.862, x: -0.004, front: 0.031, back: 0.034, side: 0.033 },
       { y: 0.89, x: -0.003, front: 0.031, back: 0.034, side: 0.034 },
-    ], { segments: 12 }),
+    ], { segments: 12 }), H, 'neck'),
   ];
 }
 
@@ -401,8 +430,11 @@ function createArm(H, side) {
     { y: 0.45, x: 0.053, z: 0.146, front: 0.009, back: 0.01, side: 0.008 },
   ];
   const place = (rings) => rings.map((ring) => ({ ...ring, z: side * ring.z }));
+  // Deltoïde : caché dans la manche au repos, il arrondit l'épaule quand le bras se lève.
+  const deltoid = new THREE.SphereGeometry(0.033 * H, 8, 6);
+  deltoid.translate(-0.005 * H, 0.757 * H, side * 0.098 * H);
   return {
-    kit: [loft(H, place(sleeve), { segments: 14 }), loft(H, place(cuff), { segments: 14, shade: SHADE.trim })],
+    kit: [tint(deltoid, SHADE.plain), loft(H, place(sleeve), { segments: 14 }), loft(H, place(cuff), { segments: 14, shade: SHADE.trim })],
     skin: [
       loft(H, place(arm), { segments: 12 }),
       loft(H, place(thumb), { segments: 6 }),
@@ -515,11 +547,15 @@ export function createFootballerGeometries(height) {
     loft(H, TORSO, { segments: 22, steps: 2, reliefs: TORSO_RELIEF }),
     loft(H, collar, { segments: 16, shade: SHADE.trim }),
   ];
+  for (const part of kit) attachToBones(part, H, 'torso');
   const skin = createHead(H);
   const boots = [];
   for (const side of [-1, 1]) {
     const arm = createArm(H, side);
     const leg = createLeg(H, side);
+    for (const part of [...arm.kit, ...arm.skin]) attachToBones(part, H, 'arm', side);
+    for (const part of [...leg.kit, ...leg.skin]) attachToBones(part, H, 'leg', side);
+    for (const part of leg.boots) attachToBones(part, H, 'foot', side);
     kit.push(...arm.kit, ...leg.kit);
     skin.push(...arm.skin, ...leg.skin);
     boots.push(...leg.boots);
@@ -583,7 +619,7 @@ export function createShirtNumberGeometry(height) {
     position.setXYZ(vertex, -(backDepth(y, z) + SHIRT_NUMBER.gap) * H, y * H, z * H);
   }
   geometry.computeVertexNormals();
-  return stand(geometry, H);
+  return stand(attachToBones(geometry, H, 'torso'), H);
 }
 
 /**

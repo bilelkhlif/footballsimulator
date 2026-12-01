@@ -87,6 +87,66 @@ async function testSelectedPlayerActions(browser, url, record) {
 }
 
 /**
+ * Échauffement du joueur touché : le corps articulé remplace le pion, saute, garde sa place et la
+ * tactique ; désélectionné, il revient au repos et le pion reprend sa place. Avec
+ * prefers-reduced-motion, rien ne bouge.
+ * @param {import('playwright-core').Browser} browser
+ * @param {string} url
+ * @param {(name: string, status: string, detail?: string) => void} record
+ * @responsable Iyed Rachdi
+ * @date 2026-12-01
+ * @role Tests de bout en bout — animation du joueur sélectionné
+ */
+async function testSelectedPlayerAnimation(browser, url, record) {
+  const name = 'Joueur sélectionné : il s\'échauffe sur place, puis revient au repos ; immobile si moins d\'animations';
+  const problems = [];
+  const errors = [];
+  let highest = 0;
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const context = await browser.newContext({ ...DESKTOP, reducedMotion });
+    try {
+      await context.addInitScript(skipOnboarding);
+      await context.addInitScript(installAimTools);
+      const page = await context.newPage();
+      page.on('pageerror', (error) => errors.push(error.message));
+      page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+      await page.goto(`${url}?debug`, { waitUntil: 'load' });
+      await page.waitForSelector('body.is-ready', { timeout: 20000 });
+      const before = await page.evaluate(() => JSON.stringify(window.__footballSimulator.board.snapshot()));
+      const target = await page.evaluate(() => window.__aim.player('blue'));
+      await page.mouse.click(target.x, target.y);
+      const active = () => page.evaluate(() => window.__footballSimulator.playerAnimation.active.length);
+      if (reducedMotion === 'reduce') {
+        if (await active() !== 0) problems.push('animation malgré prefers-reduced-motion');
+        continue;
+      }
+      if (await active() !== 1) problems.push('aucun corps articulé après le clic');
+      // Hauteur du bassin, image par image, pendant le saut.
+      highest = await page.evaluate(async () => {
+        const [{ figure }] = window.__footballSimulator.playerAnimation.active;
+        const rest = 0.5;
+        let top = 0;
+        const start = performance.now();
+        while (performance.now() - start < 2500) {
+          top = Math.max(top, figure.bone('pelvis').position.y - rest);
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+        }
+        return top;
+      });
+      if (highest < 0.05) problems.push(`pas de saut (${highest.toFixed(3)})`);
+      await page.evaluate(() => window.__footballSimulator.interaction.cancel());
+      await page.waitForFunction(() => window.__footballSimulator.playerAnimation.active.length === 0, null, { timeout: 5000 })
+        .catch(() => problems.push('pas de retour au repos'));
+      if (await page.evaluate(() => JSON.stringify(window.__footballSimulator.board.snapshot())) !== before) problems.push('tactique modifiée');
+    } finally {
+      await context.close();
+    }
+  }
+  problems.push(...errors);
+  record(name, problems.length ? 'échec' : 'réussi', problems.join(' ; ') || `bassin monté de ${(highest * 100).toFixed(0)} % de la taille`);
+}
+
+/**
  * Parcours des actions du joueur sélectionné.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
@@ -98,4 +158,5 @@ async function testSelectedPlayerActions(browser, url, record) {
  */
 export async function runSelectedPlayerTests(browser, url, record) {
   await testSelectedPlayerActions(browser, url, record);
+  await testSelectedPlayerAnimation(browser, url, record);
 }

@@ -12,9 +12,12 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | [`scene.mjs`](scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. |
 | [`render-loop.mjs`](render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. |
 | [`render-suspension.mjs`](render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. |
-| [`pitch.mjs`](pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts. |
+| [`pitch.mjs`](pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts, drapeaux de corner. |
 | [`players.mjs`](players.mjs) | Fabrique des joueurs (patron Factory) et maillages instanciés de chaque équipe. |
 | [`player-model.mjs`](player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. |
+| [`player-rig.mjs`](player-rig.mjs) | Squelette du footballeur : poids de peau de chaque sommet, mise en pose, cinématique inverse des jambes et des bras levés. |
+| [`player-figure.mjs`](player-figure.mjs) | Corps articulé d'un joueur, superposé exactement à son pion au repos. |
+| [`selected-player-animation.mjs`](selected-player-animation.mjs) | Anime le joueur sélectionné (observateur de l'interaction) : échange du pion et du corps articulé, retour au repos. |
 | [`player-appearance-view.mjs`](player-appearance-view.mjs) | Applique coupe, couleur des cheveux et teint aux joueurs en 3D, aperçu compris. |
 | [`team.mjs`](team.mjs) | Composition d'une équipe : 11 joueurs placés selon la formation, poste de chaque numéro. |
 | [`ball.mjs`](ball.mjs) | Ballon et sa zone de sélection invisible. |

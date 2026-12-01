@@ -99,7 +99,10 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | [`render-suspension.mjs`](../src/renderer/render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. | `render-suspension.test.mjs` |
 | [`pitch.mjs`](../src/renderer/pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts, drapeaux de corner. | `pitch.test.mjs` |
 | [`players.mjs`](../src/renderer/players.mjs) | Fabrique des joueurs (patron Factory) et maillages instanciés de chaque équipe. | `player-appearance.test.mjs`, `team-identity.test.mjs`, `team-meshes.test.mjs` |
-| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-appearance.test.mjs` |
+| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-model.test.mjs`, `player-appearance.test.mjs` |
+| [`player-rig.mjs`](../src/renderer/player-rig.mjs) | Squelette du footballeur : poids de peau de chaque sommet, mise en pose, cinématique inverse des jambes et des bras levés. | `player-animation.test.mjs` |
+| [`player-figure.mjs`](../src/renderer/player-figure.mjs) | Corps articulé d'un joueur, superposé exactement à son pion au repos. | `player-animation.test.mjs` |
+| [`selected-player-animation.mjs`](../src/renderer/selected-player-animation.mjs) | Anime le joueur sélectionné (observateur de l'interaction) : échange du pion et du corps articulé, retour au repos. | `player-animation.test.mjs` |
 | [`player-appearance-view.mjs`](../src/renderer/player-appearance-view.mjs) | Applique coupe, couleur des cheveux et teint aux joueurs en 3D, aperçu compris. | — |
 | [`team.mjs`](../src/renderer/team.mjs) | Composition d'une équipe : 11 joueurs placés selon la formation, poste de chaque numéro. | `team-identity.test.mjs`, `team-meshes.test.mjs` |
 | [`ball.mjs`](../src/renderer/ball.mjs) | Ballon et sa zone de sélection invisible. | — |
@@ -145,6 +148,7 @@ Séquence animée image clé par image clé, et déplacement des joueurs lors d'
 | [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs) | Images clés de la séquence animée (sujet Observer), 12 au plus. | `marking.test.mjs`, `player-appearance.test.mjs`, `render-suspension.test.mjs` |
 | [`sequence-player.mjs`](../src/animation/sequence-player.mjs) | Lecture de la séquence : interpolation, pause, vitesse, arrêt à tout changement. | `sequence.test.mjs` |
 | [`formation-transition.mjs`](../src/animation/formation-transition.mjs) | Places cibles d'une formation et déplacement des joueurs, image par image. | `formation-transition.test.mjs` |
+| [`player-warmup.mjs`](../src/animation/player-warmup.mjs) | Échauffement du joueur sélectionné : saut balistique, flexion, étirement, respiration ; sans three.js. | `player-animation.test.mjs` |
 
 ### Situations de jeu — [`src/scenarios/`](../src/scenarios/)
 

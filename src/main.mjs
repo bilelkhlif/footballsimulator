@@ -25,6 +25,7 @@
 import { Raycaster, TOUCH } from 'three';
 import { createSceneContext } from './renderer/scene.mjs';
 import { createPitch } from './renderer/pitch.mjs';
+import { SelectedPlayerAnimation } from './renderer/selected-player-animation.mjs';
 import { PlayerFactory } from './renderer/players.mjs';
 import { createTeam } from './renderer/team.mjs';
 import { createBall } from './renderer/ball.mjs';
@@ -275,6 +276,9 @@ async function init() {
   // Interaction tactique (sprint 5) : un seul rayon, orienté par la souris, le doigt ou l'AR.
   const interaction = new TacticalInteraction({ board, history, pitchGroup, getHitboxes: () => tacticalView.hitboxes });
   tacticalView.bindInteraction(interaction);
+  // Le joueur touché s'échauffe (affichage seulement), sauf si l'utilisateur demande moins d'animations.
+  const playerAnimation = new SelectedPlayerAnimation({ pitchGroup, playerFactory, teamMeshes: teamMeshesById, enabled: !reduceMotion });
+  playerAnimation.follow(interaction, (selection) => tacticalView.objectFor(selection));
   // Zones surlignées (phase 6) : rectangles du tableau et aperçu du tracé en cours.
   const zoneLayer = new ZoneLayer({ pitchGroup, board, interaction });
   const raycaster = new Raycaster();
@@ -546,6 +550,8 @@ async function init() {
     tacticalView,
     zoneLayer,
     markingLayer,
+    // Avant les pions : il leur retire et leur rend le corps du joueur animé.
+    playerAnimation,
     ...teamMeshes,
     // Après les pions : le point de vue masque l'instance du joueur regardé et place sa caméra.
     pointOfView,
@@ -587,7 +593,7 @@ async function init() {
   return {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
     sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer,
-    pointOfView, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension,
+    pointOfView, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, playerAnimation,
     get diagnostics() { return diagnostics; },
   };
 }
@@ -976,7 +982,7 @@ async function start() {
   }
   const {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
-    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView,
+    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView, playerAnimation,
   } = context;
   emulator?.setRenderer(sceneContext.renderer);
   const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation });
@@ -1003,6 +1009,7 @@ async function start() {
     zoneLayer,
     presentation,
     renderSuspension,
+    playerAnimation,
     pointOfView,
     xrDevice: emulator?.xrDevice ?? null,
     get placement() {
