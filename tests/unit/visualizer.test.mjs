@@ -14,10 +14,36 @@ import { getHealth, listAnalyses, waitForAnalysis } from '../../src/visualizer/a
 import { applyHomography, AutoPlacer, candidateRects, overlapArea, pitchCoverage, scoreRegions } from '../../src/visualizer/auto-placement.mjs';
 import { describeCalibration, describeIdentityCheck, describeIdentityValues, formatShare, formatTime } from '../../src/visualizer/format.mjs';
 import { clampRect } from '../../src/visualizer/overlay-frame.mjs';
-import { pitchToScene, poolKey } from '../../src/visualizer/overlay-pitch.mjs';
+import { pitchToScene, poolKey, settleLostDeviceScopes } from '../../src/visualizer/overlay-pitch.mjs';
 import { TrackingStore } from '../../src/visualizer/tracking-store.mjs';
 import { accentOnWhite, annotationColor, boxToDisplay, containRect, readableText, VideoAnnotations } from '../../src/visualizer/video-annotations.mjs';
 import { PITCH_SCALE } from '../../src/config.mjs';
+
+test('une portée interrompue par Chrome attend la perte effective du périphérique', async () => {
+  let lose;
+  const lost = new Promise((resolve) => { lose = resolve; });
+  const device = {
+    lost,
+    popErrorScope: () => Promise.reject(new DOMException('Instance dropped in popErrorScope', 'OperationError')),
+  };
+  settleLostDeviceScopes(device);
+  const result = device.popErrorScope();
+  const stillPending = new Promise((resolve) => setImmediate(resolve, 'en attente'));
+  assert.equal(await Promise.race([result, stillPending]), 'en attente');
+  lose({ reason: 'unknown' });
+  assert.equal(await result, null);
+});
+
+test('la récupération transmet les résultats de validation et les autres erreurs WebGPU', async () => {
+  const validation = new Error('erreur de validation');
+  const unexpected = new DOMException('aucune portée ouverte', 'OperationError');
+  const device = { popErrorScope: () => Promise.resolve(validation) };
+  settleLostDeviceScopes(device);
+  assert.equal(await device.popErrorScope(), validation);
+  const rejected = { popErrorScope: () => Promise.reject(unexpected) };
+  settleLostDeviceScopes(rejected);
+  await assert.rejects(rejected.popErrorScope(), (error) => error === unexpected);
+});
 
 const CALIBRATED = { status: 'ok', keypoints: 9, inliers: 8, fitErrorPx: 2.4, fitErrorM: 0.31, holdoutErrorPx: 3.6, holdoutErrorM: 0.52, homography: [1, 0, 0, 0, 1, 0, 0, 0, 1] };
 

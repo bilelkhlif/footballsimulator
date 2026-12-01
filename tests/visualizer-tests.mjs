@@ -477,6 +477,7 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
       Math.abs(resized.width - (moved.panel.width + 60)) < 2 && Math.abs(canvasSize.width - resized.width) < 3 ? 'ok' : 'échec',
       `${Math.round(moved.panel.width)} → ${Math.round(resized.width)} px, canvas ${canvasSize.width} px`);
 
+    await page.click('#pitch-tools-toggle');
     await page.click('#toggle-lock');
     const lockedBar = await page.locator('#pitch-panel-bar .vz-panel-title').boundingBox();
     await page.mouse.move(lockedBar.x + 5, lockedBar.y + 5);
@@ -485,6 +486,7 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
     await page.mouse.up();
     const locked = (await page.evaluate(() => window.__matchVisualizer.snapshot())).panel;
     record('Visualiseur : panneau verrouillé, immobile', Math.abs(locked.x - resized.x) < 1 ? 'ok' : 'échec');
+    await page.click('#pitch-tools-toggle');
     await page.click('#toggle-lock');
 
     await page.click('#pitch-minimise');
@@ -511,6 +513,7 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
       const sy = content.height / store.source.height;
       return { x: content.x + b[0] * sx, y: content.y + b[1] * sy, width: (b[2] - b[0]) * sx, height: (b[3] - b[1]) * sy };
     }, twelve.box);
+    await page.click('#pitch-tools-toggle');
     await page.click('#toggle-auto');
     await seekToFrame(page, 31);
     await page.waitForTimeout(700);

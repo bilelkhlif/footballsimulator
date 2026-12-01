@@ -40,6 +40,9 @@ const PANEL_WIDTH_SHARE = 0.34;
 const PANEL_ASPECT = 1.55;
 /** Au-delà de ce rapport, la vidéo utilise toute la ligne pour garder les joueurs lisibles. */
 const PANORAMIC_ASPECT = 2.4;
+/** Un appel natif requestAdapter/requestDevice n'est pas annulable : un seul appel de secours peut le dépasser. */
+const MAX_PENDING_GPU_ATTEMPTS = 2;
+const GPU_ATTEMPT_TIMEOUT_MS = 10000;
 
 /** Rôles, en clair. */
 const ROLE_LABELS = Object.freeze({ player: 'Joueur', goalkeeper: 'Gardien', referee: 'Arbitre' });
@@ -127,8 +130,13 @@ class MatchVisualizer {
     this.pitchDock = byId('pitch-dock');
     this.store = null;
     this.overlay = null;
-    /** Vrai après la perte du périphérique WebGPU : terrain 3D arrêté jusqu'au rechargement. */
+    /** Vrai après la perte du GPU, jusqu'à la création d'une nouvelle vue utilisable. */
     this.gpuLost = false;
+    this.gpuState = 'initializing';
+    this.overlayAttempt = null;
+    this.pendingOverlayAttempts = new Set();
+    this.overlayView = null;
+    this.automaticRecoveryUsed = false;
     /** Vidéo déjà rechargée après une erreur de décodage (une seule fois par vidéo). */
     this.videoRecovery = null;
     /** Révision du chargement média : invalide une restauration après fermeture, même si l'URL revient. */
@@ -176,15 +184,8 @@ class MatchVisualizer {
     layoutObserver.observe(this.stage);
     layoutObserver.observe(this.pitchDock);
     const pitchView = byId('pitch-view');
-    try {
-      this.overlay = await OverlayPitch.create(pitchView, (id) => this.select(id));
-      new ResizeObserver(() => this.overlay?.resize(pitchView.clientWidth, pitchView.clientHeight)).observe(pitchView);
-      this.overlay.renderer.onDeviceLost = (info) => this.#stopOverlay(info);
-    } catch (error) {
-      pitchView.textContent = 'Le terrain 3D a besoin de WebGPU, absent ou inutilisable dans ce navigateur : '
-        + 'ouvrez la page dans Chrome ou Edge à jour.';
-      console.error(error);
-    }
+    new ResizeObserver(() => this.overlay?.resize(pitchView.clientWidth, pitchView.clientHeight)).observe(pitchView);
+    void this.#startOverlay();
     this.#watchFrames();
     requestAnimationFrame(() => this.#loop());
     await this.#initialMode();
@@ -954,20 +955,127 @@ class MatchVisualizer {
   }
 
   /**
-   * Périphérique WebGPU perdu (pilote du GPU réinitialisé, processus GPU du navigateur redémarré).
-   * Comme l'application AR (src/main.mjs), le terrain 3D s'arrête avec un message ; il revient au
-   * rechargement de la page. La vidéo, ses annotations et la sélection restent utilisables.
+   * Affiche l'état du terrain dans son panneau, sans remplacer ni arrêter le lecteur vidéo.
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — état et action de récupération WebGPU
+   */
+  #showGpuStatus(text, retry = false) {
+    const target = byId('pitch-view');
+    const wrapper = document.createElement('div');
+    wrapper.className = 'vz-gpu-state';
+    const status = document.createElement('div');
+    status.setAttribute('role', 'status');
+    status.textContent = text;
+    wrapper.append(status);
+    if (retry) {
+      const button = document.createElement('button');
+      button.id = 'pitch-retry';
+      button.type = 'button';
+      button.className = 'vz-button';
+      button.textContent = 'Réessayer le rendu 3D';
+      button.disabled = this.pendingOverlayAttempts.size >= MAX_PENDING_GPU_ATTEMPTS;
+      button.addEventListener('click', () => void this.#startOverlay(true), { once: true });
+      wrapper.append(button);
+    }
+    target.replaceChildren(wrapper);
+  }
+
+  /**
+   * Lance un seul initialiseur WebGPU. Une réponse trop tardive est libérée, sans réactiver la vue.
+   * @param {boolean} [recovering] indique une tentative après un échec ou la perte du GPU
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — initialisation et récupération bornées du rendu
+   */
+  async #startOverlay(recovering = false) {
+    if (this.overlayAttempt || this.overlay || this.pendingOverlayAttempts.size >= MAX_PENDING_GPU_ATTEMPTS) return;
+    const attempt = {};
+    this.overlayAttempt = attempt;
+    this.pendingOverlayAttempts.add(attempt);
+    this.gpuState = recovering ? 'recovering' : 'initializing';
+    this.#showGpuStatus(recovering ? 'Restauration du terrain 3D…' : 'Chargement du terrain 3D…');
+    const timer = setTimeout(() => {
+      this.overlayAttempt = null;
+      this.gpuState = 'unavailable';
+      this.#showGpuStatus('WebGPU ne répond pas. La vidéo et les annotations restent disponibles.', true);
+    }, GPU_ATTEMPT_TIMEOUT_MS);
+    let overlay;
+    try {
+      overlay = await OverlayPitch.create(byId('pitch-view'), (id) => this.select(id), (lostOverlay, info) => {
+        if (this.overlay === lostOverlay) void this.#stopOverlay(lostOverlay, info);
+        else if (this.overlayAttempt === attempt) attempt.lost = true;
+      });
+      if (this.overlayAttempt !== attempt || attempt.lost) return;
+      overlay.setTeams(this.store?.teams ?? []);
+      if (this.overlayView) {
+        overlay.camera.position.copy(this.overlayView.position);
+        overlay.controls.target.copy(this.overlayView.target);
+        overlay.controls.update();
+      }
+      byId('pitch-view').replaceChildren(overlay.renderer.domElement);
+      overlay.startRendering();
+      this.overlay = overlay;
+      this.gpuState = 'ready';
+      this.gpuLost = false;
+    } catch (error) {
+      if (this.overlayAttempt === attempt) console.warn('Terrain 3D WebGPU indisponible :', error);
+    } finally {
+      clearTimeout(timer);
+      if (overlay && this.overlay !== overlay) await this.#disposeOverlay(overlay);
+      this.pendingOverlayAttempts.delete(attempt);
+      if (this.overlayAttempt === attempt) {
+        this.overlayAttempt = null;
+        if (!this.overlay) {
+          this.gpuState = 'unavailable';
+          this.#showGpuStatus('Terrain 3D indisponible. La vidéo et les annotations restent disponibles.', true);
+        }
+      } else if (this.gpuState === 'unavailable') {
+        const button = byId('pitch-retry');
+        if (button) button.disabled = this.pendingOverlayAttempts.size >= MAX_PENDING_GPU_ATTEMPTS;
+      }
+    }
+  }
+
+  /**
+   * Nettoie une vue devenue inutilisable, sans réintroduire une erreur non gérée dans le lecteur.
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — nettoyage après une perte WebGPU
+   */
+  async #disposeOverlay(overlay) {
+    try {
+      await overlay.dispose();
+    } catch (error) {
+      console.warn('Nettoyage du terrain 3D WebGPU incomplet :', error);
+    }
+  }
+
+  /**
+   * Retire la vue perdue, garde la vidéo et tente une restauration automatique au plus une fois.
+   * @param {OverlayPitch} overlay vue dont le périphérique a été perdu
    * @param {object} info détails donnés par three.js
    * @responsable Bilel Khlif
-   * @date 2026-11-24
-   * @role Visualiseur de match — fiabilité du terrain 3D
+   * @date 2026-12-01
+   * @role Visualiseur de match — récupération après une perte de périphérique
    */
-  #stopOverlay(info) {
-    console.error('Périphérique WebGPU perdu :', info?.message ?? info);
-    this.overlay?.renderer.setAnimationLoop(null);
+  async #stopOverlay(overlay, info) {
+    console.warn('Périphérique WebGPU perdu :', info?.message ?? info);
+    this.overlayView = { position: overlay.camera.position.clone(), target: overlay.controls.target.clone() };
     this.overlay = null;
+    this.lastUpdate = null;
     this.gpuLost = true;
-    byId('pitch-view').textContent = 'Terrain 3D arrêté : le processeur graphique a été réinitialisé ; rechargez la page.';
+    this.gpuState = 'recovering';
+    this.#showGpuStatus('Périphérique graphique perdu. La vidéo et les annotations restent disponibles.');
+    const recover = !this.automaticRecoveryUsed;
+    this.automaticRecoveryUsed = true;
+    await this.#disposeOverlay(overlay);
+    if (recover) {
+      void this.#startOverlay(true);
+    } else {
+      this.gpuState = 'unavailable';
+      this.#showGpuStatus('Périphérique graphique perdu. La vidéo et les annotations restent disponibles.', true);
+    }
   }
 
   /**
@@ -1489,6 +1597,22 @@ class MatchVisualizer {
     });
     byId('frame-previous').addEventListener('click', () => this.step(-1));
     byId('frame-next').addEventListener('click', () => this.step(1));
+    const tools = byId('pitch-tools');
+    const toolsToggle = byId('pitch-tools-toggle');
+    const setToolsOpen = (open) => {
+      tools.hidden = !open;
+      toolsToggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const { top, bottom } = toolsToggle.getBoundingClientRect();
+        const required = tools.offsetHeight + 12;
+        tools.dataset.openUp = String(window.innerHeight - bottom < required && top >= required);
+      }
+    };
+    toolsToggle.addEventListener('click', () => setToolsOpen(tools.hidden));
+    tools.addEventListener('pointerdown', (event) => event.stopPropagation());
+    document.addEventListener('pointerdown', (event) => {
+      if (!tools.hidden && !toolsToggle.contains(event.target)) setToolsOpen(false);
+    });
     const toggles = { 'toggle-auto': 'autoPlace', 'toggle-trails': 'trails', 'toggle-arrows': 'arrows', 'toggle-annotations': 'annotations' };
     for (const [id, option] of Object.entries(toggles)) {
       byId(id).addEventListener('click', (event) => {
@@ -1502,9 +1626,11 @@ class MatchVisualizer {
     }
     const placement = byId('toggle-pitch-overlay');
     placement.addEventListener('click', () => {
+      setToolsOpen(false);
       const floating = this.pitchLayout.dataset.floating !== 'true';
       this.pitchLayout.dataset.floating = String(floating);
       placement.setAttribute('aria-pressed', String(floating));
+      placement.title = floating ? 'Placer le terrain dans une zone séparée' : 'Incruster le terrain sur la vidéo';
       byId('toggle-auto').hidden = !floating;
       this.panelSized = false;
       this.placer.reset();
@@ -1519,6 +1645,7 @@ class MatchVisualizer {
     const minimise = byId('pitch-minimise');
     const restore = byId('pitch-restore');
     const setMinimized = (minimized) => {
+      setToolsOpen(false);
       this.frame.setMinimized(minimized);
       this.pitchLayout.dataset.minimized = String(minimized);
       restore.hidden = !minimized;
@@ -1532,6 +1659,12 @@ class MatchVisualizer {
       byId('toggle-auto').setAttribute('aria-pressed', 'false');
     });
     window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !tools.hidden) {
+        event.preventDefault();
+        setToolsOpen(false);
+        toolsToggle.focus({ preventScroll: true });
+        return;
+      }
       if (event.target.closest('input, select, textarea')) {
         return;
       }
@@ -1569,6 +1702,7 @@ class MatchVisualizer {
       overlay: this.lastUpdate,
       webgpu: this.overlay?.usesWebGpu ?? false,
       gpuLost: this.gpuLost,
+      gpuState: this.gpuState,
       videoError: this.video.error?.code ?? null,
       teams: this.store?.teams ?? [],
       loadedFrames: this.store?.frames.length ?? 0,

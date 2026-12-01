@@ -36,6 +36,7 @@ import { testMatchVisualizer } from './visualizer-tests.mjs';
 import { testVisualizerGpuReset, testVisualizerModes } from './visualizer-modes-tests.mjs';
 import { runVisualizerReviewTests } from './visualizer-review-tests.mjs';
 import { testRealDemo, testPublicReferenceGallery } from './visualizer-real-demo-tests.mjs';
+import { testVisualizerToolbar } from './visualizer-toolbar-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -2484,6 +2485,12 @@ async function main() {
       for (const server of [root, subPath]) server.setOverride('demo/index.json', null);
     }
     await testPublicReferenceGallery(browser, slow.url, record);
+    try {
+      const layouts = await testVisualizerToolbar(browser, subPath.url);
+      for (const layout of layouts) record(`Visualiseur : barre compacte sur ${layout}`, 'ok');
+    } catch (error) {
+      record('Visualiseur : barre compacte sur ordinateur, tablette et téléphone', 'échec', error.message);
+    }
     await testShellVersioning(browser);
     await testServiceWorkerMigration(browser);
     await testWebGpuRendering(browser, root.url);

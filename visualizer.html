@@ -36,7 +36,7 @@
 <body>
   <!-- Barre du haut : mode (démonstration ou analyse locale), état de fonctionnement, commandes du mode -->
   <header class="vz-bar">
-    <a id="back-to-board" class="vz-button vz-back" href="index.html" title="Revenir au tableau tactique">Tableau tactique</a>
+    <a id="back-to-board" class="vz-button vz-back" href="index.html" aria-label="Revenir au tableau tactique" title="Revenir au tableau tactique">Tableau tactique</a>
     <h1 class="vz-title">Visualiseur de match <span class="vz-beta" title="Fonction en version bêta">Bêta</span></h1>
     <button id="theme-toggle" class="vz-chip vz-theme" type="button" aria-label="Thème automatique ; changer">Thème : Auto</button>
     <div class="vz-modes" role="group" aria-label="Mode du visualiseur">
@@ -103,13 +103,20 @@
         <div id="pitch-panel" class="vz-panel" role="group" aria-label="Terrain 3D">
           <div id="pitch-panel-bar" class="vz-panel-bar">
             <span class="vz-panel-title">Terrain 3D</span>
-            <button id="toggle-pitch-overlay" class="vz-chip" type="button" aria-pressed="false" title="Superposer le terrain à la vidéo">Incruster</button>
-            <button id="toggle-auto" class="vz-chip" type="button" aria-pressed="true" title="Placer le terrain dans la zone la moins encombrée" hidden>Auto</button>
-            <button id="toggle-trails" class="vz-chip" type="button" aria-pressed="true" title="Traces des 4 dernières secondes">Traces</button>
-            <button id="toggle-arrows" class="vz-chip" type="button" aria-pressed="false" title="Déplacement estimé en une seconde">Flèches</button>
-            <button id="toggle-lock" class="vz-chip" type="button" aria-pressed="false" title="Verrouiller la position et la taille">Verrou</button>
-            <button id="pitch-recentre" class="vz-icon" type="button" title="Vue de départ" aria-label="Vue de départ">⟲</button>
-            <button id="pitch-minimise" class="vz-icon" type="button" title="Réduire" aria-label="Réduire le terrain 3D">–</button>
+            <button id="toggle-pitch-overlay" class="vz-icon" type="button" aria-pressed="false" aria-label="Terrain en incrustation" title="Incruster le terrain sur la vidéo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><rect x="12" y="11" width="5.5" height="4.5" rx=".75"/></svg>
+            </button>
+            <button id="pitch-minimise" class="vz-icon" type="button" title="Réduire" aria-label="Réduire le terrain 3D">−</button>
+            <button id="pitch-tools-toggle" class="vz-icon" type="button" aria-label="Options du terrain" title="Options du terrain" aria-expanded="false" aria-controls="pitch-tools">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+            <div id="pitch-tools" class="vz-panel-tools" role="group" aria-label="Options du terrain" hidden>
+              <button id="toggle-lock" type="button" aria-pressed="false">Verrouiller le panneau</button>
+              <button id="toggle-auto" type="button" aria-pressed="true" hidden>Placement automatique</button>
+              <button id="pitch-recentre" type="button">Vue de départ</button>
+              <button id="toggle-trails" type="button" aria-pressed="true" title="Traces des 4 dernières secondes">Traces</button>
+              <button id="toggle-arrows" type="button" aria-pressed="false" title="Déplacement estimé en une seconde">Flèches de déplacement</button>
+            </div>
           </div>
           <p id="pitch-mask-note" class="vz-panel-note" role="note" hidden></p>
           <div id="pitch-view" class="vz-panel-view"></div>

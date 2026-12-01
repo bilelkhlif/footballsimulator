@@ -14,6 +14,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { pitchPixels } from './iwer-webgpu-poc.mjs';
 import { testVisualizerAsyncRegressions } from './visualizer-async-regressions.mjs';
 
 const DEMO_ID = 'match-synthetique';
@@ -702,6 +703,24 @@ async function testRailEntry(browser, url, record) {
 }
 
 /**
+ * Retient ou refuse le prochain accès au GPU. Lorsqu'il est autorisé, le vrai navigateur fournit
+ * l'adaptateur et le périphérique.
+ * @responsable Bilel Khlif
+ * @date 2026-12-01
+ * @role Tests de bout en bout du visualiseur — blocage contrôlé du périphérique WebGPU
+ */
+function installGpuRecoveryGate() {
+  const request = GPU.prototype.requestAdapter;
+  const gate = window.__gpuRecoveryGate = { requests: 0, hold: false, refuse: false };
+  GPU.prototype.requestAdapter = async function gatedRequest(...args) {
+    gate.requests += 1;
+    if (gate.hold) await new Promise((resolve) => { gate.release = resolve; });
+    if (gate.refuse) return null;
+    return request.apply(this, args);
+  };
+}
+
+/**
  * Perte du processus GPU de Chrome, cause de l'échec intermittent du parcours GPU manuel : l'arrêt
  * brutal du serveur d'analyse pendant un calcul CUDA réinitialise parfois le pilote du GPU partagé.
  * Chrome perd alors son processus GPU : périphérique WebGPU perdu, décodeur vidéo déconnecté
@@ -722,18 +741,41 @@ export async function testVisualizerGpuReset(launch, url, record) {
     await context.route('http://127.0.0.1:8765/**', (route) => route.abort('connectionrefused'));
     await serveDemoVideoLikePages(context);
     await context.addInitScript(installDemoFrameReader);
+    await context.addInitScript(installGpuRecoveryGate);
     const page = await context.newPage();
     const errors = collectErrors(page);
+    const gpuWarnings = [];
+    page.on('console', (message) => {
+      if (message.type() === 'warning' && /^Terrain 3D WebGPU indisponible|^Nettoyage du terrain 3D WebGPU/.test(message.text())) {
+        gpuWarnings.push(message.text());
+      }
+    });
     const cdp = await browser.newBrowserCDPSession();
-    await step(record, 'processus GPU perdu : terrain 3D arrêté avec un message', async () => {
+    await step(record, 'processus GPU perdu : ancienne vue retirée, restauration en cours avec un message', async () => {
       await page.goto(`${url}visualizer.html?demo=${DEMO_ID}`);
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 30000 });
+      await page.waitForFunction(() => {
+        const state = window.__matchVisualizer?.snapshot();
+        return state?.window && state.webgpu;
+      }, null, { timeout: 30000 });
       const before = await seekDemo(page, 250);
+      await page.evaluate(() => {
+        const app = window.__matchVisualizer;
+        const previous = app.overlay;
+        window.__previousGpu = { previous, callback: previous.renderer.onDeviceLost };
+        window.__gpuRecoveryGate.hold = true;
+      });
       await cdp.send('Browser.crashGpuProcess');
-      await page.waitForFunction(() => window.__matchVisualizer.snapshot().gpuLost, null, { timeout: 15000 });
-      const after = await page.evaluate(() => ({ webgpu: window.__matchVisualizer.snapshot().webgpu,
-        message: document.getElementById('pitch-view').textContent }));
-      return [before.webgpu && before.displayedFrame === 250 && !after.webgpu && /rechargez la page/.test(after.message),
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().gpuLost && Boolean(window.__gpuRecoveryGate.release),
+        null, { timeout: 10000 });
+      const after = await page.evaluate(() => {
+        const state = window.__matchVisualizer.snapshot();
+        const { previous } = window.__previousGpu;
+        return { webgpu: state.webgpu, status: state.gpuState, stopped: previous.renderer.getAnimationLoop() === null,
+          detached: !previous.renderer.domElement.isConnected && previous.tapListeners.signal.aborted,
+          message: document.getElementById('pitch-view').textContent };
+      });
+      return [before.webgpu && before.displayedFrame === 250 && !after.webgpu && after.stopped && after.detached
+        && after.status === 'recovering' && /Restauration/.test(after.message),
         `avant : WebGPU ${before.webgpu}, image ${before.displayedFrame} ; après : ${JSON.stringify(after)}`];
     });
     await step(record, 'processus GPU perdu : décodeur perdu, vidéo rechargée à la même image, lecture relancée', async () => {
@@ -819,16 +861,86 @@ export async function testVisualizerGpuReset(launch, url, record) {
       const selected = await page.evaluate(() => window.__matchVisualizer.selectedId);
       return [ok && selected === target.id, `images ${report.join(', ')} ; sélection ${selected} (attendu ${target.id})`];
     });
-    await step(record, 'processus GPU perdu : après rechargement de la page, terrain 3D de retour', async () => {
-      await page.reload();
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 30000 });
-      const state = await seekDemo(page, 300);
-      return [state.webgpu && !state.gpuLost && state.displayedFrame === 300 && state.overlay?.placed >= 5,
-        `WebGPU ${state.webgpu}, image ${state.displayedFrame}, ${state.overlay?.placed} posés`];
+    await step(record, 'processus GPU perdu : automatique, pixels réels et aucune perte du contexte vidéo', async () => {
+      const before = await page.evaluate(() => window.__matchVisualizer.snapshot());
+      await page.evaluate(() => {
+        window.__gpuRecoveryGate.hold = false;
+        window.__gpuRecoveryGate.release();
+      });
+      await page.waitForFunction(() => {
+        const state = window.__matchVisualizer.snapshot();
+        return state.webgpu && !state.gpuLost && state.overlay?.placed >= 5;
+      }, null, { timeout: 15000 });
+      const pixels = await pitchPixels(page, '#pitch-view canvas');
+      const after = await page.evaluate(() => {
+        const app = window.__matchVisualizer;
+        const { previous, callback } = window.__previousGpu;
+        callback({ message: 'ancienne notification tardive' });
+        const state = app.snapshot();
+        return { ...state, fresh: app.overlay !== previous && app.overlay.renderer !== previous.renderer,
+          canvases: document.querySelectorAll('#pitch-view canvas').length, requests: window.__gpuRecoveryGate.requests };
+      });
+      return [after.webgpu && !after.gpuLost && after.fresh && after.requests === 2 && after.canvases === 1
+        && pixels >= 100 && after.currentTime === before.currentTime && after.selectedId === before.selectedId
+        && after.analysis === before.analysis,
+      `WebGPU ${after.webgpu}, ${pixels} pixels du terrain, observateur ${after.selectedId}, temps ${after.currentTime}`];
     });
-    const unexpected = errors.filter((text) => !/Périphérique WebGPU perdu|127\.0\.0\.1:8765|ERR_CONNECTION_REFUSED/.test(text));
+    await step(record, 'perte suivante : aucun cycle automatique, refus unique puis action manuelle possible', async () => {
+      const initial = await page.evaluate(() => {
+        const app = window.__matchVisualizer;
+        window.__gpuRecoveryGate.refuse = true;
+        app.overlay.renderer.onDeviceLost({ message: 'seconde perte simulée pour vérifier la limite' });
+        return app.snapshot().selectedId;
+      });
+      await page.locator('#pitch-retry').waitFor();
+      const attempts = await page.evaluate(() => window.__gpuRecoveryGate.requests);
+      await page.click('#pitch-retry');
+      await page.locator('#pitch-retry').waitFor();
+      const failed = await page.evaluate(() => ({ ...window.__matchVisualizer.snapshot(), requests: window.__gpuRecoveryGate.requests }));
+      await page.evaluate(() => { window.__gpuRecoveryGate.refuse = false; });
+      await page.click('#pitch-retry');
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu, null, { timeout: 15000 });
+      const final = await seekDemo(page, 300);
+      const finalAttempts = await page.evaluate(() => window.__gpuRecoveryGate.requests);
+      return [attempts === 2 && failed.requests === 3 && !failed.webgpu && failed.gpuLost && finalAttempts === 4
+        && !final.gpuLost && final.displayedFrame === 300 && final.overlay?.placed >= 5 && final.selectedId === initial,
+      `demandes ${attempts}→${failed.requests}→${finalAttempts}, WebGPU ${failed.webgpu}→${final.webgpu}`];
+    });
+    await step(record, 'initialisation retardée : nouvelle demande autorisée, ancien périphérique libéré à sa réception', async () => {
+      await page.evaluate(() => {
+        window.__gpuRecoveryGate.hold = true;
+        window.__gpuRecoveryGate.release = null;
+        window.__matchVisualizer.overlay.renderer.onDeviceLost({ message: 'perte simulée en test de délai' });
+      });
+      await page.click('#pitch-retry');
+      await page.waitForFunction(() => window.__gpuRecoveryGate.release, null, { timeout: 5000 });
+      await page.locator('#pitch-retry').waitFor({ timeout: 12000 });
+      const pending = await page.evaluate(() => {
+        window.__gpuRecoveryGate.hold = false;
+        return window.__gpuRecoveryGate.requests;
+      });
+      await page.click('#pitch-retry');
+      await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu, null, { timeout: 15000 });
+      const result = await page.evaluate(async () => {
+        const app = window.__matchVisualizer;
+        const active = app.overlay;
+        window.__gpuRecoveryGate.release();
+        const start = performance.now();
+        while (app.pendingOverlayAttempts.size > 0 && performance.now() - start < 5000) {
+          await new Promise(requestAnimationFrame);
+        }
+        return { same: app.overlay === active, canvases: document.querySelectorAll('#pitch-view canvas').length,
+          requests: window.__gpuRecoveryGate.requests, pending: app.pendingOverlayAttempts.size };
+      });
+      return [pending === 5 && result.requests === 6 && result.same && result.canvases === 1 && result.pending === 0,
+        JSON.stringify(result)];
+    });
+    const deliberateFailure = gpuWarnings.filter((text) => /^Terrain 3D WebGPU indisponible/.test(text));
+    const unexpected = [...errors.filter((text) => !/127\.0\.0\.1:8765|ERR_CONNECTION_REFUSED/.test(text)),
+      ...gpuWarnings.filter((text) => !deliberateFailure.includes(text))];
     record('Visualiseur, modes : processus GPU perdu, aucune autre erreur dans la console',
-      unexpected.length ? 'échec' : 'ok', unexpected.slice(0, 3).join(' | '));
+      unexpected.length || deliberateFailure.length !== 1 ? 'échec' : 'ok',
+      `refus volontaire : ${deliberateFailure.length} ; ${unexpected.slice(0, 3).join(' | ')}`);
   } finally {
     await browser.close();
   }

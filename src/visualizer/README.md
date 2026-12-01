@@ -1,6 +1,6 @@
 # Visualiseur de match (extension IA)
 
-Extension du tableau AR. Le visualiseur lit l’extrait candidat de 29,04 s du match M7 de SoccerTrack v2
+Extension du tableau AR. Le visualiseur lit l’extrait de 29,04 s du match M7 de SoccerTrack v2
 et ses résultats d’analyse, ou une vidéo analysée sur le serveur Python local. Le jeu synthétique sert
 aux tests. [Extrait SoccerTrack, droits et validation](../../docs/visualiseur/visualiseur-reference-soccertrack.md)
 
@@ -9,8 +9,15 @@ aux tests. [Extrait SoccerTrack, droits et validation](../../docs/visualiseur/vi
 **Comment les modules s'articulent.** `visualizer.html` charge `visualizer-main.mjs`, qui choisit une source (`static-source.mjs` pour `demo/`, `local-source.mjs` et `api-client.mjs` pour le serveur local), lit le suivi (`tracking-store.mjs`, `paged-tracking-store.mjs`) et l'affiche sur la vidéo (`video-annotations.mjs`) et dans le terrain 3D (`overlay-pitch.mjs`).
 
 La vidéo reste au premier plan. Le terrain 3D WebGPU est placé à côté ou en dessous selon la largeur
-d’écran et le format source. Le bouton **Incruster** donne accès au panneau flottant et à son placement
-automatique. Le visualiseur signale les images non calibrées et masque leurs positions et mesures.
+d’écran et le format source. La barre du terrain donne accès à l’incrustation, à la réduction et au
+menu des autres commandes, dont le verrouillage et le placement automatique. Le visualiseur signale
+les images non calibrées et masque leurs positions et mesures.
+
+Après une perte de périphérique WebGPU, le visualiseur tente une restauration automatique par page.
+La vidéo, son instant, les annotations et la sélection restent disponibles. Si la restauration
+échoue ou dépasse dix secondes, **Réessayer le rendu 3D** permet de relancer le terrain. Une
+initialisation terminée trop tard est libérée. Deux demandes natives peuvent rester en attente au
+maximum.
 
 | Module | Rôle |
 | --- | --- |

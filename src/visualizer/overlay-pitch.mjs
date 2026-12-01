@@ -26,6 +26,29 @@ import { createWebGpuRenderer } from '../renderer/webgpu.mjs';
 import { isPlausibleStep } from './analytics.mjs';
 import { accentOnWhite } from './video-annotations.mjs';
 
+/**
+ * Règle une portée de validation interrompue par la disparition du processus GPU de Chrome.
+ * Three.js r187 attend la résolution de cette promesse pendant la création d'un pipeline.
+ * @param {GPUDevice} device périphérique appartenant exclusivement à ce terrain
+ * @responsable Bilel Khlif
+ * @date 2026-12-01
+ * @role Visualiseur de match — fin des opérations du périphérique perdu
+ */
+export function settleLostDeviceScopes(device) {
+  const popErrorScope = device.popErrorScope.bind(device);
+  device.popErrorScope = async () => {
+    try {
+      return await popErrorScope();
+    } catch (error) {
+      if (error.name !== 'OperationError' || error.message !== 'Instance dropped in popErrorScope') throw error;
+      // Chrome peut rejeter la portée avant de signaler la perte. Attendre cette notification
+      // laisse passer les erreurs des portées effectivement évaluées par le GPU.
+      await device.lost;
+      return null;
+    }
+  };
+}
+
 /** Taille de la réserve de pions de chaque groupe. */
 export const POOL_SIZES = Object.freeze({ 0: 20, 1: 20, unknown: 14, referee: 5 });
 
@@ -162,15 +185,30 @@ export class OverlayPitch {
    * @param {HTMLElement} container
    * @param {(trackId: number|null) => void} onSelect appelé quand l'utilisateur touche un joueur
    *   (ou le vide)
+   * @param {(overlay: OverlayPitch, info: object) => void} onDeviceLost appelé sur le rendu concerné
    * @returns {Promise<OverlayPitch>}
    * @throws {import('../renderer/webgpu.mjs').WebGpuUnavailableError} sans WebGPU : aucun repli
    * @responsable Bilel Khlif
    * @date 2026-11-17
    * @role Visualiseur de match — terrain 3D
    */
-  static async create(container, onSelect) {
-    const renderer = await createWebGpuRenderer({ xrEnabled: false });
-    return new OverlayPitch(container, renderer, onSelect);
+  static async create(container, onSelect, onDeviceLost) {
+    let overlay;
+    let earlyLoss;
+    const renderer = await createWebGpuRenderer({ xrEnabled: false, onDeviceLost(info) {
+      if (overlay) onDeviceLost(overlay, info);
+      else earlyLoss = info;
+    } });
+    try {
+      if (earlyLoss) throw new Error(earlyLoss.message || 'WebGPU perdu avant le premier rendu.');
+      settleLostDeviceScopes(renderer.backend.device);
+      overlay = new OverlayPitch(container, renderer, onSelect);
+      return overlay;
+    } catch (error) {
+      renderer.domElement.remove();
+      await renderer.dispose();
+      throw error;
+    }
   }
 
   /**
@@ -185,9 +223,9 @@ export class OverlayPitch {
     this.container = container;
     this.renderer = renderer;
     this.onSelect = onSelect;
+    this.tapListeners = new AbortController();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
 
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.01, 10);
@@ -215,9 +253,18 @@ export class OverlayPitch {
     this.#listenForTaps();
     this.resize(container.clientWidth, container.clientHeight);
     this.resetView();
-    renderer.setAnimationLoop(() => {
+  }
+
+  /**
+   * Démarre les images de la vue adoptée, après son installation dans le panneau.
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — cycle de rendu de la vue WebGPU
+   */
+  startRendering() {
+    this.renderer.setAnimationLoop(() => {
       this.controls.update();
-      renderer.render(this.scene, this.camera);
+      this.renderer.render(this.scene, this.camera);
     });
   }
 
@@ -273,12 +320,13 @@ export class OverlayPitch {
    */
   #listenForTaps() {
     const canvas = this.renderer.domElement;
+    const { signal } = this.tapListeners;
     const raycaster = new THREE.Raycaster();
     const ndc = new THREE.Vector2();
     let down = null;
     canvas.addEventListener('pointerdown', (event) => {
       down = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-    });
+    }, { signal });
     canvas.addEventListener('pointerup', (event) => {
       const up = { x: event.clientX, y: event.clientY, time: event.timeStamp };
       if (!down || !isTap(down, up)) {
@@ -289,7 +337,56 @@ export class OverlayPitch {
       setRayFromCamera(raycaster, ndc, this.camera);
       const hit = pickTarget(raycaster, this.hitboxes);
       this.onSelect(hit ? hit.object.userData.trackId : null);
-    });
+    }, { signal });
+  }
+
+  /**
+   * Détache la vue perdue et libère ses ressources, y compris celles que le moteur n'a pas encore dessinées.
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — nettoyage du terrain WebGPU
+   */
+  async dispose() {
+    const { renderer } = this;
+    renderer.onDeviceLost = () => {};
+    renderer.domElement.remove();
+    this.tapListeners.abort();
+    const errors = [];
+    const clean = (action) => {
+      try { action(); } catch (error) { errors.push(error); }
+    };
+    try {
+      clean(() => this.controls.dispose());
+      await renderer.setAnimationLoop(null).catch((error) => errors.push(error));
+      const resources = new Set(Object.values(this.factory.hairGeometries));
+      const collectMaterial = (material) => {
+        if (material.map) resources.add(material.map);
+        resources.add(material);
+      };
+      this.scene.traverse((object) => {
+        if (object.isInstancedMesh) resources.add(object);
+        if (object.geometry) resources.add(object.geometry);
+        if (object.material) [object.material].flat().forEach(collectMaterial);
+      });
+      for (const cache of [this.factory.labelMaterials, this.factory.shirtNumberMaterials, this.factory.bodyMaterials]) {
+        cache.forEach(collectMaterial);
+        cache.clear();
+      }
+      for (const resource of resources) clean(() => resource.dispose());
+    } finally {
+      this.scene.clear();
+      this.pools.clear();
+      this.hitboxes = [];
+      try {
+        await renderer.dispose();
+      } catch (error) {
+        errors.push(error);
+        clean(() => renderer.backend.device?.destroy());
+      } finally {
+        clean(() => renderer.getContext()?.unconfigure());
+      }
+    }
+    if (errors.length) throw new AggregateError(errors, 'Nettoyage du terrain WebGPU incomplet.');
   }
 
   /**

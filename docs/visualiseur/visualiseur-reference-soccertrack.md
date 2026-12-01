@@ -1,6 +1,6 @@
 # Visualiseur · Extrait réel de référence SoccerTrack M7
 
-Le paquet statique de ce candidat ouvre les 29,04 premières secondes du clip MOT de SoccerTrack v2, match universitaire M7 (128057). La caméra panoramique fixe montre les deux équipes, les gardiens, les officiels et les marquages pendant le coup d’envoi et la suite du jeu. Le compteur donne le temps de l’extrait. Le terrain WebGPU se place à côté de la vidéo quand l’espace le permet et sous le panorama sur les autres écrans.
+Le paquet statique ouvre les 29,04 premières secondes du clip MOT de SoccerTrack v2, match universitaire M7 (128057). La caméra panoramique fixe montre les deux équipes, les gardiens, les officiels et les marquages pendant le coup d’envoi et la suite du jeu. Le compteur donne le temps de l’extrait. Le terrain WebGPU se place à côté de la vidéo quand l’espace le permet et sous le panorama sur les autres écrans.
 
 La vidéo et les annotations de référence sont sous CC BY 4.0. Les auteurs sont Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii. L’extrait est sans audio et son premier instant est ramené à zéro, sans réencodage ni modification des pixels. Les empreintes, les sources exactes et les commandes FFmpeg sont données dans la [notice de l’extrait](../../demo/matches/soccertrack-m7/SOURCE.md).
 
@@ -43,6 +43,16 @@ Les numéros affichés sont des identifiants de suivi. Les positions sont des es
 Le joueur sélectionné est entouré en jaune sur les deux captures du Visualiseur. Les images côte à côte ont été prises au même instant. Le panorama préfère une disposition verticale dans l’application afin de garder la vidéo large.
 
 [Image source avec les marques des officiels et du ballon](../images/visualiseur/reference-soccertrack-revue.jpg) · [Lignes du terrain reprojetées sur l’image à 22,32 s](../images/visualiseur/reference-soccertrack-calibration.jpg). Images de SoccerTrack v2, CC BY 4.0.
+
+Les captures du paquet Pages à 24,96 s montrent le terrain dans sa zone séparée et la vidéo en
+pleine largeur. En incrustation, le menu regroupe les commandes secondaires. Les tests Chrome
+vérifient la navigation au clavier, le retour du focus après fermeture ou réduction et les
+cibles tactiles de 44 px.
+
+[Ordinateur 1 440 × 960](../images/visualiseur/reference-soccertrack-desktop.png) ·
+[Tablette 834 × 1 112](../images/visualiseur/reference-soccertrack-tablette.png) ·
+[Téléphone 390 × 844](../images/visualiseur/reference-soccertrack-mobile.png) ·
+[Menu en incrustation sur téléphone](../images/visualiseur/reference-soccertrack-menu-mobile.png)
 
 ## Rejouer la préparation
 

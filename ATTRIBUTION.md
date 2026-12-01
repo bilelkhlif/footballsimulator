@@ -539,6 +539,11 @@ la documentation. Codex a repéré les arbitres et le ballon sur les images vid�
 Les références MOT et GSR proviennent de SoccerTrack v2 et leurs limites sont consignées avec
 l’évaluation. L’équipe doit encore relire les repères posés par Codex.
 
+Après la revue de Bilel Khlif sur la PR #47, Codex a corrigé les textes du catalogue, condensé les
+commandes du terrain et ajouté la récupération WebGPU du visualiseur. Les tests distinguent le
+redémarrage du processus GPU dans Chrome, les refus d’initialisation provoqués et les captures
+automatisées selon la taille de l’écran. Cette révision conserve la vidéo et les données de suivi.
+
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 
 *   **Composant ou Shader concerné :** *(déclaration à confirmer par Iyed Rachdi)* automatisation du dépôt, phase 1 (PR #26 : 6 commits d'Iyed Rachdi, fusionnée par lui le 26 novembre 2026) : intégration continue (`.github/workflows/tests.yml` : tests unitaires sur Node.js 20, 22 et 24, empreinte de la coquille, en-têtes de documentation), déploiement GitHub Pages par Actions après des tests verts (`.github/workflows/pages.yml`), modèles de pull request et d'issues (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`), Dependabot (`.github/dependabot.yml`), index `docs/README.md` et archivage des revues dans `docs/archives/`

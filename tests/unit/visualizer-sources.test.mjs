@@ -73,6 +73,22 @@ test('démonstration publique réelle : catalogue, manifeste, vidéo et affiche 
   assert.equal(source.videoCrossOrigin(), null);
 });
 
+test('les textes livrés pour la démonstration réelle conservent leur ponctuation et accents UTF-8', async () => {
+  const source = demoSource({ fixture: false });
+  const [demo] = await source.listAnalyses();
+  const manifest = await source.getTrackingManifest(demo.id);
+  assert.equal(demo.category, 'Match réel · vue panoramique');
+  assert.equal(demo.credit, 'SoccerTrack v2 · CC BY 4.0');
+  assert.match(demo.description, /Coup d’envoi.*Détections.*l’extrait.*positions estimées/);
+  assert.match(demo.calibrationCheck.note, /images contrôlées.*appariés à.*l’écart médian/);
+  assert.match(demo.teamCheck.note, /appariés correctement classés.*rôles.*détections/);
+  const delivered = [demo.name, demo.description, demo.category, demo.credit, demo.calibrationCheck.note,
+    demo.teamCheck.note, ...manifest.limitations, ...Object.values(manifest.provenance.media)];
+  for (const copy of delivered) {
+    assert.doesNotMatch(copy, /[\p{L}]\?[\p{L}]|\s\?\s|\uFFFD|Ã[©¨§®]|Â\u00a0/u);
+  }
+});
+
 test('catalogue historique : provenance des analyses réelles et crédits distincts de la démo synthétique', async () => {
   const source = demoSource();
   const demos = await source.listAnalyses();

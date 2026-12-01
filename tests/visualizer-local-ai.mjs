@@ -239,29 +239,26 @@ async function run(video) {
     const gpuReset = await page.evaluate(() => ({ lost: window.__matchVisualizer.snapshot().gpuLost,
       message: document.getElementById('pitch-view').textContent }));
     if (gpuReset.lost) {
-      if (!/rechargez la page/.test(gpuReset.message)) {
+      if (!/terrain 3D|périphérique graphique/i.test(gpuReset.message)) {
         throw new Error(`perte du GPU sans message de reprise : ${JSON.stringify(gpuReset)}`);
       }
-      note('GPU réinitialisé après l’arrêt brutal du serveur : message affiché, rechargement demandé', gpuReset);
-      await page.goto(`http://127.0.0.1:${port}/visualizer.html?analyse=${encodeURIComponent(jobId)}`);
-      await waitState(page, 'completed', 120000);
+      const outcome = await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu ? 'auto'
+        : document.getElementById('pitch-retry')?.disabled === false ? 'retry' : false, null, { timeout: 30000 });
+      if (await outcome.jsonValue() === 'retry') await page.click('#pitch-retry');
       await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu
         && !window.__matchVisualizer.snapshot().gpuLost, null, { timeout: 30000 });
+      note('GPU réinitialisé après l’arrêt brutal du serveur : terrain restauré sur la même analyse', gpuReset);
     }
     const playback = await playAndSelect(page);
     if (!playback.objects || !playback.placed || playback.selected === null || !playback.webgpu) {
       throw new Error(`lecture locale incomplète : ${JSON.stringify(playback)}`);
     }
-    note('lecture : annotations, terrain 3D dans la vidéo et sélection d\'un joueur', playback);
-    // Seul le message du périphérique perdu, confirmé ci-dessus, est attendu après le hard kill.
-    // Le journal complet reste conservé ; tout autre message fait toujours échouer le parcours.
-    const expectedGpuErrors = gpuReset.lost ? log.errors.filter((text) => /^Périphérique WebGPU perdu :/.test(text)) : [];
-    const unexpectedErrors = log.errors.filter((text) => !expectedGpuErrors.includes(text));
-    if (unexpectedErrors.length) {
-      throw new Error(`erreurs de console : ${unexpectedErrors.slice(0, 3).join(' | ')}`);
+    note('lecture : annotations, terrain 3D et sélection d\'un joueur', playback);
+    if (log.errors.length) {
+      throw new Error(`erreurs de console : ${log.errors.slice(0, 3).join(' | ')}`);
     }
-    note('aucune erreur de console hors de l\'arrêt volontaire du serveur et de sa perte GPU confirmée',
-      { pendantArret: log.downtime.length, gpuReset: gpuReset.lost, gpuErrors: expectedGpuErrors });
+    note('aucune erreur de console en dehors de l\'arrêt volontaire du serveur',
+      { pendantArret: log.downtime.length, gpuReset: gpuReset.lost });
     await context.close();
 
     // 2. Depuis l'origine publique GitHub Pages, vers la même boucle locale.
