@@ -11,7 +11,7 @@ import { runCoachingWorkflowTests } from './coaching-workflow-tests.mjs';
 import { installGpuProof, pitchPixels, runIwerWebGpuProof } from './iwer-webgpu-poc.mjs';
 import { preparePages } from './prepare-pages.mjs';
 import { REPO_ROOT, startServer } from './serve.mjs';
-import { testPublicSyntheticGallery } from './visualizer-real-demo-tests.mjs';
+import { testPublicReferenceGallery } from './visualizer-real-demo-tests.mjs';
 import { FIXTURE_ID, installFrameReader, mockAnalysisApi, seekToFrame } from './visualizer-tests.mjs';
 import { clickUi, installAimTools } from './workspace-test-helpers.mjs';
 
@@ -266,7 +266,7 @@ try {
 
   const workflow = [];
   const directBrowser = { newContext: (options) => browser.newContext({ ...options, serviceWorkers: 'block' }) };
-  await testPublicSyntheticGallery(directBrowser, server.url, (name, status, detail) => {
+  await testPublicReferenceGallery(directBrowser, server.url, (name, status, detail) => {
     assert.equal(status, 'ok', `${name} — ${detail}`);
     console.log(`PASS ${name} — ${detail}`);
   }, { packaged: true });

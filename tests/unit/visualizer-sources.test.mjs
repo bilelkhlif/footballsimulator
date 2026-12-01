@@ -17,6 +17,8 @@ import { describeCalibration, describeIdentityCheck } from '../../src/visualizer
 /** Adresse fictive du site ; les fichiers viennent du dossier demo/ du dépôt. */
 const SITE = 'https://exemple.test/footballsimulator/';
 const DEMO = new URL('../../demo/', import.meta.url);
+const FIXTURE_CATALOG = readFileSync(new URL('../fixtures/visualizer/reviewed-demo-catalog.json', import.meta.url));
+const PUBLIC_ID = 'soccertrack-m7';
 
 /**
  * Faux fetch qui sert les fichiers du dépôt sous SITE, avec des modifications choisies par le test.
@@ -26,13 +28,13 @@ const DEMO = new URL('../../demo/', import.meta.url);
  * @date 2026-11-24
  * @role Tests du visualiseur — sources de données
  */
-function siteFetcher({ alter = (_path, bytes) => bytes, log = [] } = {}) {
+function siteFetcher({ alter = (_path, bytes) => bytes, log = [], fixture = true } = {}) {
   return async (url) => {
     const path = url.slice(`${SITE}demo/`.length);
     log.push(path);
     let bytes;
     try {
-      bytes = readFileSync(fileURLToPath(new URL(path, DEMO)));
+      bytes = path === 'index.json' && fixture ? FIXTURE_CATALOG : readFileSync(fileURLToPath(new URL(path, DEMO)));
     } catch {
       return new Response('introuvable', { status: 404 });
     }
@@ -53,26 +55,42 @@ function demoSource(options = {}) {
   return new StaticAnalysisSource(`${SITE}demo/index.json`, { fetcher: siteFetcher(options), cacheSize: options.cacheSize });
 }
 
-test('démonstration : catalogue, manifeste au format du suivi, vidéo et affiche relatives', async () => {
-  const source = demoSource();
+test('démonstration publique réelle : catalogue, manifeste, vidéo et affiche relatives', async () => {
+  const source = demoSource({ fixture: false });
   const demos = await source.listAnalyses();
-  assert.deepEqual(demos.map(({ id }) => id), ['match-synthetique']);
+  assert.deepEqual(demos.map(({ id, kind }) => [id, kind]), [[PUBLIC_ID, 'analysis']]);
   const [demo] = demos;
-  assert.equal(demo.id, 'match-synthetique');
+  assert.equal(demo.id, PUBLIC_ID);
   assert.equal(demo.status, 'done');
   const manifest = await source.getTrackingManifest(demo.id);
   assert.equal(manifest.format, 'football-tracking');
   assert.equal(manifest.exportFormat, 'football-tracking-static');
   assert.equal(manifest.complete, true);
-  assert.equal(manifest.provenance.kind, 'synthetic');
-  assert.equal(source.videoUrl(demo.id), `${SITE}demo/matches/match-synthetique/video.mp4`);
-  assert.equal(source.posterUrl(demo.id), `${SITE}demo/matches/match-synthetique/poster.jpg`);
+  assert.equal(manifest.provenance.kind, 'analysis');
+  assert.equal(manifest.provenance.media.licenseUrl, 'https://creativecommons.org/licenses/by/4.0/');
+  assert.equal(source.videoUrl(demo.id), `${SITE}demo/matches/${PUBLIC_ID}/video.mp4`);
+  assert.equal(source.posterUrl(demo.id), `${SITE}demo/matches/${PUBLIC_ID}/poster.jpg`);
   assert.equal(source.videoCrossOrigin(), null);
 });
 
+test('les textes livrés pour la démonstration réelle conservent leur ponctuation et accents UTF-8', async () => {
+  const source = demoSource({ fixture: false });
+  const [demo] = await source.listAnalyses();
+  const manifest = await source.getTrackingManifest(demo.id);
+  assert.equal(demo.category, 'Match réel · vue panoramique');
+  assert.equal(demo.credit, 'SoccerTrack v2 · CC BY 4.0');
+  assert.match(demo.description, /Coup d’envoi.*Détections.*l’extrait.*positions estimées/);
+  assert.match(demo.calibrationCheck.note, /images contrôlées.*appariés à.*l’écart médian/);
+  assert.match(demo.teamCheck.note, /appariés correctement classés.*rôles.*détections/);
+  const delivered = [demo.name, demo.description, demo.category, demo.credit, demo.calibrationCheck.note,
+    demo.teamCheck.note, ...manifest.limitations, ...Object.values(manifest.provenance.media)];
+  for (const copy of delivered) {
+    assert.doesNotMatch(copy, /[\p{L}]\?[\p{L}]|\s\?\s|\uFFFD|Ã[©¨§®]|Â\u00a0/u);
+  }
+});
+
 test('catalogue historique : provenance des analyses réelles et crédits distincts de la démo synthétique', async () => {
-  const reviewed = readFileSync(new URL('../fixtures/visualizer/reviewed-demo-catalog.json', import.meta.url));
-  const source = demoSource({ alter: (file, bytes) => file === 'index.json' ? reviewed : bytes });
+  const source = demoSource();
   const demos = await source.listAnalyses();
   const [demo] = demos;
   // Le catalogue de recette historique garde son ordre et ses verdicts d'origine.

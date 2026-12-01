@@ -6,7 +6,11 @@ composant ci-dessous reste sous sa propre licence. Les liens pointent vers les s
 
 ## Livré dans le site (GitHub Pages)
 
-La démonstration publique de cette version utilise une vidéo et des données de suivi synthétiques.
+La démonstration réelle de cette branche utilise un extrait du match universitaire M7 du jeu de
+données SoccerTrack v2. L’extrait, l’affiche et la vignette sont fournis sous CC BY 4.0. Le paquet
+livre le suivi calculé par Football Simulator avec ses limites documentées. Les fichiers de
+référence de l’évaluation restent dans le dépôt source. [Source et modifications du média](demo/matches/soccertrack-m7/SOURCE.md)
+
 Les six clips Wikimedia Commons restent dans le dépôt source comme jeux historiques de validation ;
 les notices par clip et leurs licences CC BY-SA 4.0 sont recensées dans [LICENSING.md](LICENSING.md).
 
@@ -54,6 +58,7 @@ Chaque utilisateur les télécharge depuis la source officielle avec
 
 ## Données
 
-- **Démonstration publique** (`demo/`) : vidéo et suivi synthétiques, générés par le code du projet ; ni image de match télévisé, ni sortie des poids.
-- **Vidéos de match réelles** : jamais versionnées ni publiées. Aucune licence de bibliothèque, ni aucune empreinte, ne donne de droit de diffusion sur une vidéo.
+- **SoccerTrack v2**. Vidéo et données de référence du match M7, par Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii. La licence CC BY 4.0 couvre les vidéos et les annotations du jeu de données. Le visualiseur affiche l’extrait adapté et les sorties de son propre pipeline. [Licence des données](https://github.com/AtomScott/SoccerTrack-v2/blob/a752d294df2a0e816e827b70f284980698f5a50e/LICENSE-DATA)
+- **Fixtures de test synthétiques**. Les vidéos et trajectoires générées par le code du projet restent disponibles pour les régressions.
+- **Archives des essais réels**. Les six vidéos de spectateurs restent dans le dépôt source sous CC BY-SA 4.0. [Inventaire par média](LICENSING.md)
 - **Logo de SUP'COM** (`docs/academic/presentation/`) : propriété de SUP'COM.

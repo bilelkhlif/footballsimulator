@@ -114,23 +114,34 @@ export function describeAdapter(adapterInfo) {
  * @param {object} [options]
  * @param {boolean} [options.xrEnabled=true] active WebXR ; à fixer avant init(), car WebGPUBackend
  *   demande alors un adaptateur compatible XR (option xrCompatible de requestAdapter)
+ * @param {(info: object) => void} [options.onDeviceLost] écouteur en place même pendant l'initialisation
  * @returns {Promise<WebGpuOnlyRenderer>}
  * @throws {WebGpuUnavailableError} si WebGPU est absent ou inutilisable
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Rendu WebGPU — moteur sans repli WebGL
  */
-export async function createWebGpuRenderer({ xrEnabled = true } = {}) {
+export async function createWebGpuRenderer({ xrEnabled = true, onDeviceLost } = {}) {
   if (!hasWebGpuApi()) {
     throw new WebGpuUnavailableError(WEBGPU_ERROR_REASONS.NO_API, 'WebGPU est absent de ce navigateur.');
   }
   // alpha : fond transparent, pour superposer la scène à l'image de la caméra en AR.
   const renderer = new WebGpuOnlyRenderer({ antialias: true, alpha: true });
   renderer.xr.enabled = xrEnabled;
+  if (onDeviceLost) renderer.onDeviceLost = onDeviceLost;
   try {
     // Demande l'adaptateur et le périphérique WebGPU, puis configure le canvas.
     await renderer.init();
   } catch (error) {
+    // dispose() attendrait la même initialisation rejetée. Le moteur possède le périphérique
+    // éventuellement acquis avant l'échec et n'a reçu aucun périphérique externe.
+    try {
+      renderer.getContext()?.unconfigure();
+    } catch (cleanupError) {
+      console.warn('Configuration WebGPU partielle non libérée :', cleanupError);
+    } finally {
+      renderer.backend.device?.destroy();
+    }
     throw new WebGpuUnavailableError(WEBGPU_ERROR_REASONS.NO_ADAPTER, 'Aucun processeur graphique WebGPU utilisable.', { cause: error });
   }
   assertWebGpuBackend(renderer);

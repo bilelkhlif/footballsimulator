@@ -85,16 +85,23 @@ export function preparePages({ output, root = REPO_ROOT } = {}) {
   const catalog = JSON.parse(readFileSync(path.join(root, 'demo/index.json'), 'utf8'));
   const registerPath = path.join(root, 'demo/media-licenses.json');
   const reviewed = existsSync(registerPath) ? JSON.parse(readFileSync(registerPath, 'utf8')).matches : {};
+  if (!Array.isArray(catalog.matches) || catalog.matches.length === 0) {
+    throw new Error('Le site public demande au moins une démonstration réelle validée.');
+  }
   for (const entry of catalog.matches) {
     if (!/^matches\/[a-z0-9-]+\/$/.test(entry.path)) throw new Error('Dossier de démonstration invalide.');
+    if (entry.kind !== 'analysis') throw new Error('Les fixtures synthétiques sont réservées aux tests.');
   }
-  for (const entry of catalog.matches.filter((match) => match.kind !== 'synthetic')) {
+  for (const entry of catalog.matches) {
     const approval = reviewed?.[entry.id];
     if (!approval || !['CC-BY-SA-4.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CC0-1.0'].includes(approval.spdx)
       || !entry.path.startsWith('matches/') || !/^[a-z0-9/-]+$/.test(entry.path)) {
       throw new Error('Une démo réelle demande une revue explicite des droits avant préparation publique.');
     }
     const manifest = JSON.parse(readFileSync(path.join(root, 'demo', entry.path, 'manifest.json'), 'utf8'));
+    if (manifest.provenance?.kind !== 'analysis') {
+      throw new Error(`Le paquet public exige une analyse de vidéo réelle : ${entry.id}`);
+    }
     if (['author', 'license', 'licenseUrl', 'sourceUrl', 'changes'].some((key) => !approval[key] || manifest.provenance?.media?.[key] !== approval[key])) {
       throw new Error(`Crédits différents du registre relu : ${entry.id}`);
     }

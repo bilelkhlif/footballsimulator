@@ -35,7 +35,8 @@ import { waitForServiceWorker } from './service-worker-helpers.mjs';
 import { testMatchVisualizer } from './visualizer-tests.mjs';
 import { testVisualizerGpuReset, testVisualizerModes } from './visualizer-modes-tests.mjs';
 import { runVisualizerReviewTests } from './visualizer-review-tests.mjs';
-import { testRealDemo, testPublicSyntheticGallery } from './visualizer-real-demo-tests.mjs';
+import { testRealDemo, testPublicReferenceGallery } from './visualizer-real-demo-tests.mjs';
+import { testVisualizerToolbar } from './visualizer-toolbar-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -2471,7 +2472,7 @@ async function main() {
     await runSafeAreaReviewTests(browser, root.url, record);
     await testDiagnostics(browser, root.url);
     await testSequencePlayback(browser, root.url);
-    // L'ancien catalogue des extraits réels reste une fixture. Les Pages ne publient que la démonstration synthétique.
+    // L'ancien catalogue et la vidéo synthétique ne sont servis ici que pour les tests spécialisés.
     const demoCatalog = await readFile(new URL('./fixtures/visualizer/reviewed-demo-catalog.json', import.meta.url));
     for (const server of [root, subPath]) server.setOverride('demo/index.json', demoCatalog);
     try {
@@ -2479,11 +2480,17 @@ async function main() {
       await testVisualizerModes(browser, { root: root.url, subPath: subPath.url }, record);
       await runVisualizerReviewTests(browser, root.url, record);
       await testRealDemo(browser, { root: root.url, subPath: subPath.url }, record);
+      await testVisualizerGpuReset(() => chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS }), root.url, record);
     } finally {
       for (const server of [root, subPath]) server.setOverride('demo/index.json', null);
     }
-    await testPublicSyntheticGallery(browser, slow.url, record);
-    await testVisualizerGpuReset(() => chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS }), root.url, record);
+    for (const server of [root, subPath]) await testPublicReferenceGallery(browser, server.url, record);
+    try {
+      const layouts = await testVisualizerToolbar(browser, subPath.url);
+      for (const layout of layouts) record(`Visualiseur : barre compacte sur ${layout}`, 'ok');
+    } catch (error) {
+      record('Visualiseur : barre compacte sur ordinateur, tablette et téléphone', 'échec', error.message);
+    }
     await testShellVersioning(browser);
     await testServiceWorkerMigration(browser);
     await testWebGpuRendering(browser, root.url);

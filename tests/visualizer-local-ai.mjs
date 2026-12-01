@@ -105,17 +105,18 @@ async function playAndSelect(page) {
       video.currentTime = 0;
       await video.play();
     });
+    await page.waitForFunction(() => document.getElementById('match-video').currentTime > 2, null, { timeout: 30000 });
   } catch (error) {
-    // Le rejet reste un échec ; ces données distinguent une pause JS d'un décodeur déconnecté.
     const diagnostic = await page.evaluate(() => {
       const video = document.getElementById('match-video');
-      return { videoError: video.error ? { code: video.error.code, message: video.error.message } : null,
-        gpuLost: window.__matchVisualizer.snapshot().gpuLost,
+      const { analysis, gpuLost, webgpu } = window.__matchVisualizer.snapshot();
+      return { analysis, gpuLost, webgpu, currentTime: video.currentTime, src: video.currentSrc,
+        paused: video.paused, seeking: video.seeking, readyState: video.readyState, networkState: video.networkState,
+        videoError: video.error ? { code: video.error.code, message: video.error.message } : null,
         status: document.getElementById('job-status').textContent };
     }).catch((failure) => ({ diagnosticUnavailable: failure.message }));
-    throw new Error(`lecture refusée : ${error.message} ; diagnostic : ${JSON.stringify(diagnostic)}`, { cause: error });
+    throw new Error(`lecture incomplète : ${error.message} ; diagnostic : ${JSON.stringify(diagnostic)}`, { cause: error });
   }
-  await page.waitForFunction(() => document.getElementById('match-video').currentTime > 2, null, { timeout: 30000 });
   await page.evaluate(() => document.getElementById('match-video').pause());
   await page.waitForTimeout(400);
   const state = await page.evaluate(() => window.__matchVisualizer.snapshot());
@@ -239,29 +240,26 @@ async function run(video) {
     const gpuReset = await page.evaluate(() => ({ lost: window.__matchVisualizer.snapshot().gpuLost,
       message: document.getElementById('pitch-view').textContent }));
     if (gpuReset.lost) {
-      if (!/rechargez la page/.test(gpuReset.message)) {
+      if (!/terrain 3D|périphérique graphique/i.test(gpuReset.message)) {
         throw new Error(`perte du GPU sans message de reprise : ${JSON.stringify(gpuReset)}`);
       }
-      note('GPU réinitialisé après l’arrêt brutal du serveur : message affiché, rechargement demandé', gpuReset);
-      await page.goto(`http://127.0.0.1:${port}/visualizer.html?analyse=${encodeURIComponent(jobId)}`);
-      await waitState(page, 'completed', 120000);
+      const outcome = await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu ? 'auto'
+        : document.getElementById('pitch-retry')?.disabled === false ? 'retry' : false, null, { timeout: 30000 });
+      if (await outcome.jsonValue() === 'retry') await page.click('#pitch-retry');
       await page.waitForFunction(() => window.__matchVisualizer.snapshot().webgpu
         && !window.__matchVisualizer.snapshot().gpuLost, null, { timeout: 30000 });
+      note('GPU réinitialisé après l’arrêt brutal du serveur : terrain restauré sur la même analyse', gpuReset);
     }
     const playback = await playAndSelect(page);
     if (!playback.objects || !playback.placed || playback.selected === null || !playback.webgpu) {
       throw new Error(`lecture locale incomplète : ${JSON.stringify(playback)}`);
     }
-    note('lecture : annotations, terrain 3D dans la vidéo et sélection d\'un joueur', playback);
-    // Seul le message du périphérique perdu, confirmé ci-dessus, est attendu après le hard kill.
-    // Le journal complet reste conservé ; tout autre message fait toujours échouer le parcours.
-    const expectedGpuErrors = gpuReset.lost ? log.errors.filter((text) => /^Périphérique WebGPU perdu :/.test(text)) : [];
-    const unexpectedErrors = log.errors.filter((text) => !expectedGpuErrors.includes(text));
-    if (unexpectedErrors.length) {
-      throw new Error(`erreurs de console : ${unexpectedErrors.slice(0, 3).join(' | ')}`);
+    note('lecture : annotations, terrain 3D et sélection d\'un joueur', playback);
+    if (log.errors.length) {
+      throw new Error(`erreurs de console : ${log.errors.slice(0, 3).join(' | ')}`);
     }
-    note('aucune erreur de console hors de l\'arrêt volontaire du serveur et de sa perte GPU confirmée',
-      { pendantArret: log.downtime.length, gpuReset: gpuReset.lost, gpuErrors: expectedGpuErrors });
+    note('aucune erreur de console en dehors de l\'arrêt volontaire du serveur',
+      { pendantArret: log.downtime.length, gpuReset: gpuReset.lost });
     await context.close();
 
     // 2. Depuis l'origine publique GitHub Pages, vers la même boucle locale.
@@ -310,23 +308,26 @@ async function run(video) {
     }
     note('export statique de l\'analyse réelle, vérifié', { export: exported.stdout.trim(), verification: verified.stdout.trim() });
     server.kill();
-    for (const entry of ['visualizer.html', 'src', 'styles', 'assets']) {
+    for (const entry of ['visualizer.html', 'src', 'styles', 'assets', 'vendor/three-r187-webgpu']) {
       cpSync(path.join(REPO_ROOT, entry), path.join(site, entry), { recursive: true });
     }
     const staticServer = await startServer({ root: site, basePath: '/footballsimulator/' });
     const demoContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const demoPage = await demoContext.newPage();
     const demoLog = watchErrors(demoPage);
-    await demoPage.goto(`${staticServer.url}visualizer.html?demo=analyse-reelle`);
-    await demoPage.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 60000 });
-    const offline = await playAndSelect(demoPage);
-    const banner = await demoPage.textContent('#provenance-banner');
-    await demoContext.close();
-    await staticServer.close();
-    if (!offline.objects || !offline.placed || demoLog.errors.length || !/analyse réelle/.test(banner)) {
-      throw new Error(`export lu sans serveur : ${JSON.stringify(offline)} ${demoLog.errors.slice(0, 2).join(' | ')}`);
+    try {
+      await demoPage.goto(`${staticServer.url}visualizer.html?demo=analyse-reelle`);
+      await demoPage.waitForFunction(() => window.__matchVisualizer?.snapshot().window, null, { timeout: 60000 });
+      const offline = await playAndSelect(demoPage);
+      const banner = await demoPage.textContent('#provenance-banner');
+      if (!offline.objects || !offline.placed || demoLog.errors.length || !/analyse réelle/.test(banner)) {
+        throw new Error(`export lu sans serveur : ${JSON.stringify(offline)} ${demoLog.errors.slice(0, 2).join(' | ')}`);
+      }
+      note('export réel lu en mode démo, serveur arrêté', { ...offline, banner: banner.slice(0, 60) });
+    } finally {
+      await demoContext.close();
+      await staticServer.close();
     }
-    note('export réel lu en mode démo, serveur arrêté', { ...offline, banner: banner.slice(0, 60) });
   } finally {
     await browser.close();
     server.kill();
@@ -350,6 +351,6 @@ try {
   }
   console.log(`\n${report.steps.length} étapes réussies.`);
 } catch (error) {
-  console.error(`✗ ${error.message}`);
+  console.error(`✗ ${error.stack ?? error}`);
   process.exitCode = 1;
 }

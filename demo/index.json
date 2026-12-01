@@ -1,37 +1,37 @@
 {
- "format": "football-demo-catalog",
- "version": 1,
- "matches": [
-  {
-   "id": "match-synthetique",
-   "title": "Match synthétique de démonstration",
-   "path": "matches/match-synthetique/",
-   "kind": "synthetic",
-   "duration": 36.0,
-   "description": "Vidéo de diffusion simulée (36 s) et annotations au format de l'analyse : équipes, coupure, plan non calibré et contact masqué d'identité incertaine.",
-   "category": "Synthétique",
-   "credit": "Généré pour ce dépôt · aucune image réelle",
-   "order": 0,
-   "calibrationCheck": {
-    "verdict": "exact",
-    "note": "Vidéo générée avec ses annotations : calibration exacte par construction."
-   },
-   "teamCheck": {
-    "verdict": "exact",
-    "note": "Vidéo générée avec ses annotations : équipes exactes par construction, rien n'est classé par l'IA."
-   },
-   "thumbnail": "matches/match-synthetique/thumbnail.jpg",
-   "quality": {
-    "knownTeamShare": 0.993,
-    "teamMajorityShare": 0.778,
-    "playersPerFrame": 9.1,
-    "ballShare": 0.916,
-    "calibratedShare": 0.889,
-    "medianTrackSeconds": 6.08,
-    "uncertainIdentitySeconds": null,
-    "implausibleSpeedShare": 0.0,
-    "cuts": 2
-   }
-  }
- ]
+  "format": "football-demo-catalog",
+  "version": 1,
+  "matches": [
+    {
+      "id": "soccertrack-m7",
+      "title": "Match universitaire au Japon — SoccerTrack v2, match M7 (128057)",
+      "path": "matches/soccertrack-m7/",
+      "kind": "analysis",
+      "duration": 29.04,
+      "description": "Coup d’envoi et jeu en vue panoramique. Détections et suivi sur l’extrait original, avec des positions estimées sur le terrain.",
+      "category": "Match réel · vue panoramique",
+      "credit": "SoccerTrack v2 · CC BY 4.0",
+      "order": 0,
+      "thumbnail": "matches/soccertrack-m7/thumbnail.jpg",
+      "calibrationCheck": {
+        "verdict": "approximate",
+        "note": "363 images contrôlées. Sur 451 joueurs et gardiens appariés à SoccerTrack GSR, l’écart médian est de 1,03 m (90 % sous 2,16 m). Vitesses, distances et possession indisponibles."
+      },
+      "teamCheck": {
+        "verdict": "partial",
+        "note": "401 joueurs de champ appariés correctement classés, 2 erreurs et 1 inconnu. Les rôles utilisent aussi les maillots de ce match. Les détections des officiels et du ballon restent partielles."
+      },
+      "quality": {
+        "knownTeamShare": 0.992,
+        "teamMajorityShare": 0.526,
+        "playersPerFrame": 17.6,
+        "ballShare": 0.165,
+        "calibratedShare": 1.0,
+        "medianTrackSeconds": 2.24,
+        "uncertainIdentitySeconds": 0,
+        "implausibleSpeedShare": null,
+        "cuts": 0
+      }
+    }
+  ]
 }

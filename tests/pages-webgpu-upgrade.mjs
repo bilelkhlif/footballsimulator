@@ -19,7 +19,9 @@ import { clickUi, installAimTools } from './workspace-test-helpers.mjs';
 
 /** Versions déjà installées qui doivent passer à celle-ci, sur la même portée. */
 const previousVersions = [
-  ['fe3bb239d267d4dc6304b67a0b60b50444f7e201', 'version publiée sur main'],
+  ['fe3bb239d267d4dc6304b67a0b60b50444f7e201', 'installation Three.js historique', true],
+  ['f1ca360ed19e844fea2e31cc334e2cd656c9327a', 'version WebGPU à galerie synthétique', false],
+  ['25d0807702ccca281be34c2c6dd6982672530f11', 'version avec joueurs animés et galerie synthétique', false],
 ];
 /** Ancien dossier de three.js (historique), retiré du dépôt : il ne doit plus rester en cache. */
 const stockDirectory = ['src', 'vendor', 'three-r187', ''].join('/');
@@ -47,7 +49,9 @@ function readPrevious(commit, file) {
  * @role Tests navigateur — version précédente fidèle de la migration PWA
  */
 async function writePrevious(commit, directory, root) {
-  for (const file of ['sw.mjs', 'visualizer.html']) await writeFile(path.join(directory, file), readPrevious(commit, file));
+  for (const file of ['sw.mjs', 'visualizer.html', 'demo/index.json']) {
+    await writeFile(path.join(directory, file), readPrevious(commit, file));
+  }
   const shell = readAppShell(directory).filter((entry) => entry !== './').map((entry) => entry.slice(2));
   for (const file of shell) {
     const target = path.join(directory, file);
@@ -190,23 +194,24 @@ async function testCleanInstall(browser, root) {
  * @date 2026-11-30
  * @role Tests navigateur — mise à jour d'un PWA avec ancien cache Three.js
  */
-async function testUpgrade(browser, root, commit, label) {
+async function testUpgrade(browser, root, commit, label, usesOldThree) {
   const previous = await mkdtemp(path.join(os.tmpdir(), 'football-pages-upgrade-'));
   let server;
   try {
     await cp(root, previous, { recursive: true });
     const retired = await writePrevious(commit, previous, root);
     const stock = retired.filter((file) => file.startsWith(stockDirectory));
-    assert.ok(stock.length > 0, 'L’ancienne coquille dépend des anciens modules Three.js');
+    assert.equal(stock.length > 0, usesOldThree, 'Dépendance aux anciens modules Three.js');
+    const previousThree = usesOldThree ? oldThree : newThree;
     server = await startServer({ root: previous, basePath: '/footballsimulator/' });
 
     const { context, page } = await proofContext(browser);
     try {
       await page.goto(`${server.url}?debug`);
-      await assertCoachingReady(page, server.url, oldThree);
+      await assertCoachingReady(page, server.url, previousThree);
       // La page d'origine doit être contrôlée avant l'écoute de controllerchange.
       await page.reload();
-      await assertCoachingReady(page, server.url, oldThree);
+      await assertCoachingReady(page, server.url, previousThree);
       const prior = await assertShellCache(page, previous, stock.length);
       const staleVisualizer = await page.evaluate(async (cacheName) => {
         const address = new URL('visualizer.html', document.baseURI);
@@ -214,6 +219,8 @@ async function testUpgrade(browser, root, commit, label) {
         return (await (await caches.open(cacheName)).match(address))?.text();
       }, prior.name);
       assert.equal(staleVisualizer, readPrevious(commit, 'visualizer.html').toString('utf8'), 'Ancienne carte du visualiseur en cache');
+      const oldCatalog = await page.evaluate(async () => (await fetch(new URL('demo/index.json', document.baseURI))).text());
+      assert.equal(oldCatalog, readPrevious(commit, 'demo/index.json').toString('utf8'));
       console.log(`PASS ancienne installation (${label}) · ${prior.name} · ${prior.count} ressources exactes, ${retired.length} retirées ensuite`);
 
       for (const file of retired) await rm(path.join(previous, file));
@@ -230,6 +237,8 @@ async function testUpgrade(browser, root, commit, label) {
 
       const visualizer = await page.evaluate(async () => (await fetch(new URL('visualizer.html', document.baseURI))).text());
       assert.equal(visualizer, await readFile(path.join(root, 'visualizer.html'), 'utf8'), 'Carte du visualiseur après mise à jour');
+      const catalog = await page.evaluate(async () => (await fetch(new URL('demo/index.json', document.baseURI))).json());
+      assert.deepEqual(catalog.matches.map(({ id }) => id), ['soccertrack-m7']);
       await assertOfflineIwer(context, page, server.url);
       console.log(`PASS première ouverture IWER WebGPU hors ligne après mise à jour (${label})`);
     } finally {
@@ -251,7 +260,7 @@ try {
   assert.ok(readAppShell(root).includes(`./${iwerModule}`), 'IWER doit être disponible sans première visite en ligne');
   browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL ?? 'chrome', headless: true, args: ['--enable-unsafe-webgpu'] });
   await testCleanInstall(browser, root);
-  for (const [commit, label] of previousVersions) await testUpgrade(browser, root, commit, label);
+  for (const [commit, label, usesOldThree] of previousVersions) await testUpgrade(browser, root, commit, label, usesOldThree);
 } finally {
   try {
     await browser?.close();
