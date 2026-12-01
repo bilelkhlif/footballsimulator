@@ -73,18 +73,40 @@
 
   <main class="vz-main">
     <section class="vz-player" aria-label="Vidéo du match">
-      <!-- Scène : la vidéo, le calque d'annotations et le panneau du terrain 3D -->
-      <div id="stage" class="vz-stage">
-        <video id="match-video" class="vz-video" playsinline muted preload="auto"></video>
-        <canvas id="annotations" class="vz-annotations" aria-label="Joueurs détectés : cliquez pour sélectionner"></canvas>
-        <p id="stage-empty" class="vz-empty">Choisissez un match de démonstration, ou analysez votre vidéo avec le serveur local.</p>
-
+      <!-- La vidéo et ses commandes restent groupées sur tous les écrans. -->
+      <div id="match-layout" class="vz-match-layout">
+        <div class="vz-video-column">
+          <div id="stage" class="vz-stage">
+            <video id="match-video" class="vz-video" playsinline muted preload="auto"></video>
+            <canvas id="annotations" class="vz-annotations" aria-label="Joueurs détectés : cliquez pour sélectionner"></canvas>
+            <p id="stage-empty" class="vz-empty">Choisissez un match de démonstration, ou analysez votre vidéo avec le serveur local.</p>
+          </div>
+          <div class="vz-controls">
+            <button id="play" class="vz-button" type="button">Lecture</button>
+            <button id="frame-previous" class="vz-icon" type="button" title="Image analysée précédente (←)" aria-label="Image analysée précédente">◀</button>
+            <button id="frame-next" class="vz-icon" type="button" title="Image analysée suivante (→)" aria-label="Image analysée suivante">▶</button>
+            <input id="seek" class="vz-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Position dans la vidéo">
+            <span id="time-display" class="vz-time">0:00,0 / 0:00,0</span>
+            <select id="speed" class="vz-select" aria-label="Vitesse de lecture">
+              <option value="0.25">0,25×</option>
+              <option value="0.5">0,5×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">2×</option>
+            </select>
+            <button id="mute" class="vz-chip" type="button" aria-pressed="false">Son</button>
+            <button id="toggle-annotations" class="vz-chip" type="button" aria-pressed="true" aria-controls="annotations">Annotations</button>
+            <button id="pitch-restore" class="vz-chip" type="button" aria-controls="pitch-panel" hidden>Rouvrir le terrain 3D</button>
+            <span id="team-legend" class="vz-legend"></span>
+          </div>
+        </div>
+        <div id="pitch-dock" class="vz-pitch-dock" aria-hidden="true"></div>
         <div id="pitch-panel" class="vz-panel" role="group" aria-label="Terrain 3D">
           <div id="pitch-panel-bar" class="vz-panel-bar">
             <span class="vz-panel-title">Terrain 3D</span>
-            <button id="toggle-auto" class="vz-chip" type="button" aria-pressed="true" title="Placer le terrain dans la zone la moins encombrée">Auto</button>
+            <button id="toggle-pitch-overlay" class="vz-chip" type="button" aria-pressed="false" title="Superposer le terrain à la vidéo">Incruster</button>
+            <button id="toggle-auto" class="vz-chip" type="button" aria-pressed="true" title="Placer le terrain dans la zone la moins encombrée" hidden>Auto</button>
             <button id="toggle-trails" class="vz-chip" type="button" aria-pressed="true" title="Traces des 4 dernières secondes">Traces</button>
-            <button id="toggle-arrows" class="vz-chip" type="button" aria-pressed="true" title="Déplacement en une seconde, à la vitesse mesurée">Flèches</button>
+            <button id="toggle-arrows" class="vz-chip" type="button" aria-pressed="false" title="Déplacement estimé en une seconde">Flèches</button>
             <button id="toggle-lock" class="vz-chip" type="button" aria-pressed="false" title="Verrouiller la position et la taille">Verrou</button>
             <button id="pitch-recentre" class="vz-icon" type="button" title="Vue de départ" aria-label="Vue de départ">⟲</button>
             <button id="pitch-minimise" class="vz-icon" type="button" title="Réduire" aria-label="Réduire le terrain 3D">–</button>
@@ -93,28 +115,8 @@
           <div id="pitch-view" class="vz-panel-view"></div>
           <div id="pitch-panel-resize" class="vz-resize" title="Redimensionner" aria-hidden="true"></div>
         </div>
-        <button id="pitch-restore" class="vz-restore" type="button" hidden>Terrain 3D</button>
+        <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
       </div>
-
-      <!-- Commandes de lecture : les clics sur la vidéo servent à sélectionner les joueurs -->
-      <div class="vz-controls">
-        <button id="play" class="vz-button" type="button">Lecture</button>
-        <button id="frame-previous" class="vz-icon" type="button" title="Image analysée précédente (←)" aria-label="Image analysée précédente">◀</button>
-        <button id="frame-next" class="vz-icon" type="button" title="Image analysée suivante (→)" aria-label="Image analysée suivante">▶</button>
-        <input id="seek" class="vz-seek" type="range" min="0" max="0" step="0.01" value="0" aria-label="Position dans la vidéo">
-        <span id="time-display" class="vz-time">0:00,0 / 0:00,0</span>
-        <select id="speed" class="vz-select" aria-label="Vitesse de lecture">
-          <option value="0.25">0,25×</option>
-          <option value="0.5">0,5×</option>
-          <option value="1" selected>1×</option>
-          <option value="2">2×</option>
-        </select>
-        <button id="mute" class="vz-chip" type="button" aria-pressed="false">Son</button>
-        <button id="toggle-annotations" class="vz-chip" type="button" aria-pressed="true">Annotations</button>
-        <span id="team-legend" class="vz-legend"></span>
-      </div>
-      <!-- Provenance des données affichées : démonstration synthétique ou export d'une analyse réelle -->
-      <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
     </section>
 
     <!-- Panneaux : joueur sélectionné, image affichée, qualité de l'analyse et limites -->
@@ -123,7 +125,6 @@
     <section id="demo-gallery-section" class="vz-gallery" aria-labelledby="demo-gallery-title" hidden>
       <div class="vz-gallery__head">
         <h2 id="demo-gallery-title">Matchs de démonstration</h2>
-        <p class="vz-muted">Le match synthétique et ses annotations sont générés ensemble. Pour analyser une vidéo réelle, utilisez le mode local.</p>
       </div>
       <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
     </section>
@@ -135,9 +136,9 @@
           <dt>Rôle</dt><dd id="sel-role"></dd>
           <dt>Équipe</dt><dd><i id="sel-team-chip" class="vz-chip-colour"></i><span id="sel-team"></span></dd>
           <dt>Visible</dt><dd id="sel-visible"></dd>
-          <dt>Position</dt><dd id="sel-position"></dd>
-          <dt>Vitesse</dt><dd id="sel-speed"></dd>
-          <dt>Distance</dt><dd id="sel-distance"></dd>
+          <dt>Position estimée</dt><dd id="sel-position"></dd>
+          <dt>Vitesse estimée</dt><dd id="sel-speed"></dd>
+          <dt>Distance estimée</dt><dd id="sel-distance"></dd>
           <dt>Identité</dt><dd id="sel-identity"></dd>
           <dt>Suivi</dt><dd id="sel-span"></dd>
         </dl>
@@ -148,14 +149,14 @@
         <p id="frame-counts" class="vz-muted"></p>
         <p id="tracking-availability" class="vz-muted" role="status"></p>
       </section>
-      <section class="vz-card">
-        <h2>Qualité de l'analyse</h2>
+      <details class="vz-card">
+        <summary>Qualité de l’analyse</summary>
         <dl id="quality-list" class="vz-list"></dl>
-      </section>
-      <section class="vz-card">
-        <h2>Limites</h2>
+      </details>
+      <details class="vz-card">
+        <summary>Limites</summary>
         <ul id="limitations-list" class="vz-limits"></ul>
-      </section>
+      </details>
       <!-- Avis juridiques de l'AGPL-3.0 (section 5 d) : licence, absence de garantie, accès au code source. -->
       <section id="legal-notice" class="vz-card">
         <h2>Licence et code source</h2>

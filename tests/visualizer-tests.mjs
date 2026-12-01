@@ -322,6 +322,19 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
     const webgl = contexts.filter((type) => /webgl/.test(type));
     record('Visualiseur : terrain 3D en WebGPU, sans contexte WebGL', webgl.length === 0 && contexts.includes('webgpu') ? 'ok' : 'échec',
       `contextes : ${[...new Set(contexts)].join(', ')}`);
+    const [stageBox, pitchBox] = await Promise.all([
+      page.locator('#stage').boundingBox(),
+      page.locator('#pitch-panel').boundingBox(),
+    ]);
+    record('Visualiseur : vidéo principale et terrain 3D séparés sur ordinateur',
+      stageBox.width > pitchBox.width && stageBox.x + stageBox.width <= pitchBox.x ? 'ok' : 'échec');
+    const annotationToggle = page.locator('#toggle-annotations');
+    await annotationToggle.press('Space');
+    const annotationsHidden = (await annotationToggle.getAttribute('aria-pressed')) === 'false'
+      && !(await page.evaluate(() => window.__matchVisualizer.snapshot().options.annotations));
+    await annotationToggle.press('Space');
+    record('Visualiseur : les annotations peuvent être masquées et rétablies au clavier',
+      annotationsHidden && (await annotationToggle.getAttribute('aria-pressed')) === 'true' ? 'ok' : 'échec');
 
     // Synchronisation à l'arrêt : l'image affichée et les annotations sont la même image.
     const checks = [];
@@ -374,8 +387,11 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
     // Calibration impossible (images 60 à 70) : aucun joueur posé sur le terrain 3D.
     const uncalibrated = await seekToFrame(page, 64);
     const calibrationText = await page.textContent('#frame-calibration');
+    const maskNote = page.locator('#pitch-mask-note');
+    const calibrationFlagged = await maskNote.isVisible() && /mesures masquées/.test(await maskNote.textContent());
     record('Visualiseur : sans calibration, aucun joueur n\'est posé sur le terrain 3D',
-      uncalibrated.overlay?.calibrated === false && uncalibrated.overlay?.placed === 0 && /Calibration impossible/.test(calibrationText) ? 'ok' : 'échec',
+      uncalibrated.overlay?.calibrated === false && uncalibrated.overlay?.placed === 0
+        && /Calibration impossible/.test(calibrationText) && calibrationFlagged ? 'ok' : 'échec',
       calibrationText);
 
     // Sélection d'un joueur en cliquant sur la vidéo, puis sur le terrain 3D.
@@ -426,15 +442,24 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
       `rotation ${rotationDeg.toFixed(0)}°, distance ${view.distance.toFixed(2)} → ${turned.distance.toFixed(2)} m`);
     await page.evaluate(() => window.__matchVisualizer.overlay.resetView());
 
-    // Panneau : déplacement à la main (coupe le placement automatique), redimensionnement, verrou, réduction.
+    // Panneau : incrustation explicite, déplacement, redimensionnement, verrou et réduction.
+    await page.click('#toggle-pitch-overlay');
+    await page.waitForFunction(() => {
+      const rect = (id) => document.getElementById(id).getBoundingClientRect();
+      return rect('pitch-panel').right <= rect('stage').right;
+    });
+    await page.waitForTimeout(500);
     const before = (await page.evaluate(() => window.__matchVisualizer.snapshot())).panel;
     const bar = await page.locator('#pitch-panel-bar .vz-panel-title').boundingBox();
+    const content = await page.evaluate(() => window.__matchVisualizer.content);
+    const dx = before.x + before.width + 210 <= content.x + content.width ? 150 : -150;
+    const dy = before.y + before.height + 120 <= content.y + content.height ? 80 : -80;
     await page.mouse.move(bar.x + 5, bar.y + 5);
     await page.mouse.down();
-    await page.mouse.move(bar.x + 155, bar.y + 85, { steps: 8 });
+    await page.mouse.move(bar.x + 5 + dx, bar.y + 5 + dy, { steps: 8 });
     await page.mouse.up();
     const moved = await page.evaluate(() => window.__matchVisualizer.snapshot());
-    const movedOk = Math.abs(moved.panel.x - (before.x + 150)) < 2 && Math.abs(moved.panel.y - (before.y + 80)) < 2 && !moved.options.autoPlace;
+    const movedOk = Math.abs(moved.panel.x - (before.x + dx)) < 2 && Math.abs(moved.panel.y - (before.y + dy)) < 2 && !moved.options.autoPlace;
     record('Visualiseur : panneau déplacé à la main, placement automatique coupé', movedOk ? 'ok' : 'échec',
       `(${Math.round(before.x)}, ${Math.round(before.y)}) → (${Math.round(moved.panel.x)}, ${Math.round(moved.panel.y)})`);
 
@@ -493,6 +518,13 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
     record('Visualiseur : placement automatique hors des joueurs',
       overlaps(covering.panel, twelveRect) && !overlaps(placed.panel, twelveRect) && placed.options.autoPlace ? 'ok' : 'échec',
       `panneau en (${Math.round(placed.panel.x)}, ${Math.round(placed.panel.y)})`);
+    await page.click('#toggle-pitch-overlay');
+    const [separateVideo, separatePitch] = await Promise.all([
+      page.locator('#stage').boundingBox(),
+      page.locator('#pitch-panel').boundingBox(),
+    ]);
+    record('Visualiseur : quitter l’incrustation rend toute la vidéo visible',
+      separateVideo.x + separateVideo.width <= separatePitch.x ? 'ok' : 'échec');
 
     record('Visualiseur : aucune erreur dans la console', errors.length === 0 ? 'ok' : 'échec', errors.slice(0, 3).join(' | '));
     await testWindowedLoading(page, url, record);

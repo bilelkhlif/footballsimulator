@@ -1,12 +1,13 @@
 # Licences de Football Simulator
 
-Le dépôt contient trois ensembles, sous trois régimes. La correspondance exacte, fichier par
+Le dépôt rassemble le code du visualiseur, l’application académique et des contenus tiers. La correspondance exacte, fichier par
 fichier, est dans [REUSE.toml](REUSE.toml) : `reuse lint` la vérifie (spécification REUSE 3.3).
 Les textes des licences sont dans [LICENSES/](LICENSES/).
 
 | Ensemble | Licence | Titulaire des droits |
 | --- | --- | --- |
 | **Visualiseur de match et serveur d'analyse par IA** : `analysis/`, `src/visualizer/`, `visualizer.html`, `demo/`, leurs tests et leur documentation | [GNU AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt) | Bilel Khlif, 2026 |
+| **SoccerTrack v2, match M7** — extrait vidéo, affiche, vignette, annotations de référence et captures dérivées | [CC BY 4.0](LICENSES/CC-BY-4.0.txt) | Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii. Adaptations préparées pour Football Simulator |
 | **Application académique** en sept espaces, PWA, AR et documents de l'équipe : tous les autres fichiers | Aucune licence pour l'instant : [tous droits réservés](LICENSES/LicenseRef-Equipe-Droits-Reserves.txt), en attente de l'accord des coauteurs | Équipe : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji |
 | **Three.js r187 WebGPU**, `vendor/three-r187-webgpu/` | [MIT](vendor/three-r187-webgpu/LICENSE) | Auteurs de Three.js |
 | **Earcut 3.0.2**, inclus dans Three.js | [ISC](LICENSES/ISC.txt) | Mapbox, 2024 |
@@ -24,10 +25,15 @@ et quatre vidéos de 𐰇𐱅𐰚𐰤 : Samsunspor–Altınordu 2023 ([notice](d
 Samsunspor–Trabzonspor 2025 ([notice](demo/matches/samsunspor-trabzonspor-2025/SOURCE.md)),
 Samsunspor–Rizespor 2024 ([notice](demo/matches/samsunspor-rizespor-2024/SOURCE.md)) et
 Samsunspor–Fenerbahçe 2025 ([notice](demo/matches/samsunspor-fenerbahce-2025/SOURCE.md)).
-La galerie publique de soutenance contient seulement la démonstration synthétique.
 Les captures historiques du visualiseur de `docs/images/glass/` montrent des images de ces vidéos : elles suivent la
 même licence. Rien de cela n'est relicencié sous AGPL. La correspondance REUSE les distingue du code ; le
 texte CC est dans `LICENSES/CC-BY-SA-4.0.txt`.
+
+**Démonstration réelle de référence.** Le paquet du visualiseur de cette branche utilise l’extrait du
+match universitaire M7 de SoccerTrack v2. La licence des données autorise la redistribution et
+l’adaptation avec attribution. Le texte CC BY 4.0 et la notice qui détaille le crédit, les modifications
+et les empreintes accompagnent le fichier vidéo. Les médias synthétiques sont des fixtures de test.
+[Notice du match M7](demo/matches/soccertrack-m7/SOURCE.md) · [Licence des données](https://github.com/AtomScott/SoccerTrack-v2/blob/a752d294df2a0e816e827b70f284980698f5a50e/LICENSE-DATA)
 
 ## Pourquoi l'AGPL-3.0 pour l'IA
 

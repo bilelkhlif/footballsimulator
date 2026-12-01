@@ -91,16 +91,21 @@ export function describeIdentityCheck(identity) {
  * @param {{identity?: string}|null|undefined} object observation du joueur à l'instant affiché
  * @param {string} speed vitesse déjà formatée
  * @param {number|null} distance distance cumulée, en mètres
+ * @param {boolean} estimated la distance provient d'une vidéo de terrain et d'une projection
  * @returns {{speed: string, distance: string, note: string|null}}
  * @responsable Bilel Khlif
  * @date 2026-11-24
  * @role Visualiseur de match — interface (identités incertaines)
  */
-export function describeIdentityValues(object, speed, distance) {
+export function describeIdentityValues(object, speed, distance, estimated = false) {
   const uncertain = object?.identity === 'uncertain';
   const metres = distance === null || distance === undefined ? null : formatNumber(distance, 0);
   if (!uncertain) {
-    return { speed, distance: metres === null ? 'indisponible à cet instant' : `${metres} m mesurés`, note: null };
+    return {
+      speed,
+      distance: metres === null ? 'indisponible à cet instant' : `${metres} m ${estimated ? 'estimés' : 'mesurés'}`,
+      note: null,
+    };
   }
   return {
     speed: '— (identité incertaine)',
@@ -123,6 +128,11 @@ export function describeCalibration(calibration) {
   }
   if (calibration.status === 'ok' && calibration.synthetic) {
     return `Calibration exacte par construction (vidéo synthétique) : ${calibration.keypoints} repères du terrain visibles.`;
+  }
+  if (calibration.status === 'ok' && calibration.source === 'soccertrack-fixed') {
+    return `Calibration du panorama contrôlée. Écart médian sur les repères de validation : `
+      + `${formatNumber(calibration.holdoutErrorPx)} px, ${formatNumber(calibration.holdoutErrorM, 2)} m. `
+      + 'Les positions sont estimées sur le plan du terrain.';
   }
   if (calibration.status === 'ok') {
     // Erreur hors échantillon : chaque repère prédit sans lui. Ce n'est pas la précision des joueurs.

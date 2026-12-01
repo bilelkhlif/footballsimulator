@@ -137,8 +137,9 @@ export async function testRealDemo(browser, urls, record) {
  * @date 2026-12-01
  * @role Tests de bout en bout — périmètre public de la galerie
  */
-export async function testPublicSyntheticGallery(browser, url, record, { packaged = false } = {}) {
-  const name = 'Galerie publique : la démo synthétique remplace le lien historique et reste lisible sans Python';
+export async function testPublicReferenceGallery(browser, url, record, { packaged = false } = {}) {
+  const id = 'soccertrack-m7';
+  const name = 'Galerie publique : extrait SoccerTrack réel, synchronisé et lisible sans Python';
   const context = await browser.newContext();
   try {
     await context.route('http://127.0.0.1:8765/**', (route) => route.abort('connectionrefused'));
@@ -150,23 +151,43 @@ export async function testPublicSyntheticGallery(browser, url, record, { package
       if (file.includes('/demo/matches/')) media.push(file);
     });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`${url}visualizer.html?demo=samsunspor-altinordu-2023`);
-    await page.waitForFunction(() => {
+    await page.goto(`${url}visualizer.html?demo=match-synthetique`);
+    await page.waitForFunction((id) => {
       const state = window.__matchVisualizer?.snapshot();
-      return state?.analysis === 'match-synthetique' && state.webgpu && state.window
+      return state?.analysis === id && state.webgpu && state.window
         && document.getElementById('match-video').readyState >= 2;
-    });
+    }, id);
     const state = await page.evaluate(() => {
       const { analysis, mode, gallery, calibrationCheck } = window.__matchVisualizer.snapshot();
       return { analysis, mode, calibrationCheck, cards: gallery.map(({ id }) => id) };
     });
-    const onlySynthetic = media.length > 0 && media.every((file) => file.includes('/demo/matches/match-synthetique/'));
+    const estimatesDisabled = await page.locator('#toggle-arrows').isDisabled();
+    const onlyReference = media.length > 0 && media.every((file) => file.includes(`/demo/matches/${id}/`));
+    await page.click('#play');
+    await page.waitForFunction(() => {
+      const state = window.__matchVisualizer.snapshot();
+      return state.currentTime > 0.5 && state.overlay?.placed >= 10 && Math.abs(state.sampleTime - state.mediaTime) <= 0.08;
+    });
+    await page.evaluate(() => document.getElementById('match-video').pause());
+    const seeks = [];
+    for (const time of [18.4, 4.08, 26.8]) {
+      await page.evaluate((target) => { document.getElementById('match-video').currentTime = target; }, time);
+      await page.waitForFunction((target) => {
+        const state = window.__matchVisualizer.snapshot();
+        return !document.getElementById('match-video').seeking && Math.abs(state.mediaTime - target) < 0.08
+          && Math.abs(state.sampleTime - state.mediaTime) < 0.08 && state.overlay?.placed >= 10;
+      }, time);
+      seeks.push(await page.evaluate(() => {
+        const { mediaTime, sampleTime, overlay } = window.__matchVisualizer.snapshot();
+        return { mediaTime, sampleTime, placed: overlay.placed };
+      }));
+    }
     await page.click('#mode-local');
     await page.waitForFunction(() => document.body.dataset.mode === 'local');
-    const retiredStatus = packaged ? (await context.request.get(`${url}demo/matches/samsunspor-altinordu-2023/video.mp4`)).status() : null;
-    const ok = state.mode === 'demo' && state.calibrationCheck === 'exact' && state.cards.join() === 'match-synthetique'
-      && onlySynthetic && errors.length === 0 && (!packaged || retiredStatus === 404);
-    record(name, ok ? 'ok' : 'échec', JSON.stringify({ ...state, onlySynthetic, retiredStatus, errors }));
+    const retiredStatus = packaged ? (await context.request.get(`${url}demo/matches/match-synthetique/video.mp4`)).status() : null;
+    const ok = state.mode === 'demo' && state.calibrationCheck === 'approximate' && state.cards.join() === id
+      && estimatesDisabled && onlyReference && errors.length === 0 && (!packaged || retiredStatus === 404);
+    record(name, ok ? 'ok' : 'échec', JSON.stringify({ ...state, estimatesDisabled, onlyReference, retiredStatus, seeks, errors }));
   } catch (error) {
     record(name, 'échec', error.message.split('\n')[0]);
   } finally {

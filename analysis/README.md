@@ -1,14 +1,20 @@
 # Serveur d'analyse du visualiseur de match
 
-Ce dossier analyse une vidéo de match : il détecte et suit les joueurs, les classe en deux équipes, calibre la caméra, et place chaque joueur sur le terrain. Il produit un document de suivi horodaté, que le visualiseur ([visualizer.html](../visualizer.html)) affiche sur la vidéo, avec le terrain 3D de l'application.
+Ce dossier analyse une vidéo de match. Il détecte et suit les joueurs, estime leurs équipes et
+projette leurs positions quand la calibration le permet. Le visualiseur affiche le suivi horodaté
+sur la vidéo et sur le terrain 3D WebGPU synchronisé. [Visualiseur](../visualizer.html)
 
 - Composants réutilisés, licences et choix : [docs/visualiseur/opensource-research.md](../docs/visualiseur/opensource-research.md).
 - Architecture, format des données et résultats mesurés : [docs/visualiseur/visualiseur-match.md](../docs/visualiseur/visualiseur-match.md).
 - Équipes sous soleil et ombre : [recherche et variantes comparées](../docs/visualiseur/equipes-lumiere-recherche.md).
 - Segments, reprise, mémoire et migration `.mjs` : [analyse incrémentale](../docs/visualiseur/analyse-incrementale.md).
 - Références sportives étudiées : [recherche et licences](../docs/visualiseur/sports-analytics-references.md).
+- Extrait candidat de 29,04 s du match M7 de SoccerTrack v2 et reproduction de son analyse.
+  [Données, droits et protocole de validation](../docs/visualiseur/visualiseur-reference-soccertrack.md)
 
-L'application AR reste une PWA statique. Le visualiseur lit la démo publique sans ce serveur ; seule l'analyse de vos vidéos utilise le serveur local et votre matériel. La démonstration est publiée avec l'application sur GitHub Pages. [Licences et distribution](../docs/academic/licences-et-distribution.md).
+L’application AR reste une PWA statique. Le visualiseur lit l’export de démonstration du paquet
+Pages directement dans le navigateur. Pour analyser vos vidéos, lancez le serveur Python sur votre
+machine. [Licences et distribution](../docs/academic/licences-et-distribution.md)
 
 ## Matériel
 
@@ -79,7 +85,7 @@ La page a deux modes : « Analyser ma vidéo » (ce serveur) et « Explorer la d
 ```powershell
 .venv\Scripts\python -m football_analysis export data\jobs\<id>\tracking.sqlite export\mon-match --title "Mon match"
 .venv\Scripts\python -m football_analysis verify-export export\mon-match
-# Démonstration publique synthétique (vidéo générée, aucune image réelle) : régénère ../demo/
+# Fixture synthétique de test dans analysis/data/demo-fixture par défaut
 .venv\Scripts\python -m football_analysis demo
 ```
 

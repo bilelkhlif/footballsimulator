@@ -38,6 +38,8 @@ export const PLACEMENT_INTERVAL_S = 0.25;
 /** Taille de départ du panneau : part de la largeur de l'image, et proportions. */
 const PANEL_WIDTH_SHARE = 0.34;
 const PANEL_ASPECT = 1.55;
+/** Au-delà de ce rapport, la vidéo utilise toute la ligne pour garder les joueurs lisibles. */
+const PANORAMIC_ASPECT = 2.4;
 
 /** Rôles, en clair. */
 const ROLE_LABELS = Object.freeze({ player: 'Joueur', goalkeeper: 'Gardien', referee: 'Arbitre' });
@@ -121,6 +123,8 @@ class MatchVisualizer {
   constructor() {
     this.video = byId('match-video');
     this.stage = byId('stage');
+    this.pitchLayout = byId('match-layout');
+    this.pitchDock = byId('pitch-dock');
     this.store = null;
     this.overlay = null;
     /** Vrai après la perte du périphérique WebGPU : terrain 3D arrêté jusqu'au rechargement. */
@@ -153,7 +157,7 @@ class MatchVisualizer {
     this.lastSample = null;
     this.lastPlacementTime = -Infinity;
     this.lastPanelUpdate = 0;
-    this.options = { autoPlace: true, trails: true, arrows: true, annotations: true };
+    this.options = { autoPlace: true, trails: true, arrows: false, annotations: true };
     this.placer = new AutoPlacer();
     this.annotations = new VideoAnnotations(byId('annotations'));
     this.frame = new OverlayFrame({ element: byId('pitch-panel'), handle: byId('pitch-panel-bar'), resizeHandle: byId('pitch-panel-resize') });
@@ -168,17 +172,19 @@ class MatchVisualizer {
   async start() {
     this.#bindInterface();
     this.layout();
-    new ResizeObserver(() => this.layout()).observe(this.stage);
+    const layoutObserver = new ResizeObserver(() => this.layout());
+    layoutObserver.observe(this.stage);
+    layoutObserver.observe(this.pitchDock);
+    const pitchView = byId('pitch-view');
     try {
-      this.overlay = await OverlayPitch.create(byId('pitch-view'), (id) => this.select(id));
-      this.overlay.resize(byId('pitch-view').clientWidth, byId('pitch-view').clientHeight);
+      this.overlay = await OverlayPitch.create(pitchView, (id) => this.select(id));
+      new ResizeObserver(() => this.overlay?.resize(pitchView.clientWidth, pitchView.clientHeight)).observe(pitchView);
       this.overlay.renderer.onDeviceLost = (info) => this.#stopOverlay(info);
     } catch (error) {
-      byId('pitch-view').textContent = 'Le terrain 3D a besoin de WebGPU, absent ou inutilisable dans ce navigateur : '
+      pitchView.textContent = 'Le terrain 3D a besoin de WebGPU, absent ou inutilisable dans ce navigateur : '
         + 'ouvrez la page dans Chrome ou Edge à jour.';
       console.error(error);
     }
-    this.frame.on('resize', (rect) => this.overlay?.resize(rect.width, rect.height - byId('pitch-panel-bar').offsetHeight));
     this.#watchFrames();
     requestAnimationFrame(() => this.#loop());
     await this.#initialMode();
@@ -984,17 +990,35 @@ class MatchVisualizer {
    * @role Visualiseur de match — interface
    */
   layout() {
+    const source = this.store?.source ?? { width: this.video.videoWidth, height: this.video.videoHeight };
+    const hasDimensions = source.width > 0 && source.height > 0;
+    const panoramic = hasDimensions && source.width / source.height > PANORAMIC_ASPECT;
+    if (panoramic !== (this.pitchLayout.dataset.panoramic === 'true')) this.panelSized = false;
+    this.pitchLayout.dataset.panoramic = String(panoramic);
+    this.stage.style.aspectRatio = hasDimensions ? `${source.width} / ${source.height}` : '';
     const width = this.stage.clientWidth;
     const height = this.stage.clientHeight;
     this.annotations.resize(width, height);
-    const source = this.store?.source ?? { width: this.video.videoWidth, height: this.video.videoHeight };
     this.content = containRect({ width, height }, source);
-    this.frame.setArea(this.content);
-    if (!this.panelSized && this.content.width > 0) {
+    if (this.frame.minimized) {
+      return;
+    }
+    const floating = this.pitchLayout.dataset.floating === 'true';
+    const dock = this.pitchDock;
+    const area = floating ? this.content : {
+      x: dock.offsetLeft + dock.clientLeft, y: dock.offsetTop + dock.clientTop,
+      width: dock.clientWidth, height: dock.clientHeight,
+    };
+    this.frame.setArea(area);
+    if (!this.panelSized && area.width > 0 && area.height > 0) {
       this.panelSized = true;
-      const panelWidth = Math.max(this.content.width * PANEL_WIDTH_SHARE, 220);
-      this.frame.setRect({ x: this.content.x + this.content.width - panelWidth - 12, y: this.content.y + 12,
-        width: panelWidth, height: panelWidth / PANEL_ASPECT });
+      const panelWidth = floating ? Math.max(area.width * PANEL_WIDTH_SHARE, 220) : area.width - 24;
+      this.frame.setRect({
+        x: floating ? area.x + area.width - panelWidth - 12 : area.x + 12,
+        y: area.y + 12,
+        width: panelWidth,
+        height: panelWidth / PANEL_ASPECT,
+      });
     }
     this.lastPlacementTime = -Infinity;
   }
@@ -1046,10 +1070,13 @@ class MatchVisualizer {
     const sample = this.store.sample(time);
     const histories = this.store.histories(time - TRAIL_SECONDS, time);
     const velocities = new Map();
-    for (const object of sample.objects) {
-      const velocity = histories.has(object.id) ? velocityAt(histories.get(object.id), time) : null;
-      if (velocity) {
-        velocities.set(object.id, velocity);
+    const measurements = this.store.analysis?.calibration?.measurements !== false;
+    if (measurements && sample.frame?.calibration?.status === 'ok') {
+      for (const object of sample.objects) {
+        const velocity = histories.has(object.id) ? velocityAt(histories.get(object.id), time) : null;
+        if (velocity) {
+          velocities.set(object.id, velocity);
+        }
       }
     }
     this.lastSample = sample;
@@ -1060,7 +1087,7 @@ class MatchVisualizer {
     const masked = this.#positionsMasked();
     this.lastUpdate = this.overlay?.update(masked ? maskUncalibrated(sample) : sample, {
       selectedId: this.selectedId, velocities: masked ? new Map() : velocities, histories: masked ? new Map() : histories,
-      showTrails: this.options.trails, showArrows: this.options.arrows,
+      showTrails: this.options.trails, showArrows: measurements && this.options.arrows,
       centroids: masked ? new Map() : teamCentroids(sample.objects),
     }) ?? null;
     this.#autoPlace(time);
@@ -1068,6 +1095,7 @@ class MatchVisualizer {
     if (sample.frame !== this.lastPanelFrame || performance.now() - this.lastPanelUpdate > 200) {
       this.lastPanelFrame = sample.frame;
       this.lastPanelUpdate = performance.now();
+      byId('toggle-arrows').disabled = !measurements;
       this.#renderFrameInfo(sample, velocities);
       this.#renderControls(time);
     }
@@ -1082,7 +1110,8 @@ class MatchVisualizer {
    * @role Visualiseur de match — placement automatique du terrain 3D
    */
   #autoPlace(time) {
-    if (!this.options.autoPlace || this.frame.locked || this.frame.minimized || !this.content?.width) {
+    if (this.pitchLayout.dataset.floating !== 'true' || !this.options.autoPlace
+      || this.frame.locked || this.frame.minimized || !this.content?.width) {
       return;
     }
     if (Math.abs(time - this.lastPlacementTime) < PLACEMENT_INTERVAL_S) {
@@ -1138,12 +1167,15 @@ class MatchVisualizer {
    * @date 2026-11-25
    * @role Visualiseur de match — calibration rejetée
    */
-  #renderMask() {
+  #renderMask(frame = null) {
     const note = byId('pitch-mask-note');
-    note.hidden = !this.#positionsMasked();
-    note.textContent = this.#positionsMasked()
-      ? `Positions masquées : ${this.calibrationCheck.note}` : '';
-    byId('pitch-panel').dataset.masked = String(this.#positionsMasked());
+    const rejected = this.#positionsMasked();
+    const uncalibrated = this.store !== null && frame?.calibration?.status !== 'ok';
+    note.hidden = !rejected && !uncalibrated;
+    const text = rejected ? `Positions masquées : ${this.calibrationCheck.note}`
+      : uncalibrated ? 'Calibration indisponible à cet instant. Positions 3D et mesures masquées.' : '';
+    if (note.textContent !== text) note.textContent = text;
+    byId('pitch-panel').dataset.masked = String(!note.hidden);
   }
 
   /**
@@ -1155,12 +1187,16 @@ class MatchVisualizer {
    * @role Visualiseur de match — interface
    */
   #renderFrameInfo(sample, velocities) {
+    this.#renderMask(sample.frame);
     byId('frame-calibration').textContent = this.#positionsMasked()
       ? `Calibration automatique rejetée au contrôle visuel : ${this.calibrationCheck.note} `
         + 'Positions, vitesses et distances masquées ; les détections restent affichées sur la vidéo.'
       : describeCalibration(sample.frame?.calibration ?? null);
+    const trackedPlayers = sample.objects.filter(({ role }) => role === 'player' || role === 'goalkeeper').length;
+    const partial = this.store.analysis?.calibration?.source === 'soccertrack-fixed' && trackedPlayers < 18;
     byId('frame-counts').textContent = sample.frame
-      ? `${sample.objects.length} personnes suivies, ballon ${sample.ball ? 'détecté' : 'non détecté'}${sample.frame.cut ? ', nouveau plan' : ''}.`
+      ? `${partial ? 'Suivi partiel. ' : ''}${sample.objects.length} personnes suivies, `
+        + `ballon ${sample.ball ? 'détecté' : 'non détecté'}${sample.frame.cut ? ', nouveau plan' : ''}.`
       : '';
     const panel = byId('selection-details');
     const empty = byId('selection-empty');
@@ -1176,17 +1212,22 @@ class MatchVisualizer {
     const color = team === null ? null : this.store.teamColor(team);
     byId('sel-id').textContent = String(this.selectedId);
     byId('sel-role').textContent = ROLE_LABELS[object?.role ?? track?.role] ?? '—';
+    const measurements = this.store.analysis?.calibration?.measurements !== false;
+    const distance = !measurements ? null : this.store instanceof PagedTrackingStore
+      ? this.store.distanceAt(this.selectedId, this.lastSample.time) : distanceCovered(history);
     const identityValues = describeIdentityValues(object, formatSpeed(velocities.get(this.selectedId)?.speed ?? null),
-      this.store instanceof PagedTrackingStore ? this.store.distanceAt(this.selectedId, this.lastSample.time) : distanceCovered(history));
+      distance, this.store.analysis?.synthetic !== true);
     byId('sel-team').textContent = team === null
       ? (identityValues.note ? 'inconnue (identité incertaine)' : 'inconnue')
       : `${team === 0 ? 'A' : 'B'} (votes : ${formatShare(object?.teamConfidence ?? track?.teamConfidence)})`;
     byId('sel-team-chip').style.background = color ?? 'transparent';
     byId('sel-visible').textContent = object ? `oui (détection ${formatShare(object.confidence)})` : 'non, à cet instant';
-    const hidden = this.#positionsMasked() ? 'masquée (calibration rejetée)' : null;
+    const hidden = this.#positionsMasked() || sample.frame?.calibration?.status !== 'ok'
+      ? 'masquée (calibration indisponible)' : null;
     byId('sel-position').textContent = hidden ?? (object?.pitch ? `x ${formatNumber(object.pitch[0])} m, y ${formatNumber(object.pitch[1])} m` : 'indisponible');
-    byId('sel-speed').textContent = hidden ?? identityValues.speed;
-    byId('sel-distance').textContent = hidden ?? identityValues.distance;
+    const measurementsHidden = measurements ? hidden : 'non calculée pour cette vidéo';
+    byId('sel-speed').textContent = measurementsHidden ?? identityValues.speed;
+    byId('sel-distance').textContent = measurementsHidden ?? identityValues.distance;
     byId('sel-identity').textContent = identityValues.note ?? 'suivie (pas de contact corrigé à cet instant)';
     byId('sel-span').textContent = track ? `${formatTime(track.firstTime)} – ${formatTime(track.lastTime)} (${track.observations} images)` : '—';
   }
@@ -1202,6 +1243,7 @@ class MatchVisualizer {
     const { detection = {}, tracking = {}, calibration = {}, positions = {}, teams = {}, processing = {} } = metrics;
     const analysis = this.store.analysis ?? {};
     const synthetic = analysis.synthetic === true;
+    const fixedPanorama = calibration.source === 'soccertrack-fixed';
     const notApplicable = 'sans objet : données synthétiques, exactes par construction';
     byId('tracking-availability').textContent = this.store instanceof PagedTrackingStore
       ? (this.store.complete ? 'Analyse terminée. ' : 'Analyse incomplète. ')
@@ -1212,17 +1254,20 @@ class MatchVisualizer {
       ['Calibration réussie', `${formatShare(calibration.calibratedShare)} des images`],
       ["Erreur d'ajustement", synthetic ? notApplicable
         : `${formatNumber(calibration.medianFitErrorPx)} px, ${formatNumber(calibration.medianFitErrorM, 2)} m (médianes, optimistes)`],
-      ['Erreur hors échantillon', synthetic ? notApplicable
+      [fixedPanorama ? 'Repères de validation' : 'Erreur hors échantillon', synthetic ? notApplicable
         : `${formatNumber(calibration.medianHoldoutErrorPx)} px, ${formatNumber(calibration.medianHoldoutErrorM, 2)} m `
         + `(médianes ; 90 % sous ${formatNumber(calibration.p90HoldoutErrorM, 2)} m), sur les repères du terrain`],
       ...(this.calibrationCheck ? [['Contrôle visuel de la calibration',
         `${VERDICT_LABELS[this.calibrationCheck.verdict] ?? this.calibrationCheck.verdict}. ${this.calibrationCheck.note}`]] : []),
-      ['Origine de la calibration', synthetic ? notApplicable : calibration.source === 'reference'
+      ['Origine de la calibration', synthetic ? notApplicable : fixedPanorama
+        ? 'repères SoccerTrack et correction optique ; positions estimées sur le plan du sol'
+        : calibration.source === 'reference'
         ? 'référence annotée à la main, suivie par le mouvement de la caméra'
         : calibration.rejectedMeasurementShare === undefined ? 'points clés, image par image'
           : `points clés stabilisés dans le temps (${formatShare(calibration.rejectedMeasurementShare)} des mesures écartées)`],
       ['Positions sur le terrain', this.#positionsMasked() ? 'masquées : calibration rejetée' : formatShare(positions.placedShare)],
-      ['Déplacements > 12 m/s', synthetic ? notApplicable : `${formatShare(positions.implausibleSpeedShare)} des déplacements mesurés `
+      ['Déplacements > 12 m/s', synthetic ? notApplicable : fixedPanorama ? 'non calculés pour cet extrait'
+        : `${formatShare(positions.implausibleSpeedShare)} des déplacements estimés `
         + '(tremblement de calibration ou échange d\'identité ; vitesses non validées physiquement)'],
       ['Continuité du suivi', `trajectoire médiane ${formatNumber(tracking.medianTrackSeconds)} s, `
         + `${formatShare(tracking.shortTrackShare)} de trajectoires de moins d'une seconde`],
@@ -1455,19 +1500,33 @@ class MatchVisualizer {
         }
       });
     }
+    const placement = byId('toggle-pitch-overlay');
+    placement.addEventListener('click', () => {
+      const floating = this.pitchLayout.dataset.floating !== 'true';
+      this.pitchLayout.dataset.floating = String(floating);
+      placement.setAttribute('aria-pressed', String(floating));
+      byId('toggle-auto').hidden = !floating;
+      this.panelSized = false;
+      this.placer.reset();
+      this.layout();
+    });
     byId('toggle-lock').addEventListener('click', (event) => {
       this.frame.setLocked(!this.frame.locked);
+      placement.disabled = this.frame.locked;
       event.currentTarget.setAttribute('aria-pressed', String(this.frame.locked));
     });
     byId('pitch-recentre').addEventListener('click', () => this.overlay?.resetView());
-    byId('pitch-minimise').addEventListener('click', () => {
-      this.frame.setMinimized(true);
-      byId('pitch-restore').hidden = false;
-    });
-    byId('pitch-restore').addEventListener('click', () => {
-      this.frame.setMinimized(false);
-      byId('pitch-restore').hidden = true;
-    });
+    const minimise = byId('pitch-minimise');
+    const restore = byId('pitch-restore');
+    const setMinimized = (minimized) => {
+      this.frame.setMinimized(minimized);
+      this.pitchLayout.dataset.minimized = String(minimized);
+      restore.hidden = !minimized;
+      this.layout();
+      (minimized ? restore : minimise).focus({ preventScroll: true });
+    };
+    minimise.addEventListener('click', () => setMinimized(true));
+    restore.addEventListener('click', () => setMinimized(false));
     this.frame.on('usermove', () => {
       this.options.autoPlace = false;
       byId('toggle-auto').setAttribute('aria-pressed', 'false');
@@ -1476,7 +1535,7 @@ class MatchVisualizer {
       if (event.target.closest('input, select, textarea')) {
         return;
       }
-      if (event.key === ' ') {
+      if (event.key === ' ' && !event.target.closest('button, a, summary')) {
         event.preventDefault();
         byId('play').click();
       } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {

@@ -142,7 +142,32 @@ precedence = "override"
 SPDX-FileCopyrightText = "2025 𐰇𐱅𐰚𐰤 (Wikimedia Commons)"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-# 6. Captures du visualiseur : elles montrent des images de ces vidéos, donc sous CC BY-SA 4.0.
+# 6. Extrait SoccerTrack v2, images qui le montrent et annotations de validation dérivées.
+[[annotations]]
+path = [
+  "demo/matches/soccertrack-m7/video.mp4",
+  "demo/matches/soccertrack-m7/poster.jpg",
+  "demo/matches/soccertrack-m7/thumbnail.jpg",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii (SoccerTrack v2)"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = [
+  "analysis/validation/*soccertrack*annotations*.json",
+  "analysis/validation/soccertrack-m7-annotations-mot.csv",
+  "analysis/validation/soccertrack-m7-camera-intrinsics.npz",
+  "docs/images/visualiseur/reference-soccertrack-*",
+]
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "2025 Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii (SoccerTrack v2)",
+  "2026 Bilel Khlif",
+]
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# 7. Captures historiques du visualiseur montrant les vidéos Wikimedia Commons sous CC BY-SA 4.0.
 [[annotations]]
 path = "docs/images/glass/*-viz-*.jpg"
 precedence = "override"

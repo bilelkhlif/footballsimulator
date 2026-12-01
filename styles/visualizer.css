@@ -159,7 +159,7 @@ a { color: inherit; }
 .vz-button--primary:hover { background: var(--vz-green); filter: brightness(1.06); }
 .vz-back { text-decoration: none; display: inline-flex; align-items: center; }
 .vz-back::before { content: "←"; margin-right: 6px; }
-.vz-beta { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: #f2c94c; color: #1d1a10; font-size: .7rem; font-weight: 700; vertical-align: middle; }
+.vz-beta { display: inline-block; margin-left: 6px; color: var(--vz-muted); font-size: .7rem; font-weight: 600; vertical-align: middle; }
 .vz-button:focus-visible, .vz-chip:focus-visible, .vz-icon:focus-visible, .vz-select:focus-visible,
 .vz-match:focus-visible { outline: 3px solid var(--vz-accent); outline-offset: 2px; }
 .vz-chip { padding: 4px 11px; font-size: 0.78rem; border-radius: 999px; }
@@ -329,23 +329,55 @@ a { color: inherit; }
   .vz-stage { max-height: calc(100vh - 16px); }
 }
 
-/* Page : la vidéo, puis les panneaux à droite (en dessous sur écran étroit) */
+/* La vidéo occupe la majeure partie de l'écran, avec le terrain dans sa propre zone. */
 .vz-main {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 14px;
   padding: 14px;
   min-height: 0;
-}
-@media (max-width: 960px) {
-  .vz-main { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .vz-main { padding: 10px 8px; gap: 10px; }
 }
 
 .vz-player { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.vz-match-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 460px);
+  gap: 12px;
+}
+.vz-match-layout[data-floating="true"], .vz-match-layout[data-minimized="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.vz-video-column { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.vz-match-layout .vz-banner { grid-column: 1 / -1; align-self: start; }
+.vz-pitch-dock {
+  min-height: 270px;
+  border: 1px solid var(--vz-border);
+  border-radius: var(--vz-radius-lg);
+  background: var(--vz-glass);
+}
+.vz-match-layout[data-panoramic="true"] .vz-pitch-dock { height: 318px; }
+.vz-match-layout[data-floating="true"] .vz-pitch-dock,
+.vz-match-layout[data-minimized="true"] .vz-pitch-dock { display: none; }
+@media (min-width: 801px) {
+  .vz-match-layout[data-panoramic="true"]:not([data-floating="true"], [data-minimized="true"]) {
+    grid-template-columns: minmax(300px, 460px) minmax(0, 1fr);
+  }
+  .vz-match-layout[data-panoramic="true"] .vz-video-column { grid-column: 1 / -1; }
+  .vz-match-layout[data-panoramic="true"]:not([data-floating="true"], [data-minimized="true"]) .vz-banner {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+@media (max-width: 800px) {
+  .vz-match-layout { grid-template-columns: minmax(0, 1fr); }
+  .vz-pitch-dock, .vz-match-layout[data-panoramic="true"] .vz-pitch-dock { height: clamp(250px, 56vw, 340px); }
+}
 .vz-stage {
   position: relative;
   background: #000;
@@ -369,19 +401,20 @@ a { color: inherit; }
   text-align: center;
 }
 
-/* Panneau du terrain 3D, posé sur la vidéo : verre sombre, quel que soit le thème */
+/* La même surface WebGPU est utilisée dans la zone latérale et en incrustation. */
 .vz-panel {
   position: absolute;
   display: flex;
   flex-direction: column;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.26);
-  background: rgba(8, 14, 11, 0.24);
+  background: #101c15;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38), inset 0 1px rgba(255, 255, 255, .14);
   overflow: hidden;
   z-index: 2;
   color: #f1f5f2;
 }
+.vz-match-layout[data-floating="true"] .vz-panel { background: rgba(8, 14, 11, 0.24); }
 .vz-panel--animating { transition: left 450ms var(--vz-ease), top 450ms var(--vz-ease); }
 .vz-panel--locked { border-color: #f4c542; }
 .vz-panel-bar {
@@ -417,7 +450,6 @@ a { color: inherit; }
   background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.55) 50%);
 }
 .vz-panel--locked .vz-resize { display: none; }
-.vz-restore { position: absolute; right: 12px; top: 12px; z-index: 2; }
 
 /* Commandes de lecture : barre de verre sous la vidéo */
 .vz-controls {
@@ -439,17 +471,27 @@ a { color: inherit; }
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
 }
 
-/* Panneaux latéraux : cartes de verre */
-.vz-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Détails à consulter sous la vidéo et le terrain. */
+.vz-side { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px; min-width: 0; }
+.vz-side .vz-gallery { grid-column: 1 / -1; }
+.vz-side .vz-gallery__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+@media (max-width: 960px) {
+  .vz-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .vz-side { grid-template-columns: minmax(0, 1fr); }
+}
 .vz-card {
   background: var(--vz-glass); border: 1px solid var(--vz-border); border-radius: var(--vz-radius-lg);
   padding: 13px 15px; box-shadow: inset 0 1px var(--vz-highlight);
 }
 .vz-card h2 { font-size: 0.9rem; font-weight: 650; margin: 0 0 9px; letter-spacing: -.01em; }
+.vz-card summary { cursor: pointer; font-size: 0.9rem; font-weight: 650; }
+.vz-card[open] summary { margin-bottom: 9px; }
 .vz-muted { color: var(--vz-muted); font-size: 0.86rem; line-height: 1.45; margin: 0 0 4px; }
 .vz-list { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 0.83rem; line-height: 1.4; }
 .vz-list dt { color: var(--vz-muted); }
-.vz-list dd { margin: 0; }
+.vz-list dd { margin: 0; overflow-wrap: anywhere; }
 .vz-limits { margin: 0; padding-left: 18px; font-size: 0.81rem; line-height: 1.45; color: var(--vz-muted); display: grid; gap: 6px; }
 
 /* Moins d'animations demandé : ni transition ni effet de survol en mouvement */

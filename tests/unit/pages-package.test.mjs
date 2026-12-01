@@ -93,9 +93,9 @@ test('la préparation Pages contient la coquille et tout le visualiseur, sans se
     const files = listFiles(output);
     assert.deepEqual(files.filter((file) => /\.(?:pt|pth|onnx|safetensors|sqlite3?|db|tgz|zip|tar|gz|patch)$/i.test(file)), [], 'aucun poids, base ou archive de sources');
     const catalog = JSON.parse(readFileSync(path.join(output, 'demo/index.json'), 'utf8'));
-    assert.deepEqual(catalog.matches.map(({ id, kind }) => [id, kind]), [['match-synthetique', 'synthetic']]);
+    assert.deepEqual(catalog.matches.map(({ id, kind }) => [id, kind]), [['soccertrack-m7', 'analysis']]);
     assert.deepEqual(files.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)),
-      ['demo/matches/match-synthetique/video.mp4'], 'seul le match synthétique est publié');
+      ['demo/matches/soccertrack-m7/video.mp4'], 'seul l’extrait de référence est publié');
     assert.throws(() => preparePages({ output }), /existe déjà/);
   } finally {
     assert.ok(output.startsWith(path.join(os.tmpdir(), 'football-pages-preview-')));
@@ -103,7 +103,7 @@ test('la préparation Pages contient la coquille et tout le visualiseur, sans se
   }
 });
 
-test('une démonstration non synthétique arrête la préparation avant toute copie', () => {
+test('une démonstration réelle sans droits approuvés arrête la préparation avant toute copie', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'football-pages-root-'));
   const parent = mkdtempSync(path.join(os.tmpdir(), 'football-pages-out-'));
   const output = path.join(parent, 'site');
@@ -118,14 +118,29 @@ test('une démonstration non synthétique arrête la préparation avant toute co
   }
 });
 
+test('une fixture synthétique ou un catalogue vide bloque la préparation publique', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'football-pages-fixture-'));
+  try {
+    mkdirSync(path.join(root, 'demo'));
+    const pathToCatalog = path.join(root, 'demo/index.json');
+    writeFileSync(pathToCatalog, JSON.stringify({ matches: [] }));
+    assert.throws(() => preparePages({ root }), /démonstration réelle validée/);
+    writeFileSync(pathToCatalog, JSON.stringify({ matches: [
+      { id: 'match-synthetique', path: 'matches/match-synthetique/', kind: 'synthetic' },
+    ] }));
+    assert.throws(() => preparePages({ root }), /réservées aux tests/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
 test('la préparation refuse une vidéo approuvée dont les octets ont changé', () => {
   const root = mkdtempSync(path.join(os.tmpdir(), 'football-pages-root-'));
   const output = path.join(root, 'site');
   try {
     mkdirSync(path.join(root, 'demo'));
-    for (const file of ['index.json', 'media-licenses.json']) {
-      cpSync(path.join(REPO_ROOT, 'demo', file), path.join(root, 'demo', file));
-    }
+    writeFileSync(path.join(root, 'demo/index.json'), JSON.stringify({ matches: [] }));
+    cpSync(path.join(REPO_ROOT, 'demo/media-licenses.json'), path.join(root, 'demo/media-licenses.json'));
     addReviewedRealFixture(root);
     writeFileSync(path.join(root, 'demo/matches/france-allemagne-2018/video.mp4'), 'modified');
     assert.throws(() => preparePages({ root, output }), /Octets média différents/);

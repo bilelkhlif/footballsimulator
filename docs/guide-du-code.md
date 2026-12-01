@@ -180,7 +180,14 @@ Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mo
 
 ### Visualiseur de match (extension IA) — [`src/visualizer/`](../src/visualizer/)
 
-Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés, d'après des démonstrations publiées ou une analyse locale par le serveur Python (`analysis/`). Commencer par [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs).
+Le visualiseur synchronise la vidéo avec un terrain 3D WebGPU placé dans une zone séparée par
+défaut. Il lit l’analyse pré-calculée de l’extrait candidat de 29,04 s du match M7 de SoccerTrack v2
+ou ouvre les résultats du serveur Python local. Commencer par le point d’entrée du navigateur.
+[`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs) · [Extrait et reproduction de son analyse](visualiseur/visualiseur-reference-soccertrack.md)
+
+Les scripts de préparation du candidat couvrent l’analyse du panorama, le contrôle de la
+calibration, la préparation des annotations de référence et la mesure des écarts.
+[`analyse_panorama.py`](../analysis/validation/analyse_panorama.py) · [`export_soccertrack_demo.py`](../analysis/validation/export_soccertrack_demo.py) · [`soccertrack_calibration.py`](../analysis/validation/soccertrack_calibration.py) · [`soccertrack_roles.py`](../analysis/validation/soccertrack_roles.py) · [`soccertrack_reference_set.py`](../analysis/validation/soccertrack_reference_set.py) · [`score_reference_demo.py`](../analysis/validation/score_reference_demo.py)
 
 | Module | Rôle | Tests unitaires |
 | --- | --- | --- |
@@ -191,11 +198,11 @@ Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés,
 | [`tracking-store.mjs`](../src/visualizer/tracking-store.mjs) | Données de suivi en mémoire, interpolation à un instant de la vidéo. | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
 | [`paged-tracking-store.mjs`](../src/visualizer/paged-tracking-store.mjs) | Lecture horodatée des longues analyses, segment par segment. | `paged-tracking.test.mjs` |
 | [`overlay-pitch.mjs`](../src/visualizer/overlay-pitch.mjs) | Terrain 3D WebGPU synchronisé à la vidéo. | `visualizer.test.mjs` |
-| [`overlay-frame.mjs`](../src/visualizer/overlay-frame.mjs) | Panneau flottant du terrain 3D, posé sur la vidéo. | `visualizer.test.mjs` |
-| [`auto-placement.mjs`](../src/visualizer/auto-placement.mjs) | Placement automatique du panneau 3D dans la vidéo. | `visualizer.test.mjs` |
+| [`overlay-frame.mjs`](../src/visualizer/overlay-frame.mjs) | Déplacement, redimensionnement, réduction et verrouillage du panneau 3D. | `visualizer.test.mjs` |
+| [`auto-placement.mjs`](../src/visualizer/auto-placement.mjs) | Placement automatique lorsque le panneau 3D est incrusté sur la vidéo. | `visualizer.test.mjs` |
 | [`video-annotations.mjs`](../src/visualizer/video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). | `visualizer.test.mjs` |
 | [`demo-gallery.mjs`](../src/visualizer/demo-gallery.mjs) | Galerie des démonstrations, verdicts de contrôle et masquage d'une calibration rejetée. | `theme-gallery.test.mjs` |
-| [`analytics.mjs`](../src/visualizer/analytics.mjs) | Mesures tactiques simples sur les positions mesurées d'un joueur. | `visualizer.test.mjs` |
+| [`analytics.mjs`](../src/visualizer/analytics.mjs) | Indicateurs tactiques estimés à partir des positions projetées. | `visualizer.test.mjs` |
 | [`format.mjs`](../src/visualizer/format.mjs) | Mise en forme des valeurs affichées (durées, distances, vitesses). | `visualizer-sources.test.mjs`, `visualizer.test.mjs` |
 
 Hors de `src/` : [`index.html`](../index.html), [`visualizer.html`](../visualizer.html), [`sw.mjs`](../sw.mjs)

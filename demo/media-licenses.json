@@ -2,6 +2,21 @@
   "version": 1,
   "verifiedAt": "2026-11-26",
   "matches": {
+    "soccertrack-m7": {
+      "title": "Match universitaire au Japon — SoccerTrack v2, match M7 (128057)",
+      "author": "Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii — SoccerTrack v2",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://drive.google.com/file/d/1ytY7us9G0b04NbEszBex1Bxb9gmt0_2K/view",
+      "changes": "Extrait des 726 premières images du clip MOT (29,04 s, 4096 × 1080, 25 images/s). L’audio a été retiré et la première image ramenée à 0 s, sans réencodage. Affiche et vignette tirées de l’extrait.",
+      "spdx": "CC-BY-4.0",
+      "reviewedSource": "Le fichier LICENSE-DATA de SoccerTrack v2 (révision a752d294df2a0e816e827b70f284980698f5a50e) couvre explicitement les vidéos et les annotations du miroir officiel Google Drive et autorise leur redistribution et adaptation avec attribution. Vérifié le 1er décembre 2026.",
+      "files": {
+        "video.mp4": "3f245b6cafcdd1c3f507f5c62639649933c9beb246b29f595aa96c986819cbfe",
+        "poster.jpg": "a202a6a84859ab8fb839202d8790e79eea0f2c03482ee21b55049aae78eb71d1",
+        "thumbnail.jpg": "5518cedab8797ce780f03fe4a039cf43450dfafc68dc9662839ae3acbab259b1"
+      }
+    },
     "bresil-afrique-du-sud-2016": {
       "title": "Brésil–Afrique du Sud, Jeux olympiques de Rio, 4 août 2016 : coup franc de Neymar",
       "author": "Rodrigogomesonetwo",

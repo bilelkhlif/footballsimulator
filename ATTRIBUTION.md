@@ -86,7 +86,7 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
 
     * **Modifications apportées par l'équipe :** aucune sur les poids. Les vidéos de validation (exemples de Roboflow Sports, et copies réencodées avec ffmpeg) restent en local, ni versionnées ni diffusées
 
-*   **Asset :** vidéos réelles de la démonstration du visualiseur (`demo/matches/*/video.mp4`, affiches `poster.jpg` et vignettes `thumbnail.jpg`), le 25 novembre 2026 pour les deux dernières
+*   **Asset :** archives Wikimedia Commons des premières démonstrations réelles du visualiseur, avec leurs affiches et vignettes
 
     * **Source originale :** Wikimedia Commons, déclarations de création personnelle relues sur chaque page et par l'API de Commons : « Match de football France-Allemagne - 16 octobre 2018 - Penalty d'Antoine Griezmann » ; « Samsunspor-Altınordu maçı (24.3.23) penaltı golü » ; « Neymar takes a free kick - BRA v. RSA, Rio 2016 ». Adresses, empreintes et relecture des droits : `demo/media-licenses.json` et `SOURCE.md` de chaque dossier
 
@@ -95,6 +95,14 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
     * **Licence :** CC BY-SA 4.0 ; les extraits adaptés, affiches et vignettes sont publiés sous la même licence
 
     * **Modifications apportées par l'équipe :** extraits, redimensionnés en 1280 × 720, réencodés en H.264 sans audio ; affiches et vignettes extraites des adaptations. Aucune retransmission télévisée : les vidéos de la DFL, de la FIFA et les autres vidéos aux droits non établis restent hors du dépôt
+
+*   **Asset :** extrait réel du match universitaire M7 (`128057`) de SoccerTrack v2, affiche, vignette et données de référence associées
+
+    * **Source et auteurs :** Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii. L’extrait provient du clip MOT présenté par les auteurs dans leur miroir officiel Google Drive. Le registre conserve le lien du fichier d’origine et la notice précise les données GSR et MOT consultées. [Notice du média](demo/matches/soccertrack-m7/SOURCE.md)
+
+    * **Licence :** CC BY 4.0 pour la vidéo, les annotations du jeu de données et les adaptations indiquées dans `REUSE.toml`. [Licence des auteurs](https://github.com/AtomScott/SoccerTrack-v2/blob/a752d294df2a0e816e827b70f284980698f5a50e/LICENSE-DATA)
+
+    * **Modifications :** sélection des 726 premières images du clip à sa résolution originale, retrait de l’audio et remise à zéro des horodatages. L’affiche, la vignette et les captures d’évaluation montrent des images de cet extrait.
 
 **Vérification du 29 novembre 2026 (historique Git des PR #32 à #41) :** aucun fichier d'asset ajouté. Les footballeurs 3D (PR #36), les coupes et teints (PR #38), les zones et les calques du terrain (PR #40) sont dessinés par le code : géométries three.js et vignettes SVG écrites dans `src/ui/player-customization-panel.mjs`, sans modèle ni texture importés. Les situations de jeu (`src/scenarios/*.json`) sont des données ajoutées par les PR #33 (Iyed Rachdi) et #40 (Ghassen Dalleji), sans source externe citée.
 
@@ -522,6 +530,14 @@ soutenance réutilise les contributions de la réorganisation PR #42. Les travau
 #43–#45 gardent leurs branches. Les essais physiques des versions de novembre restent historiques ;
 les résultats de l’émulation s’appliquent à Chrome sur PC. Les sources et licences sont dans
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) et [LICENSING.md](LICENSING.md).
+
+**Démonstration SoccerTrack v2.** Bilel Khlif a demandé un remplacement de la démonstration synthétique
+par un extrait réel avec analyse vérifiable. Codex a cherché une source compatible, vérifié les droits,
+préparé l’extrait et l’analyse, adapté le visualiseur (`src/visualizer/`) et contribué aux tests et à
+la documentation. Codex a repéré les arbitres et le ballon sur les images vidéo brutes
+(`analysis/validation/soccertrack-m7-annotations-observer.json`) sans charger les prédictions.
+Les références MOT et GSR proviennent de SoccerTrack v2 et leurs limites sont consignées avec
+l’évaluation. L’équipe doit encore relire les repères posés par Codex.
 
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 

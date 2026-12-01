@@ -1,6 +1,6 @@
 # Démonstrations sur de vraies vidéos
 
-**Archive d’essais sur vidéos réelles.** Les six clips et leurs licences restent dans le dépôt source. Le paquet de soutenance utilise uniquement la démonstration synthétique ; les mesures ci-dessous décrivent des essais antérieurs.
+**Archive d’essais sur vidéos réelles.** Les six clips et leurs licences restent dans le dépôt source. Le premier paquet de soutenance utilisait la fixture synthétique. Le candidat suivant documente séparément [l’extrait réel SoccerTrack M7](visualiseur-reference-soccertrack.md). Les mesures ci-dessous décrivent les essais antérieurs.
 
 ## État au 26 novembre 2026 : galerie de sept matchs, équipes contrôlées
 

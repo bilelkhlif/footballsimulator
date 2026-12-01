@@ -8,7 +8,7 @@ jamais d'un seul appareil ni du réseau.
 
 | Vérifier | Comment |
 |---|---|
-| Application en cache sur le téléphone et sur le PC | Ouvrir le paquet de soutenance sous une origine sûre. Le site GitHub Pages public est une version antérieure. Recharger en mode avion après installation. |
+| Application en cache sur le téléphone et sur le PC | Ouvrir le paquet de soutenance sous une origine sûre. Pour voir l’extrait SoccerTrack candidat, servir son paquet localement. Recharger le tableau tactique en mode avion après installation. |
 | AR disponible sur le téléphone | Chrome Android, ARCore (« Services Google Play pour la RA ») et le réglage WebXR/WebGPU de Chrome si le téléphone l'exige ; badge « AR disponible » visible. |
 | Surface de démonstration | Table mate et texturée, bien éclairée (le hit test échoue sur une surface brillante ou unie). |
 | Repli PC | Chrome sur PC, onglet préparé avec `?iwer` (AR émulée) ; second onglet sur `visualizer.html`. |
@@ -19,7 +19,7 @@ jamais d'un seul appareil ni du réseau.
 
 | N° | Durée | Action | À dire | Résultat attendu | Repli |
 |---:|---:|---|---|---|---|
-| 1 | 0:45 | Ouvrir le [paquet de soutenance](../README.md#déploiement) sur une origine sûre | La PWA s'ouvre par un lien. Le QR de la dernière diapositive renvoie à la publication antérieure | Terrain 3D, 22 joueurs, badge de rendu WebGPU | Si WebGPU est bloqué sur le téléphone, poursuivre sur le PC et indiquer l'appareil utilisé |
+| 1 | 0:45 | Ouvrir le [paquet de soutenance](../README.md#déploiement) sur une origine sûre | La PWA s’ouvre par un lien. Le QR de la dernière diapositive renvoie au site publié | Terrain 3D, 22 joueurs, badge de rendu WebGPU | Si WebGPU est bloqué sur le téléphone, poursuivre sur le PC et indiquer l'appareil utilisé |
 | 2 | 0:45 | Parcourir le rail : sept espaces ; passer en thème clair puis sombre (Réglages) | Une seule scène, un seul historique ; thème automatique ou choisi | Panneaux de verre, terrain toujours dégagé | Rester en thème sombre |
 | 3 | 1:00 | Équipes et formations : Bleus en 4-3-3, Rouges en 3-5-2 | Patron Strategy ; transitions animées (BF4) | Les joueurs rejoignent leurs places | Rechargement de la page : formations par défaut |
 | 4 | 0:45 | Déplacer le n° 9 (toucher, puis destination) | Raycasting commun souris, doigt et AR (BF5) | Joueur déplacé, sélection visible | Utiliser la souris sur le PC |
@@ -35,8 +35,8 @@ jamais d'un seul appareil ni du réseau.
 | 14 | 0:30 | Toucher un bouton du DOM Overlay, puis « Quitter l'AR » | `beforexrselect` : un bouton n'atteint pas la scène | Vue 3D restaurée, tactique conservée | — |
 | 15 | 0:45 | Mode avion, recharger | Service Worker à version de contenu (§2.3, §4.3) | Application démarrée hors-ligne | Montrer le test « coquille rechargée hors ligne » |
 | 16 | 0:30 | `?diagnostics` | Images par seconde, temps CPU, appels de dessin | Panneau de mesures | Consulter le protocole de mesure sur téléphone |
-| 17 | 1:30 | Rail « Analyse de match (Bêta) » → match synthétique | Vidéo et suivi synthétiques pour démontrer la synchronisation ; aucun serveur pour cette démo | Lecture synchronisée, joueurs sur le terrain 3D, sélection | Essayer la démo sur le PC |
-| 18 | 1:00 | Avancer puis revenir dans la vidéo | Les annotations et le terrain reprennent la même image vidéo | Positions et temps de lecture synchronisés | Refaire les déplacements au PC |
+| 17 | 1:30 | Rail « Analyse de match (Bêta) » → extrait candidat SoccerTrack M7 (29,04 s) | L’analyse de la vidéo réelle est pré-calculée et se lit sur un hébergement statique | Vidéo principale, annotations sélectionnables et terrain 3D dans une zone séparée | Ouvrir le paquet candidat sur le PC. [Droits et validation](visualiseur/visualiseur-reference-soccertrack.md) |
+| 18 | 1:00 | Avancer puis revenir dans la vidéo | Les annotations et le terrain reprennent la même image vidéo. Les mesures sont masquées quand la calibration manque | Positions estimées et temps de lecture synchronisés | Refaire les déplacements au PC |
 | 19 | 1:00 | Montrer le mode Analyse locale et les limites | Les vidéos personnelles sont analysées sur le PC de l’utilisateur ; les positions projetées sont des estimations | Explication du mode local et du traitement hors de Pages | [Documentation du serveur](../analysis/README.md) |
 | 20 | 2:00 | Dossier d'évaluation, matrice de conformité, tests | 54 exigences tracées ; ce qui reste demande un téléphone ; ATTRIBUTION.md et contributions | [dossier-evaluation.md](dossier-evaluation.md) ouvert | Captures de `docs/images/glass/` |
 
@@ -45,7 +45,8 @@ jamais d'un seul appareil ni du réseau.
 - Que l'AR de la version actuelle a été validée sur téléphone : seules des versions antérieures l'ont été
   (12 et 14 novembre). Les essais P0 à P12 de [recette.md](validation/recette.md) restent à faire.
 - Que les vitesses et distances du visualiseur sont des mesures sportives : aucune vérité terrain.
-- Que le classement des équipes sur de vraies vidéos est validé : les contrôles exploratoires étaient assistés et restent historiques.
+- Que les contrôles sur l’extrait M7 démontrent la fiabilité du classement des équipes sur d’autres
+  matchs. [Périmètre de validation de l’extrait](visualiseur/visualiseur-reference-soccertrack.md)
 - Qu'Iyed Rachdi ou Ghassen Dalleji ont réalisé une partie précise sans leur confirmation
   ([matrice des contributions](matrice-contributions-academiques.md)).
 

@@ -358,9 +358,11 @@ async function testMobileLayouts(browser, url, record) {
         const layout = await page.evaluate(() => {
           const box = (id) => document.getElementById(id).getBoundingClientRect();
           const stage = box('stage');
+          const pitch = box('pitch-panel');
           return { overflow: document.documentElement.scrollWidth - window.innerWidth,
             modes: ['mode-demo', 'mode-local'].map((id) => Math.round(box(id).height)),
-            stageVisible: stage.width > 200 && stage.height > 100, panel: box('pitch-panel').width > 0 };
+            stageVisible: stage.width > 200 && stage.height > 100,
+            panel: pitch.width > 0 && (stage.right <= pitch.left || stage.bottom <= pitch.top) };
         });
         await page.tap('#pitch-minimise');
         const restored = await page.isVisible('#pitch-restore');
