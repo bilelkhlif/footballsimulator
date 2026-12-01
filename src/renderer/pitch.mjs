@@ -1,5 +1,5 @@
 /**
- * Modèle 3D du terrain : plateau, gazon texturé et buts.
+ * Modèle 3D du terrain : plateau, gazon texturé, buts et drapeaux de corner.
  * Les lignes sont tracées sur un canvas 2D selon les mesures des lois du jeu
  * (IFAB), puis appliquées comme texture sur un PlaneGeometry (cahier, §3.2).
  *
@@ -7,7 +7,8 @@
  */
 import * as THREE from 'three';
 import {
-  BOARD_LENGTH, BOARD_THICKNESS, BOARD_WIDTH, PITCH_LENGTH, PITCH_RUNOFF, PITCH_SCALE, REAL_PITCH, SCENE_COLORS,
+  BOARD_LENGTH, BOARD_THICKNESS, BOARD_WIDTH, PITCH_LENGTH, PITCH_RUNOFF, PITCH_SCALE, PITCH_WIDTH, REAL_PITCH,
+  SCENE_COLORS,
 } from '../config.mjs';
 
 /** Mesures réglementaires utilisées pour le tracé, en mètres réels. */
@@ -34,6 +35,19 @@ const GOAL_SIZE = Object.freeze({
   height: 0.02,
   depth: 0.012,
   postRadius: 0.0008,
+});
+
+/**
+ * Dimensions d'un drapeau de corner dans la scène, en mètres (exagérées comme les buts, mais plus
+ * bas qu'eux : 1,50 m au moins selon les lois du jeu).
+ */
+const FLAG_SIZE = Object.freeze({
+  height: 0.016,
+  poleRadius: 0.00045,
+  length: 0.0085,
+  width: 0.0055,
+  wave: 0.0009, // creux et bosses du tissu
+  heading: Math.PI / 7, // biais de la toile : elle se voit de côté comme de derrière un but
 });
 
 /**
@@ -228,6 +242,63 @@ function createGoal(side) {
 }
 
 /**
+ * Crée la toile d'un drapeau de corner : un rectangle attaché en haut de la hampe, ondulé comme par
+ * le vent. Hampe à l'origine, toile vers +X.
+ * @returns {THREE.BufferGeometry}
+ * @responsable Iyed Rachdi
+ * @date 2026-12-01
+ * @role Scène 3D — terrain (drapeaux de corner)
+ */
+function createFlagClothGeometry() {
+  const { height, length, width, wave } = FLAG_SIZE;
+  const geometry = new THREE.PlaneGeometry(length, width, 8, 1);
+  geometry.translate(length / 2, height - width / 2, 0);
+  const position = geometry.attributes.position;
+  for (let vertex = 0; vertex < position.count; vertex += 1) {
+    const along = position.getX(vertex) / length; // 0 à la hampe, où la toile est tenue
+    position.setZ(vertex, Math.sin(along * Math.PI * 2) * wave * along);
+    position.setY(vertex, position.getY(vertex) - along * along * wave);
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+/**
+ * Crée les quatre drapeaux de corner, plantés aux angles des lignes : deux maillages instanciés
+ * (hampes et toiles), donc deux appels de dessin.
+ * @returns {THREE.Group}
+ * @responsable Iyed Rachdi
+ * @date 2026-12-01
+ * @role Scène 3D — terrain (drapeaux de corner)
+ */
+function createCornerFlags() {
+  const { height, poleRadius, heading } = FLAG_SIZE;
+  const poleGeometry = new THREE.CylinderGeometry(poleRadius, poleRadius, height, 8);
+  poleGeometry.translate(0, height / 2, 0);
+  const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => [(sx * PITCH_LENGTH) / 2, (sz * PITCH_WIDTH) / 2]));
+  const parts = [
+    ['corner-flag-poles', poleGeometry, new THREE.MeshStandardMaterial({ color: SCENE_COLORS.flagPole, roughness: 0.5 })],
+    ['corner-flag-cloths', createFlagClothGeometry(), new THREE.MeshStandardMaterial({
+      color: SCENE_COLORS.flag, roughness: 0.8, side: THREE.DoubleSide,
+      emissive: SCENE_COLORS.flag, emissiveIntensity: 0.35, // vive même à contre-jour
+    })],
+  ];
+  const flags = new THREE.Group();
+  flags.name = 'corner-flags';
+  for (const [name, geometry, material] of parts) {
+    const mesh = new THREE.InstancedMesh(geometry, material, corners.length);
+    mesh.name = name;
+    corners.forEach(([x, z], index) => {
+      // Toile tournée vers le terrain, en miroir d'un but à l'autre : jamais sur la tranche dans la vue de départ.
+      const yaw = x < 0 ? heading : Math.PI - heading;
+      mesh.setMatrixAt(index, new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z));
+    });
+    flags.add(mesh);
+  }
+  return flags;
+}
+
+/**
  * Crée le terrain complet, à ajouter au groupe racine `pitchGroup`.
  * @param {{getMaxAnisotropy: () => number}} renderer moteur de rendu WebGPU
  * @returns {THREE.Group}
@@ -238,6 +309,6 @@ function createGoal(side) {
 export function createPitch(renderer) {
   const pitch = new THREE.Group();
   pitch.name = 'pitch';
-  pitch.add(createBoard(), createGrass(renderer), createGoal(-1), createGoal(1));
+  pitch.add(createBoard(), createGrass(renderer), createGoal(-1), createGoal(1), createCornerFlags());
   return pitch;
 }

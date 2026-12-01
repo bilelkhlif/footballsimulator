@@ -31,7 +31,7 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 /** Empreinte du contenu de la coquille, écrite par « npm run shell-version » (tests/shell-version.mjs). */
-const SHELL_VERSION = '92dbf979e0994a7b';
+const SHELL_VERSION = '9a67879e52eb0c2f';
 const CACHE_PREFIX = 'football-simulator-';
 const CACHE_NAME = `${CACHE_PREFIX}${SHELL_VERSION}`;
 
@@ -51,6 +51,10 @@ const APP_SHELL = [
   './src/tactics/formations.mjs',
   './src/renderer/players.mjs',
   './src/renderer/player-model.mjs',
+  './src/renderer/player-rig.mjs',
+  './src/renderer/player-figure.mjs',
+  './src/renderer/selected-player-animation.mjs',
+  './src/animation/player-warmup.mjs',
   './src/tactics/player-appearance.mjs',
   './src/renderer/player-appearance-view.mjs',
   './src/ui/player-customization-panel.mjs',

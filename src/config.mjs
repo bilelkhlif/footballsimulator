@@ -73,4 +73,6 @@ export const SCENE_COLORS = Object.freeze({
   grassDark: '#287a43',
   lines: '#f3f7f2',
   goal: 0xf5f7f4,
+  flagPole: 0xf5f7f4,
+  flag: 0xffc928, // jaune : distinct des maillots bleu et rouge de départ, net sur le gazon
 });

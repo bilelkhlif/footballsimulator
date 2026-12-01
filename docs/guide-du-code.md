@@ -97,9 +97,12 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | [`scene.mjs`](../src/renderer/scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. | — |
 | [`render-loop.mjs`](../src/renderer/render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. | `render-loop.test.mjs` |
 | [`render-suspension.mjs`](../src/renderer/render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. | `render-suspension.test.mjs` |
-| [`pitch.mjs`](../src/renderer/pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts. | — |
+| [`pitch.mjs`](../src/renderer/pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts, drapeaux de corner. | `pitch.test.mjs` |
 | [`players.mjs`](../src/renderer/players.mjs) | Fabrique des joueurs (patron Factory) et maillages instanciés de chaque équipe. | `player-appearance.test.mjs`, `team-identity.test.mjs`, `team-meshes.test.mjs` |
-| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-appearance.test.mjs` |
+| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-model.test.mjs`, `player-appearance.test.mjs` |
+| [`player-rig.mjs`](../src/renderer/player-rig.mjs) | Squelette du footballeur : poids de peau de chaque sommet, mise en pose, cinématique inverse des jambes et des bras levés. | `player-animation.test.mjs` |
+| [`player-figure.mjs`](../src/renderer/player-figure.mjs) | Corps articulé d'un joueur, superposé exactement à son pion au repos. | `player-animation.test.mjs` |
+| [`selected-player-animation.mjs`](../src/renderer/selected-player-animation.mjs) | Anime le joueur sélectionné (observateur de l'interaction) : échange du pion et du corps articulé, retour au repos. | `player-animation.test.mjs` |
 | [`player-appearance-view.mjs`](../src/renderer/player-appearance-view.mjs) | Applique coupe, couleur des cheveux et teint aux joueurs en 3D, aperçu compris. | — |
 | [`team.mjs`](../src/renderer/team.mjs) | Composition d'une équipe : 11 joueurs placés selon la formation, poste de chaque numéro. | `team-identity.test.mjs`, `team-meshes.test.mjs` |
 | [`ball.mjs`](../src/renderer/ball.mjs) | Ballon et sa zone de sélection invisible. | — |
@@ -145,6 +148,7 @@ Séquence animée image clé par image clé, et déplacement des joueurs lors d'
 | [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs) | Images clés de la séquence animée (sujet Observer), 12 au plus. | `marking.test.mjs`, `player-appearance.test.mjs`, `render-suspension.test.mjs` |
 | [`sequence-player.mjs`](../src/animation/sequence-player.mjs) | Lecture de la séquence : interpolation, pause, vitesse, arrêt à tout changement. | `sequence.test.mjs` |
 | [`formation-transition.mjs`](../src/animation/formation-transition.mjs) | Places cibles d'une formation et déplacement des joueurs, image par image. | `formation-transition.test.mjs` |
+| [`player-warmup.mjs`](../src/animation/player-warmup.mjs) | Échauffement du joueur sélectionné : saut balistique, flexion, étirement, respiration ; sans three.js. | `player-animation.test.mjs` |
 
 ### Situations de jeu — [`src/scenarios/`](../src/scenarios/)
 
@@ -416,6 +420,7 @@ Construit le terrain. Les lignes ne viennent pas d'une image : elles sont **dess
 - **`createGrass`** : un `PlaneGeometry` couché à plat (rotation de −90° autour de X) qui reçoit la texture. Le filtrage anisotrope garde les lignes nettes quand on regarde le terrain en biais, et `SRGBColorSpace` respecte les couleurs du canvas. Depuis le sprint 3, le niveau maximal se lit avec `renderer.getMaxAnisotropy()`, car `renderer.capabilities` n'existe qu'en WebGL.
 - **`createBoard`** : une boîte de 8 mm d'épaisseur sous le gazon, abaissée de 0,3 mm. Sans ce décalage, le dessus de la boîte et le gazon seraient exactement au même niveau et clignoteraient (« z-fighting »).
 - **`createGoal`** : deux poteaux, une barre transversale et un filet translucide. Le filet est une boîte dont deux faces sont invisibles : la bouche du but et le sol. Les faces d'une `BoxGeometry` sont rangées dans l'ordre +x, −x, +y, −y, +z, −z, d'où le tableau de six matériaux. La même fonction construit les deux buts ; celui de droite est tourné de 180°. La largeur du but suit l'échelle (4,2 cm), sa hauteur est exagérée (2 cm) pour rester visible.
+- **`createCornerFlags`** : les quatre drapeaux, plantés aux angles des lignes. Hampes et toiles sont deux maillages instanciés : quatre drapeaux, deux appels de dessin. La toile est un plan ondulé, visible des deux côtés, tourné vers le terrain en biais (26°) pour se voir de côté comme de derrière un but.
 
 Les lignes font 0,3 m réel au lieu de 0,12 m, pour rester lisibles à cette échelle. Pour des lignes plus nettes, on peut augmenter `PIXELS_PER_METER`, mais la taille de la texture croît avec son carré.
 

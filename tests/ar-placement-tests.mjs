@@ -151,6 +151,8 @@ async function testArPitchRotation(browser, url, record) {
     if (await page.isVisible('#rotate-pitch-left')) problems.push('boutons de rotation visibles avant la pose');
     await page.mouse.click(640, 380);
     await page.waitForFunction(() => window.__footballSimulator.placement?.state === 'placed', null, { timeout: 15000 });
+    // La pose de l'ancre remplace celle du test d'impact : on lit le terrain une fois ancré.
+    await page.waitForFunction(() => window.__footballSimulator.placement.anchored, null, { timeout: 5000 });
     const read = () => page.evaluate(async () => {
       const THREE = await import('three');
       const { pitchGroup } = window.__footballSimulator;

@@ -21,6 +21,7 @@ import { clickUi, installAimTools } from './workspace-test-helpers.mjs';
 const previousVersions = [
   ['fe3bb239d267d4dc6304b67a0b60b50444f7e201', 'installation Three.js historique', true],
   ['f1ca360ed19e844fea2e31cc334e2cd656c9327a', 'version WebGPU à galerie synthétique', false],
+  ['25d0807702ccca281be34c2c6dd6982672530f11', 'version avec joueurs animés et galerie synthétique', false],
 ];
 /** Ancien dossier de three.js (historique), retiré du dépôt : il ne doit plus rester en cache. */
 const stockDirectory = ['src', 'vendor', 'three-r187', ''].join('/');

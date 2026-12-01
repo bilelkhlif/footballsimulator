@@ -105,7 +105,7 @@ Sous les mesures, la rubrique **Hors-jeu** donne, pour chaque équipe qui attaqu
 
 L'outil **« Déplacer »** (icône en croix) est actif au départ. Ses commandes se trouvent dans **Outils tactiques** ; le bouton du mode actif au bord du terrain ouvre aussi cet espace.
 
-1. **Touchez un joueur.** Un anneau doré l'entoure, et l'aide indique par exemple « Le n° 9 des Bleus sélectionné : touchez sa nouvelle place. »
+1. **Touchez un joueur.** Un anneau doré l'entoure, il s'échauffe sur place (petit saut, flexion, étirement ; rien ne bouge si votre appareil demande moins d'animations), et l'aide indique par exemple « Le n° 9 des Bleus sélectionné : touchez sa nouvelle place. »
 2. **Touchez sa nouvelle place** sur le terrain : il y glisse. Vous pouvez aussi **laisser le doigt posé** : un anneau montre la place visée, vert sur le plateau, rouge en dehors ; glissez le doigt pour l'ajuster, puis relâchez.
 
 Le ballon se déplace de la même façon. Pour annuler une sélection, touchez à nouveau l'objet sélectionné, ou **« Désélectionner »** à côté de l'aide ; pour en choisir un autre, touchez-le directement. En paysage court, ce bouton porte le libellé compact **« Annuler »**, aussi pendant un tracé. Un toucher hors du plateau est refusé : « Hors du terrain : touchez une place sur le plateau. » Tant qu'un joueur est sélectionné, la vue tourne à deux doigts. L'espace Accueil rappelle l'objet sélectionné et ses coordonnées.
