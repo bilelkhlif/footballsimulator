@@ -2484,7 +2484,7 @@ async function main() {
     } finally {
       for (const server of [root, subPath]) server.setOverride('demo/index.json', null);
     }
-    await testPublicReferenceGallery(browser, slow.url, record);
+    for (const server of [root, subPath]) await testPublicReferenceGallery(browser, server.url, record);
     try {
       const layouts = await testVisualizerToolbar(browser, subPath.url);
       for (const layout of layouts) record(`Visualiseur : barre compacte sur ${layout}`, 'ok');

@@ -29,9 +29,6 @@ export const VIRTUAL_TABLE = Object.freeze({ height: 0.72, centerX: 0, centerZ: 
 /** Pose de départ du téléphone émulé : hauteur en mètres et inclinaison vers le bas en degrés. */
 export const START_POSE = Object.freeze({ height: 1.35, pitchDownDegrees: 35 });
 
-/** Durée d'appui de la gâchette émulée, en millisecondes : au moins une image de la session. */
-const TRIGGER_PRESS_MS = 120;
-
 /** Moteur de rendu cible de la couche de projection émulée. */
 let targetRenderer = null;
 
@@ -446,37 +443,52 @@ function prepareSession(session, xrDevice) {
     return new EmulatedHitTestSource(space, floorSpace);
   };
 
-  // Toucher : comme le DOM Overlay, le geste est d'abord proposé à l'interface (beforexrselect) ;
-  // sinon, la manette droite vise le point cliqué et sa gâchette est brièvement enfoncée.
-  let triggerRelease;
-  const onPointerDown = (event) => {
-    const controller = xrDevice.controllers?.right;
-    if (!controller) {
+  const controller = xrDevice.controllers?.right;
+  if (!controller) return;
+
+  const taps = [];
+  let tapFrame = null;
+  let hoverPoint = null;
+  function playNextTap() {
+    tapFrame = null;
+    const point = taps.shift();
+    if (!point) {
+      if (hoverPoint) aimControllerAt(controller, hoverPoint, view);
       return;
     }
+    aimControllerAt(controller, point, view);
+    controller.updateButtonValue('trigger', 1);
+    // IWER lit la dernière valeur écrite avant d'exécuter les callbacks de l'image XR.
+    // Il faut attendre une image pour relâcher la gâchette, puis une autre avant de changer le rayon.
+    tapFrame = requestAnimationFrame(() => {
+      controller.updateButtonValue('trigger', 0);
+      tapFrame = requestAnimationFrame(playNextTap);
+    });
+  }
+
+  // Comme avec le DOM Overlay, beforexrselect donne la priorité à l'interface.
+  const onPointerDown = (event) => {
     const beforeSelect = new Event('beforexrselect', { bubbles: true, cancelable: true });
     event.target.dispatchEvent(beforeSelect);
-    if (beforeSelect.defaultPrevented) {
-      return;
-    }
-    aimControllerAt(controller, event, view);
-    controller.updateButtonValue('trigger', 1);
-    clearTimeout(triggerRelease);
-    triggerRelease = setTimeout(() => controller.updateButtonValue('trigger', 0), TRIGGER_PRESS_MS);
+    if (beforeSelect.defaultPrevented || !view.position) return;
+    const point = { clientX: event.clientX, clientY: event.clientY };
+    hoverPoint = point;
+    taps.push(point);
+    if (tapFrame === null) playNextTap();
   };
   // Survol : la manette suit le pointeur, comme une manette suivie en continu (aperçu des flèches).
   const onPointerMove = (event) => {
-    const controller = xrDevice.controllers?.right;
-    if (controller) {
-      aimControllerAt(controller, event, view);
-    }
+    hoverPoint = { clientX: event.clientX, clientY: event.clientY };
+    if (tapFrame === null) aimControllerAt(controller, hoverPoint, view);
   };
   window.addEventListener('pointerdown', onPointerDown, true);
   window.addEventListener('pointermove', onPointerMove, true);
   session.addEventListener('end', () => {
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('pointermove', onPointerMove, true);
-    clearTimeout(triggerRelease);
+    if (tapFrame !== null) session.cancelAnimationFrame(tapFrame);
+    taps.length = 0;
+    controller.updateButtonValue('trigger', 0);
   }, { once: true });
 }
 

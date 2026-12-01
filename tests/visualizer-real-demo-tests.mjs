@@ -22,16 +22,20 @@ export async function testRealDemo(browser, urls, record) {
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
     try {
       await page.goto(`${url}visualizer.html`);
-      await page.waitForFunction(() => window.__matchVisualizer?.snapshot().window && document.getElementById('match-video').readyState >= 2);
+      await page.waitForFunction(() => {
+        const state = window.__matchVisualizer?.snapshot();
+        return state?.webgpu && state.window && document.getElementById('match-video').readyState >= 2;
+      });
       const initial = await page.evaluate(() => ({ ...window.__matchVisualizer.snapshot(),
         credit: document.querySelector('.vz-media-credit')?.textContent,
         links: [...document.querySelectorAll('.vz-media-credit a')].map((link) => link.href) }));
-      record(`Vidéo réelle (${scope}) : ouverte par défaut sans Python, auteur et licence accessibles`,
+      record(`Vidéo réelle archivée (${scope}) : ouverte sans Python, auteur et licence accessibles`,
         initial.analysis === 'samsunspor-altinordu-2023' && initial.mode === 'demo' && initial.webgpu
           && initial.credit?.includes('𐰇𐱅𐰚𐰤') && initial.links.includes('https://creativecommons.org/licenses/by-sa/4.0/')
           && initial.calibrationCheck === 'approximate' && initial.gallery.length === 7
           && initial.gallery[0].id === 'samsunspor-altinordu-2023' && initial.gallery[0].pressed ? 'ok' : 'échec',
-        JSON.stringify({ analysis: initial.analysis, mode: initial.mode, links: initial.links, gallery: initial.gallery }));
+        JSON.stringify({ analysis: initial.analysis, mode: initial.mode, webgpu: initial.webgpu,
+          credit: initial.credit, links: initial.links, gallery: initial.gallery }));
       // Contrôle visuel des équipes : verdict et indicateur sur chaque carte réelle, sans saisie manuelle des taux.
       const teamCards = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#demo-gallery .vz-match')].map((card) => [
         card.dataset.demoId, {
@@ -139,7 +143,7 @@ export async function testRealDemo(browser, urls, record) {
  */
 export async function testPublicReferenceGallery(browser, url, record, { packaged = false } = {}) {
   const id = 'soccertrack-m7';
-  const name = 'Galerie publique : extrait SoccerTrack réel, synchronisé et lisible sans Python';
+  const name = `Galerie publique (${new URL(url).pathname}) : SoccerTrack réel, crédits et suivi sans Python`;
   const context = await browser.newContext();
   try {
     await context.route('http://127.0.0.1:8765/**', (route) => route.abort('connectionrefused'));
@@ -151,7 +155,7 @@ export async function testPublicReferenceGallery(browser, url, record, { package
       if (file.includes('/demo/matches/')) media.push(file);
     });
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`${url}visualizer.html?demo=match-synthetique`);
+    await page.goto(`${url}visualizer.html`);
     await page.waitForFunction((id) => {
       const state = window.__matchVisualizer?.snapshot();
       return state?.analysis === id && state.webgpu && state.window
@@ -159,10 +163,11 @@ export async function testPublicReferenceGallery(browser, url, record, { package
     }, id);
     const state = await page.evaluate(() => {
       const { analysis, mode, gallery, calibrationCheck } = window.__matchVisualizer.snapshot();
-      return { analysis, mode, calibrationCheck, cards: gallery.map(({ id }) => id) };
+      const credit = document.querySelector('.vz-media-credit');
+      return { analysis, mode, calibrationCheck, cards: gallery.map(({ id, pressed }) => ({ id, pressed })),
+        credit: credit?.textContent, links: [...(credit?.querySelectorAll('a') ?? [])].map((link) => link.href) };
     });
     const estimatesDisabled = await page.locator('#toggle-arrows').isDisabled();
-    const onlyReference = media.length > 0 && media.every((file) => file.includes(`/demo/matches/${id}/`));
     await page.click('#play');
     await page.waitForFunction(() => {
       const state = window.__matchVisualizer.snapshot();
@@ -184,8 +189,16 @@ export async function testPublicReferenceGallery(browser, url, record, { package
     }
     await page.click('#mode-local');
     await page.waitForFunction(() => document.body.dataset.mode === 'local');
+    await page.goto(`${url}visualizer.html?demo=match-synthetique`);
+    await page.waitForFunction((id) => window.__matchVisualizer?.snapshot().analysis === id
+      && document.getElementById('match-video').readyState >= 2, id);
+    const onlyReference = media.length > 0 && media.every((file) => file.includes(`/demo/matches/${id}/`));
     const retiredStatus = packaged ? (await context.request.get(`${url}demo/matches/match-synthetique/video.mp4`)).status() : null;
-    const ok = state.mode === 'demo' && state.calibrationCheck === 'approximate' && state.cards.join() === id
+    const ok = state.mode === 'demo' && state.calibrationCheck === 'approximate' && state.cards.length === 1
+      && state.cards[0].id === id && state.cards[0].pressed
+      && state.credit?.includes('Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii')
+      && state.links.includes('https://creativecommons.org/licenses/by/4.0/')
+      && state.links.includes('https://drive.google.com/file/d/1ytY7us9G0b04NbEszBex1Bxb9gmt0_2K/view')
       && estimatesDisabled && onlyReference && errors.length === 0 && (!packaged || retiredStatus === 404);
     record(name, ok ? 'ok' : 'échec', JSON.stringify({ ...state, estimatesDisabled, onlyReference, retiredStatus, seeks, errors }));
   } catch (error) {

@@ -53,6 +53,39 @@ export function installGpuProof() {
   const proof = window.__iwerGpuProof = {
     attempts, xrLayerAttempts, gpuErrors: [], submissions: 0, canvasSubmissions: 0, images: 0, attachment: null,
   };
+  const requestFrame = window.requestAnimationFrame.bind(window);
+  const cancelFrame = window.cancelAnimationFrame.bind(window);
+  const deferredFrames = new Map();
+  let deferAfterTap = false;
+  let deferUntil = 0;
+  window.requestAnimationFrame = (callback) => {
+    const run = (time) => {
+      if (deferAfterTap) {
+        deferAfterTap = false;
+        deferUntil = time + 400;
+      }
+      if (time < deferUntil) {
+        proof.deferrals += 1;
+        deferredFrames.set(id, requestFrame(run));
+        return;
+      }
+      deferredFrames.delete(id);
+      callback(time);
+    };
+    const id = requestFrame(run);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    cancelFrame(deferredFrames.get(id) ?? id);
+    deferredFrames.delete(id);
+  };
+  proof.deferrals = 0;
+  proof.deferFramesOnNextTap = () => {
+    // Retarde les images dès la première qui suit le toucher, même si elle arrive tard.
+    window.addEventListener('pointerdown', () => { deferAfterTap = true; }, {
+      capture: true, once: true,
+    });
+  };
   if (!globalThis.GPUTexture || !globalThis.GPUCommandEncoder || !globalThis.GPUQueue) return;
   const surfaces = ['canvas', 'xr'].map(() => ({
     textures: new WeakSet(), views: new WeakSet(), encoders: new WeakSet(), commands: new WeakSet(),
@@ -319,6 +352,7 @@ async function exercise(page, url) {
     player.number, { timeout: 10000 });
   const spot = await page.evaluate(() => window.__aim.spot([[-0.12, 0.19], [-0.2, 0.18], [-0.15, -0.19], [0.05, 0.17]]));
   assert.ok(spot, 'Aucune destination libre dans la vue XR.');
+  await page.evaluate(() => window.__iwerGpuProof.deferFramesOnNextTap());
   await page.mouse.click(spot.sx, spot.sy);
   await page.waitForFunction(({ target, number }) => {
     const app = window.__footballSimulator;
@@ -327,7 +361,8 @@ async function exercise(page, url) {
     return !app.interaction.selection && Math.hypot(position.x - target.x, position.z - target.z) < 0.002
       && Math.hypot(model.position.x - position.x, model.position.z - position.z) < 0.0001;
   }, { target: spot, number: player.number }, { timeout: 10000 });
-  console.log('PASS real pointer selection and synchronized board/3D movement');
+  assert.ok(await page.evaluate(() => window.__iwerGpuProof.deferrals > 0));
+  console.log('PASS real pointer selection and synchronized board/3D movement after a frame delay');
 
   const beforeResize = await page.evaluate(readSurface);
   await page.setViewportSize({ width: 1100, height: 720 });
