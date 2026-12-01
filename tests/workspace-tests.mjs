@@ -204,7 +204,7 @@ export async function runWorkspaceTests(browser, url, record) {
     await check('changements rapides : une scène, un contexte WebGPU, pas de nouveaux écouteurs ni double image clé', async () => {
       const result = await page.evaluate(async () => {
         const app = window.__footballSimulator;
-        const { createWorkspaceNavigation } = await import(new URL('src/workspace-navigation.mjs', document.baseURI).href);
+        const { createWorkspaceNavigation } = await import(new URL('src/ui/workspace-navigation.mjs', document.baseURI).href);
         const before = window.__workspaceAdds;
         let sameBinding = true;
         for (let index = 0; index < 70; index += 1) {
@@ -276,7 +276,7 @@ export async function runWorkspaceTests(browser, url, record) {
     await check('détruire puis relier le rail libère les anciens écouteurs ; destruction répétée sans effet', async () => {
       const result = await page.evaluate(async () => {
         const app = window.__footballSimulator;
-        const { createWorkspaceNavigation } = await import(new URL('src/workspace-navigation.mjs', document.baseURI).href);
+        const { createWorkspaceNavigation } = await import(new URL('src/ui/workspace-navigation.mjs', document.baseURI).href);
         app.navigation.destroy();
         const binding = createWorkspaceNavigation({ root: document.getElementById('overlay'), controller: app.workspaces });
         app.navigation.destroy();

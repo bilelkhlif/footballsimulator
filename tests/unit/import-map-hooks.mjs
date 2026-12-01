@@ -3,7 +3,7 @@
  *
  * Le navigateur trouve « three », « three/webgpu », « three/tsl » et « three/addons/… » grâce à
  * la carte d'import de la page. Node.js ne la lit pas : ce crochet de résolution la relit et
- * renvoie les mêmes fichiers de src/vendor/three-r187/. Les tests chargent ainsi exactement le
+ * renvoie les mêmes fichiers de vendor/three-r187-webgpu/. Les tests chargent ainsi exactement le
  * code que charge le navigateur, sans copie de three.js dans node_modules.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).

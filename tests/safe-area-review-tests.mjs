@@ -16,7 +16,7 @@ import { readFile } from 'node:fs/promises';
  * @role Tests navigateur — simulation des marges de sécurité
  */
 export async function runSafeAreaReviewTests(browser, url, record) {
-  const source = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const source = await readFile(new URL('../styles/app.css', import.meta.url), 'utf8');
   const css = source.replaceAll('env(safe-area-inset-left)', '34px')
     .replaceAll('env(safe-area-inset-right)', '24px').replaceAll('env(safe-area-inset-top)', '0px')
     .replaceAll('env(safe-area-inset-bottom)', '21px');

@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: MIT
+import { XRDevice } from './lib/device/XRDevice.js';
+import { metaQuest3 } from './lib/device/configs/headset/meta.js';
+import { XRFrame } from './lib/frameloop/XRFrame.js';
+import { XRSystem } from './lib/initialization/XRSystem.js';
+import { XRRigidTransform } from './lib/primitives/XRRigidTransform.js';
+import { P_DEVICE } from './lib/private.js';
+
+// The caller must check for native immersive AR before installing the emulator.
+export function installWebGpuRuntime() {
+  const xrDevice = new XRDevice({
+    ...metaQuest3,
+    supportedSessionModes: ['immersive-ar'],
+    supportedFeatures: [...metaQuest3.supportedFeatures.filter((feature) => feature !== 'depth-sensing'), 'webgpu'],
+  });
+  const xr = new XRSystem(xrDevice);
+  xrDevice[P_DEVICE].xrSystem = xr;
+  Object.defineProperty(navigator, 'xr', { value: xr, configurable: true });
+  Object.assign(globalThis, { XRFrame, XRRigidTransform });
+  return xrDevice;
+}

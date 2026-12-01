@@ -4,7 +4,6 @@
  * Sprint 2 : session AR immersive.
  * Sprint 3 : rendu WebGPU sans repli WebGL ; terrain posé sur une surface réelle (hit test,
  * réticule, toucher, ancre) ; application installable, avec avis de nouvelle version.
- * Mode test WebGL : réservé aux tests, avec ?webgl dans l'adresse ; ce n'est pas un repli.
  * Sprint 4 : choix de la formation de chaque équipe par des boutons ; les joueurs rejoignent leurs
  * nouvelles places (patrons Strategy et Observer).
  * Sprint 5 : sélection et déplacement des joueurs et du ballon par raycasting, à la souris, au doigt
@@ -12,80 +11,79 @@
  * mode diagnostic des performances (?diagnostics).
  * Sprint 6 : pions instanciés (6 appels de dessin au lieu de 66) ; séquence animée pas à pas
  * (bonus BF9) ; Service Worker à version de contenu.
- * Retours d'évaluation : règles des flèches vérifiées avant toute action (src/arrow-rules.mjs),
+ * Retours d'évaluation : règles des flèches vérifiées avant toute action (src/tactics/arrow-rules.mjs),
  * barre d'outils à icônes, aide au premier lancement, bouton « Abandonner », raccourcis clavier,
  * visée au doigt, confirmation de la réinitialisation ; modules en .mjs.
  * Phase 6 : une tactique reçue par un lien de partage (« #tactique=… ») s'ouvre au lancement ;
  * calques de lecture du terrain (tiers, couloirs, demi-espaces, zone 14) ; zones surlignées ; mode
  * présentation « vestiaire » ; taille du terrain en AR ; rotation du terrain posé (deux doigts, boutons) ;
  * rendu suspendu quand l'onglet est masqué. Le câblage des actions du joueur sélectionné (point de
- * vue, personnalisation) est dans src/selected-player-actions.mjs.
+ * vue, personnalisation) est dans src/ui/selected-player-actions.mjs.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { Raycaster, TOUCH } from 'three';
-import { createSceneContext } from './scene.mjs';
-import { createPitch } from './pitch.mjs';
-import { PlayerFactory } from './players.mjs';
-import { createTeam } from './team.mjs';
-import { createBall } from './ball.mjs';
+import { createSceneContext } from './renderer/scene.mjs';
+import { createPitch } from './renderer/pitch.mjs';
+import { PlayerFactory } from './renderer/players.mjs';
+import { createTeam } from './renderer/team.mjs';
+import { createBall } from './renderer/ball.mjs';
 import { DEFAULT_FORMATIONS, TEAMS } from './config.mjs';
-import { TacticsBoard } from './tactics-board.mjs';
-import { FormationAnimator, TRANSITION_DURATION_MS } from './formation-transition.mjs';
-import { createFormationPanel } from './formation-panel.mjs';
-import { createAnalysisPanel } from './analysis-panel.mjs';
-import { OffsideLayer } from './offside-layer.mjs';
-import { MarkingLayer } from './marking-layer.mjs';
-import { PitchZonesLayer } from './pitch-zones-layer.mjs';
-import { ZoneLayer } from './zone-layer.mjs';
-import { createZonePanel } from './zone-panel.mjs';
-import { PresentationMode } from './presentation-mode.mjs';
-import { followTeamKits } from './team-kits-view.mjs';
-import { createTeamPanel } from './team-panel.mjs';
-import { buildScenarioState, loadScenarioLibrary } from './scenarios.mjs';
-import { createScenarioPanel } from './scenario-panel.mjs';
+import { TacticsBoard } from './tactics/tactics-board.mjs';
+import { FormationAnimator, TRANSITION_DURATION_MS } from './animation/formation-transition.mjs';
+import { createFormationPanel } from './ui/formation-panel.mjs';
+import { createAnalysisPanel } from './ui/analysis-panel.mjs';
+import { OffsideLayer } from './renderer/offside-layer.mjs';
+import { MarkingLayer } from './renderer/marking-layer.mjs';
+import { PitchZonesLayer } from './renderer/pitch-zones-layer.mjs';
+import { ZoneLayer } from './renderer/zone-layer.mjs';
+import { createZonePanel } from './ui/zone-panel.mjs';
+import { PresentationMode } from './ui/presentation-mode.mjs';
+import { followTeamKits } from './renderer/team-kits-view.mjs';
+import { createTeamPanel } from './ui/team-panel.mjs';
+import { buildScenarioState, loadScenarioLibrary } from './scenarios/scenarios.mjs';
+import { createScenarioPanel } from './ui/scenario-panel.mjs';
 import {
   ChangeFormationCommand, ChangePhaseCommand, ChangeTeamIdentityCommand, CommandHistory,
   LoadSavedTacticCommand,
   LoadScenarioCommand,
-} from './commands.mjs';
-import { MOVE_DURATION_MS, TacticalView } from './tactical-view.mjs';
-import { TacticalInteraction } from './tactical-interaction.mjs';
-import { attachKeyboardShortcuts } from './keyboard-shortcuts.mjs';
-import { createOnboarding } from './onboarding.mjs';
-import { createHintController, createTacticalToolbar, describeGuidance } from './tactical-toolbar.mjs';
-import { PointerInput } from './pointer-input.mjs';
-import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from './xr-input.mjs';
-import { DiagnosticsPanel, isDiagnosticsRequested } from './diagnostics.mjs';
-import { TacticalSequence } from './tactical-sequence.mjs';
+} from './tactics/commands.mjs';
+import { MOVE_DURATION_MS, TacticalView } from './renderer/tactical-view.mjs';
+import { TacticalInteraction } from './tactics/tactical-interaction.mjs';
+import { attachKeyboardShortcuts } from './ui/keyboard-shortcuts.mjs';
+import { createOnboarding } from './ui/onboarding.mjs';
+import { createHintController, createTacticalToolbar, describeGuidance } from './ui/tactical-toolbar.mjs';
+import { PointerInput } from './tactics/pointer-input.mjs';
+import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from './ar/xr-input.mjs';
+import { DiagnosticsPanel, isDiagnosticsRequested } from './ui/diagnostics.mjs';
+import { TacticalSequence } from './animation/tactical-sequence.mjs';
 import {
   attachTacticAutosave, captureTactic, createTacticStore, isValidTactic,
-} from './tactic-storage.mjs';
-import { createTacticLibrary } from './tactic-library.mjs';
-import { createSavedTacticsPanel } from './saved-tactics-panel.mjs';
-import { readSharePayload } from './tactic-share.mjs';
-import { SequencePlayer } from './sequence-player.mjs';
-import { createSequencePanel } from './sequence-panel.mjs';
-import { installEmulatorIfRequested } from './dev-emulator.mjs';
-import { isImmersiveArSupported, showXrStatus } from './xr-support.mjs';
+} from './tactics/tactic-storage.mjs';
+import { createTacticLibrary } from './tactics/tactic-library.mjs';
+import { createSavedTacticsPanel } from './ui/saved-tactics-panel.mjs';
+import { readSharePayload } from './tactics/tactic-share.mjs';
+import { SequencePlayer } from './animation/sequence-player.mjs';
+import { createSequencePanel } from './ui/sequence-panel.mjs';
+import { installEmulatorIfRequested } from './ar/dev-emulator.mjs';
+import { isImmersiveArSupported, showXrStatus } from './ar/xr-support.mjs';
 import { registerServiceWorker, setUpInstallButton, watchForUpdates, watchNetworkStatus } from './pwa.mjs';
-import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding, RENDERING_APIS } from './xr-session.mjs';
-import { createArView } from './ar-view.mjs';
-import { SurfacePlacement } from './ar-surface.mjs';
-import { createArSizeControl } from './ar-size.mjs';
-import { ROTATION_STEP, TwistGesture } from './ar-gestures.mjs';
-import { createReticle } from './reticle.mjs';
-import { createRenderLoop } from './render-loop.mjs';
-import { attachRenderSuspension } from './render-suspension.mjs';
-import { PointOfView } from './point-of-view.mjs';
-import { followPlayerAppearances } from './player-appearance-view.mjs';
-import { wireSelectedPlayerActions } from './selected-player-actions.mjs';
-import { describeAdapter, WebGpuUnavailableError, WEBGPU_ERROR_REASONS } from './webgpu.mjs';
-import { getRequestedRenderMode, RENDER_MODES, WebGlTestModeUnavailableError } from './webgl-test-mode.mjs';
-import { WorkspaceController } from './workspace-controller.mjs';
-import { createThemeControl, THEME_COLORS } from './theme.mjs';
-import { followTeamNames, teamName } from './team-identity.mjs';
-import { createWorkspaceNavigation, createWorkspaceSummary, createWorkspaceStatus } from './workspace-navigation.mjs';
+import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding } from './ar/xr-session.mjs';
+import { createArView } from './ar/ar-view.mjs';
+import { SurfacePlacement } from './ar/ar-surface.mjs';
+import { createArSizeControl } from './ar/ar-size.mjs';
+import { ROTATION_STEP, TwistGesture } from './ar/ar-gestures.mjs';
+import { createReticle } from './ar/reticle.mjs';
+import { createRenderLoop } from './renderer/render-loop.mjs';
+import { attachRenderSuspension } from './renderer/render-suspension.mjs';
+import { PointOfView } from './renderer/point-of-view.mjs';
+import { followPlayerAppearances } from './renderer/player-appearance-view.mjs';
+import { wireSelectedPlayerActions } from './ui/selected-player-actions.mjs';
+import { describeAdapter, WebGpuUnavailableError, WEBGPU_ERROR_REASONS } from './renderer/webgpu.mjs';
+import { WorkspaceController } from './ui/workspace-controller.mjs';
+import { createThemeControl, THEME_COLORS } from './ui/theme.mjs';
+import { followTeamNames, teamName } from './tactics/team-identity.mjs';
+import { createWorkspaceNavigation, createWorkspaceSummary, createWorkspaceStatus } from './ui/workspace-navigation.mjs';
 
 /** Réglage de Chrome qui active la liaison WebXR/WebGPU (Chrome 157, Android et Windows). */
 const WEBGPU_FLAG_URL = 'chrome://flags/#webxr-webgpu-binding';
@@ -108,10 +106,9 @@ const STARTUP_ERROR_MESSAGES = Object.freeze({
   [WEBGPU_ERROR_REASONS.NO_API]: 'Football Simulator a besoin de WebGPU, absent de ce navigateur. Ouvrez-le dans Chrome ou Edge à jour, sur ordinateur ou sur Android, ou dans Safari 26 sur iPhone.',
   [WEBGPU_ERROR_REASONS.NO_ADAPTER]: 'WebGPU est présent, mais aucun processeur graphique compatible n’a été trouvé sur cet appareil.',
   [WEBGPU_ERROR_REASONS.WRONG_BACKEND]: 'Le rendu ne tourne pas sur WebGPU : démarrage interrompu.',
-  'no-webgl': 'Le mode test WebGL demande WebGL 2, indisponible sur ce navigateur.',
 });
 
-/** Aide affichée en AR, selon l'état de la pose du terrain (src/ar-surface.mjs). */
+/** Aide affichée en AR, selon l'état de la pose du terrain (src/ar/ar-surface.mjs). */
 const PLACEMENT_HINTS = Object.freeze({
   searching: 'Visez la table : un cercle doré apparaît sur la surface détectée.',
   surface: 'Touchez l’écran pour poser le terrain sur le cercle.',
@@ -140,23 +137,14 @@ const XR_UI_SELECTOR = 'button, a, summary, .ui-surface, .notice, .workspace-pan
 const CANCEL_LABELS = Object.freeze({ selected: 'Désélectionner', 'arrow-end': 'Abandonner le tracé' });
 
 /**
- * Affiche dans le badge de rendu l'API utilisée : WebGPU, avec le processeur graphique, ou
- * WebGL en mode test, pour que personne ne confonde les deux.
- * @param {import('three/webgpu').Renderer} renderer
- * @param {string} renderMode une valeur de RENDER_MODES
+ * Affiche dans le badge de rendu l'API utilisée, WebGPU, et le processeur graphique.
+ * @param {import('./renderer/webgpu.mjs').WebGpuOnlyRenderer} renderer
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Interface HTML — badge du moteur de rendu
  */
-function showRendererStatus(renderer, renderMode) {
+function showRendererStatus(renderer) {
   const badge = document.getElementById('gpu-status');
-  if (renderMode === RENDER_MODES.WEBGL_TEST) {
-    badge.dataset.state = 'webgl-test';
-    badge.dataset.adapter = 'WebGL 2';
-    badge.textContent = 'Rendu WebGL (mode test)';
-    badge.title = 'Mode test demandé par ?webgl dans l’adresse. Ce n’est pas un repli : le rendu de l’application est WebGPU.';
-    return;
-  }
   const adapter = describeAdapter(renderer.backend.device?.adapterInfo);
   badge.dataset.state = 'webgpu';
   badge.dataset.adapter = adapter;
@@ -166,18 +154,17 @@ function showRendererStatus(renderer, renderMode) {
 
 /**
  * Construit la scène, branche l'interface de la vue 3D et lance la boucle de rendu.
- * @param {string} renderMode une valeur de RENDER_MODES : WebGPU, sauf demande explicite
  * @returns {Promise<object>} contexte de la scène, vue AR, état de la session AR, et objets
  *   tactiques : tableau, historique, interaction, vue tactique, aide, rayon et diagnostic
  * @responsable Bilel Khlif
  * @date 2026-11-05
  * @role Orchestration — construction de la scène et lancement de la boucle de rendu
  */
-async function init(renderMode) {
+async function init() {
   const container = document.getElementById('scene-container');
-  const sceneContext = await createSceneContext(container, { renderMode });
+  const sceneContext = await createSceneContext(container);
   const { renderer, scene, camera, controls, pitchGroup, table, resetView, resize } = sceneContext;
-  showRendererStatus(renderer, renderMode);
+  showRendererStatus(renderer);
 
   // Thème clair ou sombre (réglages) : la couleur du fond 3D est modifiée en place, si bien que la
   // vue AR, qui sauvegarde puis restaure ce même objet, retrouve le fond du thème en cours.
@@ -340,14 +327,14 @@ async function init(renderMode) {
       cancelLabel.textContent = label;
       cancelButton.setAttribute('aria-label', label);
     }
-    // Pendant le choix d'une destination, un doigt vise (src/pointer-input.mjs) : la rotation de
+    // Pendant le choix d'une destination, un doigt vise (src/tactics/pointer-input.mjs) : la rotation de
     // la vue passe aux gestes à deux doigts, qui gardent aussi le zoom.
     const aiming = interaction.wantsHover;
     controls.touches.ONE = aiming ? null : TOUCH.ROTATE;
     controls.touches.TWO = aiming ? TOUCH.DOLLY_ROTATE : TOUCH.DOLLY_PAN;
   });
 
-  // Actions du joueur sélectionné (src/selected-player-actions.mjs) : « Point de vue » et
+  // Actions du joueur sélectionné (src/ui/selected-player-actions.mjs) : « Point de vue » et
   // « Personnaliser le joueur », boutons de la barre d'état, fermés par une session AR.
   const { customization } = wireSelectedPlayerActions({
     document, renderer, board, history, interaction, pointOfView, appearanceView, hint,
@@ -732,7 +719,6 @@ function showFlagHelp(text) {
  * @param {Awaited<ReturnType<typeof createSceneContext>>} sceneContext
  * @param {ReturnType<typeof createArView>} arView
  * @param {{placement: SurfacePlacement|null, tacticalInput: XrTacticalInput|null}} arState
- * @param {string} renderMode une valeur de RENDER_MODES
  * @param {{interaction: TacticalInteraction, raycaster: Raycaster,
  *   hint: ReturnType<typeof createHintController>, refreshGuidance: (options?: {force?: boolean}) => void,
  *   onboarding?: ReturnType<typeof createOnboarding>, workspaces: WorkspaceController,
@@ -743,7 +729,7 @@ function showFlagHelp(text) {
  * @date 2026-11-09
  * @role Orchestration — branchement de la session AR sur la scène et l'interface
  */
-function setUpArSession(sceneContext, arView, arState, renderMode, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation }) {
+function setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation }) {
   const overlay = document.getElementById('overlay');
   const enterButton = document.getElementById('enter-ar');
   const exitButton = document.getElementById('exit-ar');
@@ -753,12 +739,7 @@ function setUpArSession(sceneContext, arView, arState, renderMode, { interaction
   const resetButton = document.getElementById('reset-view');
   const message = document.getElementById('ar-message');
 
-  const arSession = new ArSession({
-    renderer: sceneContext.renderer,
-    overlayRoot: overlay,
-    // En mode test, la session est rendue par une couche WebGL : ni webgpu ni XRGPUBinding.
-    renderingApi: renderMode === RENDER_MODES.WEBGL_TEST ? RENDERING_APIS.WEBGL : RENDERING_APIS.WEBGPU,
-  });
+  const arSession = new ArSession({ renderer: sceneContext.renderer, overlayRoot: overlay });
 
   // Toucher sur l'écran pendant la session : WebXR le signale par l'événement select. Tant que le
   // terrain n'est pas posé, il sert à le poser ; ensuite, à l'interaction tactique (sprint 5).
@@ -896,27 +877,24 @@ function setUpArSession(sceneContext, arView, arState, renderMode, { interaction
 
 /**
  * Détecte la réalité augmentée (réelle, ou émulée par IWER) et l'affiche dans le badge d'état.
- * En WebGPU, le bouton « Entrer en AR » n'apparaît que si l'AR peut être rendue en WebGPU ;
- * en mode test WebGL (?webgl), l'AR est rendue par une couche WebGL.
+ * Le bouton « Entrer en AR » n'apparaît que si l'AR peut être rendue en WebGPU.
  * @param {boolean} emulated vrai si l'émulateur IWER est installé
- * @param {string} renderMode une valeur de RENDER_MODES
  * @responsable Bilel Khlif
  * @date 2026-11-05
  * @role Session WebXR — détection de la prise en charge au démarrage
  */
-async function detectAugmentedReality(emulated, renderMode) {
+async function detectAugmentedReality(emulated) {
   const statusElement = document.getElementById('xr-status');
   showXrStatus(statusElement, 'checking');
   const supported = await isImmersiveArSupported();
   if (!supported) {
     showXrStatus(statusElement, 'unsupported');
-  } else if (renderMode === RENDER_MODES.WEBGPU && !hasWebGpuXrBinding()) {
-    // AR présente, mais WebXR ne sait pas encore afficher du WebGPU : pas de repli WebGL.
+  } else if (!hasWebGpuXrBinding()) {
+    // AR présente, mais WebXR ne sait pas encore afficher du WebGPU : pas de repli.
     showXrStatus(statusElement, 'needs-flag');
     showFlagHelp(WEBGPU_FLAG_HELP);
   } else {
-    const webglTest = renderMode === RENDER_MODES.WEBGL_TEST;
-    showXrStatus(statusElement, emulated ? 'emulated' : (webglTest ? 'supported-webgl-test' : 'supported'));
+    showXrStatus(statusElement, emulated ? 'emulated' : 'supported');
     document.getElementById('enter-ar').hidden = false;
   }
 }
@@ -958,29 +936,23 @@ function exposeForDebugging(objects) {
 
 /**
  * Remplace l'écran de chargement par un message si la scène ne peut pas démarrer : WebGPU
- * absent ou inutilisable. Il n'y a pas de repli : l'écran ne propose pas WebGL.
+ * absent ou inutilisable. Il n'y a pas de repli : l'écran ne propose aucun autre rendu.
  * @param {Error} error
- * @param {string} [renderMode] une valeur de RENDER_MODES
  * @responsable Bilel Khlif
  * @date 2026-11-05
  * @role Interface HTML — message d'erreur au démarrage
  */
-function showStartupError(error, renderMode = RENDER_MODES.WEBGPU) {
+function showStartupError(error) {
   console.error(error);
   const loader = document.getElementById('loader');
-  let reason = 'error';
-  if (error instanceof WebGpuUnavailableError) {
-    reason = error.reason;
-  } else if (error instanceof WebGlTestModeUnavailableError) {
-    reason = 'no-webgl';
-  }
+  const reason = error instanceof WebGpuUnavailableError ? error.reason : 'error';
   loader.textContent = STARTUP_ERROR_MESSAGES[reason] ?? `Impossible d’afficher le terrain : ${error.message}`;
   loader.dataset.state = 'error';
   loader.dataset.reason = reason;
   document.body.classList.remove('is-ready');
   const badge = document.getElementById('gpu-status');
   badge.dataset.state = 'unavailable';
-  badge.textContent = renderMode === RENDER_MODES.WEBGL_TEST ? 'WebGL indisponible' : 'WebGPU indisponible';
+  badge.textContent = 'WebGPU indisponible';
 }
 
 /**
@@ -992,27 +964,24 @@ function showStartupError(error, renderMode = RENDER_MODES.WEBGPU) {
 async function start() {
   setUpPwa();
   createWorkspaceStatus({ root: document.getElementById('overlay') });
-  // WebGPU, sauf si l'adresse demande le mode test WebGL (?webgl), réservé aux tests.
-  const renderMode = getRequestedRenderMode();
   // Avec ?iwer, l'émulateur s'installe avant le moteur de rendu : three.js vérifie la présence
   // de XRGPUBinding une seule fois, à la création du moteur.
   const emulator = await installEmulatorIfRequested();
   let context;
   try {
-    context = await init(renderMode);
+    context = await init();
   } catch (error) {
-    showStartupError(error, renderMode);
+    showStartupError(error);
     return;
   }
   const {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
     sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView,
   } = context;
-  emulator?.setCanvas(sceneContext.renderer.domElement);
-  const arSession = setUpArSession(sceneContext, arView, arState, renderMode, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation });
+  emulator?.setRenderer(sceneContext.renderer);
+  const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation });
   exposeForDebugging({
     ...sceneContext,
-    renderMode,
     arView,
     arSession,
     board,
@@ -1043,7 +1012,7 @@ async function start() {
       return arState.tacticalInput;
     },
   });
-  await detectAugmentedReality(Boolean(emulator), renderMode);
+  await detectAugmentedReality(Boolean(emulator));
 }
 
 start();

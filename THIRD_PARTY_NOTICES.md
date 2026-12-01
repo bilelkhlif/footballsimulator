@@ -1,30 +1,24 @@
 # Composants tiers de Football Simulator
 
-Inventaire au 25 novembre 2026. Les licences propres au projet sont décrites dans
+Inventaire du paquet de soutenance. Les licences propres au projet sont décrites dans
 [LICENSING.md](https://github.com/bilelkhlif/footballsimulator/blob/main/LICENSING.md). Chaque
 composant ci-dessous reste sous sa propre licence. Les liens pointent vers les sources officielles.
 
 ## Livré dans le site (GitHub Pages)
 
-**Vidéo réelle France–Allemagne 2018 :** Like tears in rain, CC BY-SA 4.0, création personnelle
-publiée sur [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Match_de_football_France-Allemagne_-_16_octobre_2018_-_Penalty_d%27Antoine_Griezmann.ogv).
-Extrait de 2 à 28 s, réduit en 1280 × 720, H.264 à 25 images/s, sans audio ; poster extrait de la
-vidéo adaptée, sous la même licence. [Crédit, transformations et empreintes](demo/matches/france-allemagne-2018/SOURCE.md),
-[licence](https://creativecommons.org/licenses/by-sa/4.0/). Aucune approbation du projet par le
-créateur ou les équipes n'est revendiquée. Le code garde sa licence distincte.
+La démonstration publique de cette version utilise une vidéo et des données de suivi synthétiques.
+Les six clips Wikimedia Commons restent dans le dépôt source comme jeux historiques de validation ;
+les notices par clip et leurs licences CC BY-SA 4.0 sont recensées dans [LICENSING.md](LICENSING.md).
 
 | Composant | Version | Licence et titulaire | Emplacement |
 | --- | --- | --- | --- |
-| three.js, build WebGPU, avec `OrbitControls` | r187 | MIT, « Copyright © 2010-2026 three.js authors » ; texte conservé | `src/vendor/three-r187/` (inchangé) |
+| Three.js, distribution WebGPU avec `OrbitControls` | r187 | MIT, « Copyright © 2010-2026 three.js authors » | `vendor/three-r187-webgpu/` |
+| Earcut, inclus dans Three.js | 3.0.2 | ISC, « Copyright (c) 2024, Mapbox » | `vendor/three-r187-webgpu/LICENSE-earcut` |
+| IWER, émulateur WebXR WebGPU | 2.7.0 | MIT, Meta Platforms, Inc. and affiliates | `src/vendor/iwer-webgpu/` |
+| gl-matrix, inclus dans IWER | 3.4.4 | MIT, Brandon Jones et Colin MacKenzie IV | `src/vendor/iwer-webgpu/LICENSE-gl-matrix.txt` |
 
-Le site ne charge aucune autre bibliothèque, police ou ressource tierce en usage normal.
-
-## Chargé seulement pendant le développement
-
-| Composant | Version | Licence | Usage |
-| --- | --- | --- | --- |
-| IWER (Meta) | 2.7.0 | MIT | Émulateur WebXR chargé depuis jsDelivr avec `?iwer`, pour les essais sur PC ; ce n'est pas une capacité du téléphone |
-| playwright-core (Microsoft) | 1.64.1 | Apache-2.0 | Tests automatisés ; absent du site |
+IWER s’active avec `?iwer` et sert à l’émulation sur PC. Le code peut être chargé hors ligne depuis
+la coquille. Playwright 1.64.1 (Apache-2.0) est réservé aux tests du dépôt.
 
 ## Installé séparément : serveur d'analyse facultatif
 
@@ -42,7 +36,7 @@ Les principaux :
 | gdown | 5.2.2 | MIT |
 
 L'inventaire des 88 paquets de l'environnement validé, dépendances transitives comprises, est dans
-[docs/inventaire-licences-python.md](https://github.com/bilelkhlif/footballsimulator/blob/main/docs/inventaire-licences-python.md).
+[docs/visualiseur/inventaire-licences-python.md](https://github.com/bilelkhlif/footballsimulator/blob/main/docs/visualiseur/inventaire-licences-python.md).
 Aucune licence incompatible avec l'AGPL-3.0, propriétaire ou non commerciale n'y figure. Les codecs
 FFmpeg embarqués par `opencv-python` et `av` sont sous LGPL.
 
@@ -62,4 +56,4 @@ Chaque utilisateur les télécharge depuis la source officielle avec
 
 - **Démonstration publique** (`demo/`) : vidéo et suivi synthétiques, générés par le code du projet ; ni image de match télévisé, ni sortie des poids.
 - **Vidéos de match réelles** : jamais versionnées ni publiées. Aucune licence de bibliothèque, ni aucune empreinte, ne donne de droit de diffusion sur une vidéo.
-- **Logo de SUP'COM** (`docs/presentation/`) : propriété de SUP'COM.
+- **Logo de SUP'COM** (`docs/academic/presentation/`) : propriété de SUP'COM.

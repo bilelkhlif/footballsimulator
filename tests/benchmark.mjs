@@ -20,6 +20,7 @@
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { startServer } from './serve.mjs';
+import { clickUi } from './workspace-test-helpers.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -158,7 +159,7 @@ const SCENARIOS = [
         const half = -(35 * Math.PI) / 360;
         window.__footballSimulator.xrDevice.quaternion.set(Math.sin(half), 0, 0, Math.cos(half));
       });
-      await page.click('#enter-ar');
+      await clickUi(page, '#enter-ar'); // dans l'espace « Réalité augmentée » depuis les sept espaces (PR #17)
       await page.waitForFunction(() => window.__footballSimulator.placement?.state === 'surface', null, { timeout: 20000 });
       await page.mouse.click(640, 380);
       await page.waitForFunction(() => window.__footballSimulator.placement?.state === 'placed', null, { timeout: 20000 });

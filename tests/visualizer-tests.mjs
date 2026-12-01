@@ -13,7 +13,7 @@ import path from 'node:path';
 import { REPO_ROOT } from './serve.mjs';
 
 /** Identifiant de l'analyse simulée. */
-const FIXTURE_ID = '20261117-000000-f1f1f1';
+export const FIXTURE_ID = '20261117-000000-f1f1f1';
 
 /** Dossier des données de test. */
 const FIXTURE_DIR = path.join(REPO_ROOT, 'tests', 'fixtures', 'visualizer');
@@ -28,7 +28,7 @@ const FPS = 25;
  * @date 2026-11-17
  * @role Tests de bout en bout du visualiseur — outillage
  */
-async function mockAnalysisApi(page, { long = false, complete = true, availableUntil = null, legacy = false, uncertainIds = null } = {}) {
+export async function mockAnalysisApi(page, { long = false, complete = true, availableUntil = null, legacy = false, uncertainIds = null } = {}) {
   const prefix = long ? 'fenetres-synthetiques' : 'match-synthetique';
   let tracking = await readFile(path.join(FIXTURE_DIR, `${prefix}.tracking.json`), 'utf8');
   const document = JSON.parse(tracking);
@@ -216,7 +216,7 @@ async function testWindowedLoading(page, url, record) {
  * @date 2026-11-17
  * @role Tests de bout en bout du visualiseur — outillage
  */
-function installFrameReader() {
+export function installFrameReader() {
   window.__readDisplayedFrame = () => {
     const video = document.getElementById('match-video');
     const canvas = window.__frameCanvas ?? Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
@@ -244,7 +244,7 @@ function installFrameReader() {
  * @date 2026-11-17
  * @role Tests de bout en bout du visualiseur — outillage
  */
-async function seekToFrame(page, frame) {
+export async function seekToFrame(page, frame) {
   return page.evaluate(async (target) => {
     const video = document.getElementById('match-video');
     const seeked = new Promise((resolve) => video.addEventListener('seeked', resolve, { once: true }));

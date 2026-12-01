@@ -1,15 +1,15 @@
 /**
- * Tests unitaires de src/commands.mjs (sprint 5, patron Command) : chaque commande s'exécute, s'annule
+ * Tests unitaires de src/tactics/commands.mjs (sprint 5, patron Command) : chaque commande s'exécute, s'annule
  * et se rétablit exactement ; l'historique garde, oublie et notifie comme prévu.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
 import {
   AddArrowCommand, ChangeFormationCommand, Command, CommandHistory, MoveBallCommand, MovePlayerCommand, ResetBoardCommand,
-} from '../../src/commands.mjs';
+} from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 
 /**
@@ -17,7 +17,7 @@ import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
  * @returns {{board: TacticsBoard, history: CommandHistory}}
  * @responsable Bilel Khlif
  * @date 2026-11-15
- * @role Tests unitaires (src/commands.mjs) — montage du test
+ * @role Tests unitaires (src/tactics/commands.mjs) — montage du test
  */
 function createSetup() {
   return { board: new TacticsBoard(DEFAULT_FORMATIONS), history: new CommandHistory() };

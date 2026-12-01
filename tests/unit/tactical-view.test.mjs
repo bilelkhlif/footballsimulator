@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de src/tactical-view.mjs et src/tactical-arrows.mjs (sprint 5) : la scène suit le
+ * Tests unitaires de src/renderer/tactical-view.mjs et src/renderer/tactical-arrows.mjs (sprint 5) : la scène suit le
  * tableau tactique, y compris quand un déplacement à la main croise une transition de formation ou
  * quand une transition interrompue est annulée ; les flèches 3D restent dans le repère du terrain
  * et leurs ressources sont libérées.
@@ -10,12 +10,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { aimRay, createTacticalFixture, pitchPointToWorld, playerObject } from './tactical-fixtures.mjs';
-import { AddArrowCommand, ChangeFormationCommand, MovePlayerCommand, ResetBoardCommand } from '../../src/commands.mjs';
-import { computeTeamTargets, TRANSITION_DURATION_MS } from '../../src/formation-transition.mjs';
-import { MOVE_DURATION_MS } from '../../src/tactical-view.mjs';
-import { ARROW_DIMENSIONS, ARROW_STYLES, INVALID_COLOR } from '../../src/tactical-arrows.mjs';
-import { PITCH_HALF_EXTENTS } from '../../src/tactics-board.mjs';
-import { FORMATIONS } from '../../src/formations.mjs';
+import { AddArrowCommand, ChangeFormationCommand, MovePlayerCommand, ResetBoardCommand } from '../../src/tactics/commands.mjs';
+import { computeTeamTargets, TRANSITION_DURATION_MS } from '../../src/animation/formation-transition.mjs';
+import { MOVE_DURATION_MS } from '../../src/renderer/tactical-view.mjs';
+import { ARROW_DIMENSIONS, ARROW_STYLES, INVALID_COLOR } from '../../src/renderer/tactical-arrows.mjs';
+import { PITCH_HALF_EXTENTS } from '../../src/tactics/tactics-board.mjs';
+import { FORMATIONS } from '../../src/tactics/formations.mjs';
 
 /**
  * Fait avancer l'horloge puis les déplacements d'une durée donnée.
@@ -23,7 +23,7 @@ import { FORMATIONS } from '../../src/formations.mjs';
  * @param {number} ms
  * @responsable Bilel Khlif
  * @date 2026-11-15
- * @role Tests unitaires (src/tactical-view.mjs) — outil de vérification
+ * @role Tests unitaires (src/renderer/tactical-view.mjs) — outil de vérification
  */
 function advance(fixture, ms) {
   fixture.clock.advance(ms);
@@ -35,7 +35,7 @@ function advance(fixture, ms) {
  * @param {ReturnType<typeof createTacticalFixture>} fixture
  * @responsable Bilel Khlif
  * @date 2026-11-15
- * @role Tests unitaires (src/tactical-view.mjs) — outil de vérification
+ * @role Tests unitaires (src/renderer/tactical-view.mjs) — outil de vérification
  */
 function assertSceneMatchesBoard(fixture) {
   for (const [teamId, group] of Object.entries(fixture.teamGroups)) {

@@ -1,8 +1,8 @@
 /**
- * Tests unitaires de l'identité des équipes : couleurs et daltonisme (src/team-colors.mjs), nom et
+ * Tests unitaires de l'identité des équipes : couleurs et daltonisme (src/tactics/team-colors.mjs), nom et
  * maillot dans le tableau tactique (setIdentity, ChangeTeamIdentityCommand, instantanés,
- * sauvegarde), noms dans les textes (src/team-identity.mjs), et maillots des pions
- * (TeamMeshes.setKitColors, src/team-kits-view.mjs).
+ * sauvegarde), noms dans les textes (src/tactics/team-identity.mjs), et maillots des pions
+ * (TeamMeshes.setKitColors, src/renderer/team-kits-view.mjs).
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
@@ -11,15 +11,15 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {
   checkKitContrast, goalkeeperKit, KIT_PALETTE, MIN_KIT_DELTA_E, MIN_PITCH_DELTA_E, simulateVision, toLab, toLinearRgb, VISIONS, worstDeltaE,
-} from '../../src/team-colors.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { ChangeTeamIdentityCommand, CommandHistory, MovePlayerCommand } from '../../src/commands.mjs';
-import { followTeamNames, teamFor, teamName, teamOf } from '../../src/team-identity.mjs';
-import { followTeamKits, labelInk } from '../../src/team-kits-view.mjs';
-import { captureTactic, isValidTactic } from '../../src/tactic-storage.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
-import { PlayerFactory } from '../../src/players.mjs';
-import { createTeam } from '../../src/team.mjs';
+} from '../../src/tactics/team-colors.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { ChangeTeamIdentityCommand, CommandHistory, MovePlayerCommand } from '../../src/tactics/commands.mjs';
+import { followTeamNames, teamFor, teamName, teamOf } from '../../src/tactics/team-identity.mjs';
+import { followTeamKits, labelInk } from '../../src/renderer/team-kits-view.mjs';
+import { captureTactic, isValidTactic } from '../../src/tactics/tactic-storage.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
+import { PlayerFactory } from '../../src/renderer/players.mjs';
+import { createTeam } from '../../src/renderer/team.mjs';
 import { DEFAULT_FORMATIONS, SCENE_COLORS, TEAMS } from '../../src/config.mjs';
 import { installFakeDocument } from './tactical-fixtures.mjs';
 

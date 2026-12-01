@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de src/diagnostics.mjs (sprint 5) : images par seconde et durée moyenne d'une image
+ * Tests unitaires de src/ui/diagnostics.mjs (sprint 5) : images par seconde et durée moyenne d'une image
  * sur une fenêtre fixe, reprise après un trou, panneau réécrit deux fois par seconde au plus, et
  * mode désactivé par défaut.
  *
@@ -7,14 +7,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DiagnosticsPanel, FrameStats, isDiagnosticsRequested, PANEL_INTERVAL_MS } from '../../src/diagnostics.mjs';
+import { DiagnosticsPanel, FrameStats, isDiagnosticsRequested, PANEL_INTERVAL_MS } from '../../src/ui/diagnostics.mjs';
 
 /**
  * Doublure du panneau : six champs [data-field] qui comptent leurs réécritures.
  * @returns {{element: object, fields: Record<string, {textContent: string, writes: number}>}}
  * @responsable Bilel Khlif
  * @date 2026-11-15
- * @role Tests unitaires (src/diagnostics.mjs) — doublure
+ * @role Tests unitaires (src/ui/diagnostics.mjs) — doublure
  */
 function createFakePanel() {
   const fields = {};
@@ -91,10 +91,11 @@ test('panneau : moteur de rendu, session XR, appels de dessin et triangles ; ré
   assert.equal(fields.fps.textContent, '60');
   assert.ok(fields.fps.writes <= Math.ceil(1000 / PANEL_INTERVAL_MS) + 1, `${fields.fps.writes} réécritures en une seconde`);
 
-  const webgl = createFakePanel();
-  new DiagnosticsPanel({ element: webgl.element, renderer: { backend: { isWebGLBackend: true } }, getXrState: () => '' }).write();
-  assert.equal(webgl.fields.backend.textContent, 'WebGL 2 (mode test)');
-  assert.equal(webgl.fields.calls.textContent, 'non fourni');
+  // Un autre backend n'est jamais présenté comme un rendu de l'application.
+  const other = createFakePanel();
+  new DiagnosticsPanel({ element: other.element, renderer: { backend: { isWebGLBackend: true } }, getXrState: () => '' }).write();
+  assert.equal(other.fields.backend.textContent, '–');
+  assert.equal(other.fields.calls.textContent, 'non fourni');
 });
 
 test('statistiques lues après le rendu : three.js les remet à zéro au début de chaque image', () => {

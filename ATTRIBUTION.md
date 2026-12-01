@@ -56,7 +56,7 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
 
     * **Modifications apportées par l'équipe :** sans objet, asset créé pour le projet
 
-*   **Asset :** Bannière, captures et diapositives de `docs/images/`, captures du manifeste (`assets/screenshots/`), figures de `docs/etat-de-l-art/figures/`
+*   **Asset :** Bannière, captures et diapositives de `docs/images/`, captures du manifeste (`assets/screenshots/`), figures de `docs/academic/etat-de-l-art/figures/`
 
     * **Source originale :** captures de l'application elle-même, prises par script dans Chrome ; diapositives exportées de la présentation d'état de l'art du projet
 
@@ -66,7 +66,7 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
 
     * **Modifications apportées par l'équipe :** sans objet, asset créé pour le projet
 
-*   **Asset :** Présentation de soutenance et diapositives de la vidéo (`docs/presentation/`), QR code de l'application (`docs/images/qr-code.png`), le 17 novembre 2026
+*   **Asset :** Présentation de soutenance et diapositives de la vidéo (`docs/academic/presentation/`), QR code de l'application (`docs/images/qr-code.png`), le 17 novembre 2026
 
     * **Source originale :** créées pour le projet, avec des captures de l'application prises par script. Le logo de SUP'COM et le rendu du terrain de la diapositive de titre sont repris de la présentation d'état de l'art du projet. Le QR code, qui pointe vers l'adresse de l'application, est généré avec la bibliothèque qrcode (npm, version 1.5.4)
 
@@ -96,6 +96,8 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
 
     * **Modifications apportées par l'équipe :** extraits, redimensionnés en 1280 × 720, réencodés en H.264 sans audio ; affiches et vignettes extraites des adaptations. Aucune retransmission télévisée : les vidéos de la DFL, de la FIFA et les autres vidéos aux droits non établis restent hors du dépôt
 
+**Vérification du 29 novembre 2026 (historique Git des PR #32 à #41) :** aucun fichier d'asset ajouté. Les footballeurs 3D (PR #36), les coupes et teints (PR #38), les zones et les calques du terrain (PR #40) sont dessinés par le code : géométries three.js et vignettes SVG écrites dans `src/ui/player-customization-panel.mjs`, sans modèle ni texture importés. Les situations de jeu (`src/scenarios/*.json`) sont des données ajoutées par les PR #33 (Iyed Rachdi) et #40 (Ghassen Dalleji), sans source externe citée.
+
 ---
 
 ## 2. Bibliothèques tierces et Modules externes (Pinnés)
@@ -104,15 +106,15 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèque :** three.js, build WebGPU
 
-    * **Version fixée :** r187 (npm `three@0.187.0`, publiée le 30 octobre 2026), copie locale dans `src/vendor/three-r187/build/` : `three.webgpu.js`, `three.core.js` et `three.tsl.js`, identiques au paquet npm (empreintes SHA-256 dans `src/vendor/three-r187/README.md`)
+    * **Version fixée :** r187 (npm `three@0.187.0`), adaptation WebGPU de la révision `7e89746a687bb88271253698fa108b1dd59825d0`. Archives, empreintes, compilation et MIT : [notice de la distribution](vendor/three-r187-webgpu/README.md).
 
     * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js
 
-    * **Rôle dans le projet :** moteur de rendu 3D en WebGPU depuis le sprint 3 (sans repli WebGL), matériaux à nœuds et TSL, session WebXR rendue en WebGPU par `XRGPUBinding`. Son backend WebGL 2 ne sert qu'au mode test (`?webgl` dans l'adresse), réservé aux tests. Aux sprints 1 et 2 : r186 (`three@0.186.1`), en WebGL, retirée du dépôt au sprint 3
+    * **Rôle dans le projet :** rendu 3D WebGPU, matériaux à nœuds et TSL, session WebXR rendue par `XRGPUBinding`. Sur les versions antérieures, le backend WebGL 2 de r187 servait au mode test `?webgl`. Cette version retire ce mode, le backend et son repli. Les sprints 1 et 2 utilisaient r186 (`three@0.186.1`) en WebGL.
 
 *   **Bibliothèque :** OrbitControls (module complémentaire de three.js)
 
-    * **Version fixée :** r187 (npm `three@0.187.0`), copie locale dans `src/vendor/three-r187/examples/jsm/controls/`
+    * **Version fixée :** r187 (npm `three@0.187.0`), module livré avec la distribution Three.js WebGPU.
 
     * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js
 
@@ -120,11 +122,8 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèque :** IWER, Immersive Web Emulation Runtime (Meta, licence MIT)
 
-    * **Version fixée :** 2.7.0 (la 2.8.0, publiée la veille du sprint 1, n'a pas été retenue)
-
-    * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/iwer@2.7.0/build/iwer.module.js
-
-    * **Rôle dans le projet :** émulation WebXR sur PC, chargée seulement avec le paramètre d'adresse `?iwer`, en développement ; complétée au sprint 3 par notre module `src/dev-xr-emulation.js` (liaison WebXR/WebGPU et hit test émulés)
+    * **Version fixée :** IWER 2.7.0, adaptation WebGPU de la révision `0539880def0d4450f06327a940fb7bd29d015d8a`. Le fichier livré inclut gl-matrix 3.4.4 (MIT).
+    * **Rôle :** émulation WebXR du terrain, du hit test et des entrées sur PC avec `?iwer`. [Sources, licences et recette](src/vendor/iwer-webgpu/README.md).
 
 *   **Bibliothèque :** playwright-core (Microsoft, licence Apache 2.0)
 
@@ -136,13 +135,15 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèques :** serveur d'analyse du visualiseur de match (Python, extension intégrée à `main` le 25 novembre 2026, jamais publiée sur GitHub Pages) : ultralytics 8.4.215 (AGPL-3.0), supervision 0.31.7 (MIT), trackers 2.7.0 (Apache-2.0), scenedetect 0.7.3 (BSD-3-Clause), umap-learn 0.6.0 et scikit-learn (BSD-3-Clause), transformers 5.13.0 et sentencepiece 0.2.3 (Apache-2.0), opencv-python 4.14 (Apache-2.0, avec FFmpeg sous LGPL-2.1), gdown 5.2.2 (MIT), Roboflow Sports au commit 42c80c0 (MIT), PyTorch 2.14.1 et torchvision 0.29.1 (BSD-3-Clause ; PyTorch 2.5.1 jusqu'au 24 novembre 2026)
 
-    * **Version fixée :** `analysis/requirements.txt` ; licences de toutes les dépendances, transitives comprises, dans `docs/opensource-research.md` (partie 7)
+    * **Version fixée :** `analysis/requirements.txt` ; licences de toutes les dépendances, transitives comprises, dans `docs/visualiseur/opensource-research.md` (partie 7)
 
     * **Lien CDN de référence :** sans objet (paquets PyPI) ; Roboflow Sports : https://github.com/roboflow/sports/tree/42c80c06b6b65a7f89455b89fe31cdf4c38ba227
 
-    * **Rôle dans le projet :** détection, suivi, équipes et calibration des vidéos de match, sur un serveur local ; jamais chargées par l'application AR ni publiées sur GitHub Pages. Seuls ultralytics, ultralytics-thop et ultralytics-platform sont sous AGPL-3.0 ; leurs obligations sont décrites dans `docs/opensource-research.md` (partie 6)
+    * **Rôle dans le projet :** détection, suivi, équipes et calibration des vidéos de match, sur un serveur local ; jamais chargées par l'application AR ni publiées sur GitHub Pages. Seuls ultralytics, ultralytics-thop et ultralytics-platform sont sous AGPL-3.0 ; leurs obligations sont décrites dans `docs/visualiseur/opensource-research.md` (partie 6)
 
 Outils utilisés hors du projet, non distribués avec l'application : Google Chrome pour les tests et les captures, le lanceur de tests intégré à Node.js (`node --test`) pour les tests unitaires, sharp pour les icônes PNG, Python et Pillow pour le traitement des images, pptxgenjs et PowerPoint pour les présentations, MiKTeX (pdfLaTeX, polices Latin Modern) pour le rapport, la bibliothèque qrcode pour le QR code, et une copie locale de Mermaid 11.4.1 pour vérifier l'affichage des diagrammes ; pour le visualiseur de match, ffmpeg pour la vidéo de test synthétique et les copies réencodées des vidéos de validation.
+
+**Vérification du 29 novembre 2026 :** `package.json` et `package-lock.json` n'ont pas changé depuis le 25 novembre (`a5663c9`), ni `src/vendor/` depuis le 14 novembre (`21814e3`, three.js r187) ; les PR #32 à #41 n'ajoutent aucune bibliothèque. Le lien de partage d'une tactique (PR #40) utilise l'API `CompressionStream` du navigateur.
 
 ---
 
@@ -156,7 +157,7 @@ L'usage de code tiers sans citation est un motif d'annulation de la note techniq
 
     * **Auteur :** Meta (licence MIT)
 
-    * **Adaptation effectuée :** les deux lignes du guide (`new XRDevice(metaQuest3)` puis `installRuntime()`) sont encadrées par un chargement conditionnel (paramètre `?iwer` et absence d'AR native), un import dynamique depuis jsDelivr en version épinglée, et l'option `forceInstall`, nécessaire car Chrome sur PC expose déjà un `navigator.xr` sans AR.
+    * **Adaptation historique :** les deux lignes du guide (`new XRDevice(metaQuest3)` puis `installRuntime()`) sont encadrées par un chargement conditionnel (paramètre `?iwer` et absence d'AR native), un import dynamique depuis jsDelivr en version épinglée, et l'option `forceInstall`, nécessaire car Chrome sur PC expose déjà un `navigator.xr` sans AR.
 
 *   **Fonction / Fichier :** `index.html`, carte d'import
 
@@ -164,7 +165,7 @@ L'usage de code tiers sans citation est un motif d'annulation de la note techniq
 
     * **Auteur :** contributeurs de three.js (licence MIT)
 
-    * **Adaptation effectuée :** les adresses du CDN sont remplacées par la copie locale (`src/vendor/three-r187/` depuis le sprint 3), et `three` pointe vers le build WebGPU.
+    * **Adaptation historique :** les adresses du CDN sont remplacées par la copie locale (`src/vendor/three-r187/` depuis le sprint 3), et `three` pointe vers le build WebGPU.
 
 *   **Fonction / Fichier :** `src/webgpu.js`, constructeur de la classe `WebGpuOnlyRenderer` (sprint 3)
 
@@ -188,13 +189,17 @@ Sprint 6 : aucun extrait copié. L'instanciation des joueurs passe par l'API de 
 
 Visualiseur de match (extension) : aucun extrait copié. Roboflow Sports (`SoccerPitchConfiguration`, `TeamClassifier`), supervision, trackers, PySceneDetect et OpenCV sont importés comme bibliothèques. Le prototype instancie `SoccerPitchConfiguration` aux dimensions réglementaires, et donne à `TeamClassifier` un autre modèle de plongements (CLIP, en option), sans recopier leur code. Les réglages de détection (images de 1280 px, doublons supprimés toutes classes confondues) reprennent ceux de l'exemple de Roboflow.
 
+Phases 2 à 6 (PR #32 à #41, Iyed Rachdi et Ghassen Dalleji) : aucun extrait copié n'est signalé dans les commits ni dans les descriptions des pull requests. **À confirmer par leurs auteurs** : Git ne prouve pas l'absence de copie.
+
+Réorganisation du 29 novembre 2026 : aucun extrait copié ; fichiers déplacés avec `git mv` (historique conservé), contrôles écrits pour le projet.
+
 ---
 
 ## 4. Déclaration de l'usage des Assistants IA (Copilot, ChatGPT, Claude)
 
 L'utilisation d'IA est un outil de complétion. Elle doit être documentée et maîtrisée.
 
-Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (modèle indiqué dans le journal de développement : Claude Opus 5.5), pour l’implémentation, les tests, la documentation et la vérification des fusions et du déploiement ; **OpenAI Codex**, les 23 et 24 novembre 2026, pour la reprise de la PR #16 et la réalisation de la PR #17 (implémentation, corrections, tests, documentation) ; **ChatGPT** pour la reformulation de ce fichier d’attribution. Les noms de fichiers `.js` des déclarations historiques ci-dessous désignent les modules devenus `.mjs` le 23 novembre 2026 ([migration-mjs.md](docs/migration-mjs.md)).
+Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (modèle indiqué dans le journal de développement : Claude Opus 5.5), pour l’implémentation, les tests, la documentation et la vérification des fusions et du déploiement ; **OpenAI Codex**, les 23 et 24 novembre 2026, pour la reprise de la PR #16 et la réalisation de la PR #17 (implémentation, corrections, tests, documentation) ; **ChatGPT** pour la reformulation de ce fichier d’attribution. Les noms de fichiers `.js` des déclarations historiques ci-dessous désignent les modules devenus `.mjs` le 23 novembre 2026 ([migration-mjs.md](docs/architecture/migration-mjs.md)).
 
 **Bilel Khlif — Responsable du sprint 1, pilotage technique, intégration WebXR/WebGPU et validation.** Responsable du sprint 1, il assure la conduite technique documentée des sprints 1 à 6 : découpage des travaux, formalisation des contraintes, interaction avec l’assistant de développement, revue des livrables, essais sur appareils physiques et intégration sur GitHub. Son rôle couvre notamment les arbitrages entre rendu WebGPU de production et mode WebGL de test, ainsi que la traduction des exigences pédagogiques en critères de validation.
 
@@ -266,9 +271,13 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
 27. **Interface « verre », démonstrations réelles et dossier d’évaluation** (25 novembre 2026) : demande d’une interface translucide originale en thème clair et sombre sans perte de fonctionnalité, de nouvelles démonstrations réelles dont les droits sont vérifiés, d’une amélioration mesurée du suivi, et d’un dossier d’évaluation fondé sur le cahier des charges ; interdiction d’attribuer sans preuve, de publier une vidéo aux droits non vérifiés et de valider l’AR physique par émulation ; fusion autorisée si toutes les vérifications réussissent.
 
+28. **Démonstrations au classement des équipes contrôlé** (26 novembre 2026) : demande de nouvelles démonstrations au bon classement des joueurs, fusion de la PR #37 ordonnée (« merge »), puis demande d'ajouter cette entrée et de corriger la disposition du bouton « Personnaliser le joueur » dans la même PR (#39), fusionnée sur son ordre.
+
+29. **Organisation du dépôt pour l'évaluation** (29 novembre 2026) : demande de ranger le dépôt d'après le croquis de l'enseignant, de rendre chaque module accessible depuis le README en trois clics, de tenir cette attribution à jour avec des preuves, et de ne jamais déclarer à la place d'Iyed Rachdi ou de Ghassen Dalleji leur usage d'un assistant.
+
 **Déclaration détaillée par composant**
 
-*   **Composant ou Shader concerné :** code du sprint 1 : `index.html`, `manifest.json`, `sw.js`, `src/*.js` et `src/styles.css` (hors `src/vendor/`), tests (`tests/`, `package.json`) et fichiers de configuration du dépôt (`.editorconfig`, `.gitattributes`, `.gitignore`)
+*   **Composant ou Shader concerné :** code du sprint 1 : `index.html`, `manifest.json`, `sw.js`, `src/*.js` et `styles/app.css` (hors `src/vendor/`), tests (`tests/`, `package.json`) et fichiers de configuration du dépôt (`.editorconfig`, `.gitattributes`, `.gitignore`)
 
     * **Prompt ou usage principal :** génération du code à partir du cahier des charges rédigé par l'équipe, sur consigne de Bilel Khlif de réaliser le sprint 1 et de le publier sur GitHub : périmètre du sprint (§5.3), patrons Strategy et Factory (§3.4), règles de code (§7.1).
 
@@ -288,7 +297,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * le test sur un téléphone Android, prévu avec l'ouverture de la session AR (cahier §4.2), a été fait le 12 novembre 2026 : voir l'entrée du sprint 2 ci-dessous.
 
-*   **Composant ou Shader concerné :** code du sprint 2, généré en deux sessions : étapes 0 à 2 le 9 novembre 2026 (bouton « Entrer en AR » dans `index.html` et `src/main.js`, activation de WebXR dans `src/scene.js`), puis étapes 3 à 6 les 9 et 10 novembre 2026 (`src/events.js`, `src/xr-session.js`, `src/ar-view.js`, `src/ar-placement.js`, `src/render-loop.js`, modifications de `src/main.js`, `src/scene.js`, `index.html`, `src/styles.css` et `sw.js`, tests unitaires de `tests/unit/`, parcours AR de `tests/run-tests.mjs` et `package.json`)
+*   **Composant ou Shader concerné :** code du sprint 2, généré en deux sessions : étapes 0 à 2 le 9 novembre 2026 (bouton « Entrer en AR » dans `index.html` et `src/main.js`, activation de WebXR dans `src/scene.js`), puis étapes 3 à 6 les 9 et 10 novembre 2026 (`src/events.js`, `src/xr-session.js`, `src/ar-view.js`, `src/ar-placement.js`, `src/render-loop.js`, modifications de `src/main.js`, `src/scene.js`, `index.html`, `styles/app.css` et `sw.js`, tests unitaires de `tests/unit/`, parcours AR de `tests/run-tests.mjs` et `package.json`)
 
     * **Prompt ou usage principal :** génération assistée sur instructions détaillées de Bilel Khlif pour chaque groupe d’étapes (périmètre, contraintes techniques, tests attendus) et cahier des charges (§5.3, §3.4, §7.1).
 
@@ -302,9 +311,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * l'enchaînement de la session (`renderer.xr.setSession`, couche `XRWebGLLayer`, espace de référence) a été vérifié dans le code de three.js r186 de la copie locale ;
 
-        * le fonctionnement est expliqué dans `docs/sprint-2.md`, avec les réponses aux questions probables du jury ;
+        * le fonctionnement est expliqué dans `docs/academic/sprint-2.md`, avec les réponses aux questions probables du jury ;
 
-        * tests sur appareils réels par Bilel Khlif, le 12 novembre 2026, sur le site publié : entrée en AR, terrain visible et sortie conformes sur deux téléphones Android avec Chrome (Samsung Galaxy S récent, TECNO POVA 6 Pro 5G) ; vue 3D conforme sur iPhone 15 avec Safari, sans AR comme prévu, et sur PC ASUS TUF A15 avec Chrome. Résultats et protocole dans `docs/sprint-2.md`.
+        * tests sur appareils réels par Bilel Khlif, le 12 novembre 2026, sur le site publié : entrée en AR, terrain visible et sortie conformes sur deux téléphones Android avec Chrome (Samsung Galaxy S récent, TECNO POVA 6 Pro 5G) ; vue 3D conforme sur iPhone 15 avec Safari, sans AR comme prévu, et sur PC ASUS TUF A15 avec Chrome. Résultats et protocole dans `docs/academic/sprint-2.md`.
 
 *   **Composant ou Shader concerné :** correctif du réseau lent, le 12 novembre 2026 : délai d'attente du réseau dans `sw.js`, retard simulé dans `tests/serve.mjs` (`setLatency`) et test « Lancement sur réseau très lent » dans `tests/run-tests.mjs`
 
@@ -320,9 +329,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * `npm test` le 12 novembre 2026 : 28 tests unitaires réussis sur 28, puis 19 vérifications de bout en bout réussies sur 19 ;
 
-        * explication dans `docs/sprint-2.md` (partie 12) et dans `docs/guide-du-code.md` ; confirmation sur téléphone à faire une fois le correctif publié.
+        * explication dans `docs/academic/sprint-2.md` (partie 12) et dans `docs/guide-du-code.md` ; confirmation sur téléphone à faire une fois le correctif publié.
 
-*   **Composant ou Shader concerné :** code du sprint 3, le 14 novembre 2026 : `src/webgpu.js`, `src/ar-surface.js`, `src/reticle.js`, `src/dev-xr-emulation.js` ; modifications de `src/main.js`, `src/scene.js`, `src/pitch.js`, `src/xr-session.js`, `src/xr-support.js`, `src/ar-view.js`, `src/ar-placement.js`, `src/render-loop.js`, `src/pwa.js`, `src/dev-emulator.js`, `src/styles.css`, `index.html`, `manifest.json` et `sw.js` ; copie de three.js r187 ; tests (`tests/unit/`, `tests/run-tests.mjs`, `package.json`)
+*   **Composant ou Shader concerné :** code du sprint 3, le 14 novembre 2026 : `src/webgpu.js`, `src/ar-surface.js`, `src/reticle.js`, `src/dev-xr-emulation.js` ; modifications de `src/main.js`, `src/scene.js`, `src/pitch.js`, `src/xr-session.js`, `src/xr-support.js`, `src/ar-view.js`, `src/ar-placement.js`, `src/render-loop.js`, `src/pwa.js`, `src/dev-emulator.js`, `styles/app.css`, `index.html`, `manifest.json` et `sw.js` ; copie de three.js r187 ; tests (`tests/unit/`, `tests/run-tests.mjs`, `package.json`)
 
     * **Prompt ou usage principal :** demandes de l'enseignant transmises par Bilel Khlif (WebGPU sans repli WebGL, PWA, boucle expliquée dans le README, nouveau sprint) et sprint 3 du cahier des charges (§5.3 : hit testing, réticule, pose par un tap ; §4.3 : terrain stable).
 
@@ -340,11 +349,11 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * captures prises par script sur l'application réelle et contrôlées à l'œil ;
 
-        * fonctionnement expliqué dans `docs/sprint-3.md` et dans la partie « La boucle de rendu » du README ;
+        * fonctionnement expliqué dans `docs/academic/sprint-3.md` et dans la partie « La boucle de rendu » du README ;
 
-        * test physique de l'AR rendue en WebGPU réussi sur le TECNO POVA 6 Pro 5G, rapporté par Bilel Khlif le 14 novembre 2026 ; protocole et résultats dans `docs/sprint-3.md` (partie 13).
+        * test physique de l'AR rendue en WebGPU réussi sur le TECNO POVA 6 Pro 5G, rapporté par Bilel Khlif le 14 novembre 2026 ; protocole et résultats dans `docs/academic/sprint-3.md` (partie 13).
 
-*   **Composant ou Shader concerné :** mode test WebGL, le 14 novembre 2026 : `src/webgl-test-mode.js` ; modifications de `src/main.js`, `src/scene.js`, `src/xr-session.js`, `src/xr-support.js`, `src/render-loop.js`, `src/dev-xr-emulation.js`, `src/styles.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
+*   **Composant ou Shader concerné :** mode test WebGL, le 14 novembre 2026 : `src/webgl-test-mode.js` ; modifications de `src/main.js`, `src/scene.js`, `src/xr-session.js`, `src/xr-support.js`, `src/render-loop.js`, `src/dev-xr-emulation.js`, `styles/app.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
 
     * **Prompt ou usage principal :** demande de Bilel Khlif de pouvoir tester l'AR sur son seul téléphone disponible, un Galaxy S10e sous Android 9 où Chrome bloque WebGPU, avec la consigne que ce rendu WebGL soit réservé aux tests et ne soit pas un repli.
 
@@ -360,7 +369,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * test sur le Galaxy S10e par Bilel Khlif, le 14 novembre 2026, sur le site publié : tout fonctionne, AR comprise.
 
-*   **Composant ou Shader concerné :** code du sprint 4, le 14 novembre 2026 : `src/tactics-board.js`, `src/formation-transition.js`, `src/formation-panel.js` ; modifications de `src/formations.js` (4-2-3-1), `src/team.js`, `src/render-loop.js`, `src/main.js`, `index.html`, `src/styles.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
+*   **Composant ou Shader concerné :** code du sprint 4, le 14 novembre 2026 : `src/tactics-board.js`, `src/formation-transition.js`, `src/formation-panel.js` ; modifications de `src/formations.js` (4-2-3-1), `src/team.js`, `src/render-loop.js`, `src/main.js`, `index.html`, `styles/app.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
 
     * **Prompt ou usage principal :** demande de Bilel Khlif de réaliser le sprint 4, à partir du cahier des charges : §5.3 (système de formations, deux équipes, ballon, boutons HTML), BF4, scénario de démonstration (§4.1, étape 5), patrons Strategy et Observer (§3.4).
 
@@ -378,9 +387,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * aucun code ni aucune donnée de boardx n'a été repris : les formations sont propres au projet ;
 
-        * fonctionnement expliqué dans `docs/sprint-4.md` ; test sur téléphone à faire par l'équipe.
+        * fonctionnement expliqué dans `docs/academic/sprint-4.md` ; test sur téléphone à faire par l'équipe.
 
-*   **Composant ou Shader concerné :** documentation des fonctions, le 14 novembre 2026 : en-têtes `@responsable`, `@date` et `@role` dans `src/*.js` (hors `src/vendor/`), `sw.js` et `tests/`, renvoi à ATTRIBUTION.md en tête de chaque fichier, test `tests/unit/documentation.test.mjs` et `docs/convention-de-documentation.md`
+*   **Composant ou Shader concerné :** documentation des fonctions, le 14 novembre 2026 : en-têtes `@responsable`, `@date` et `@role` dans `src/*.js` (hors `src/vendor/`), `sw.js` et `tests/`, renvoi à ATTRIBUTION.md en tête de chaque fichier, test `tests/unit/documentation.test.mjs` et `docs/architecture/convention-de-documentation.md`
 
     * **Prompt ou usage principal :** demande de Bilel Khlif d'ajouter à chaque fonction un en-tête standard (responsable, date, rôle technique) d'après les contributions documentées et l'historique Git, sans répéter l'attribution de l'IA dans chaque fonction. En-têtes, test et documentation générés par l'assistant.
 
@@ -388,7 +397,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
     * **Axe de vérification appliqué par l'étudiant :** Bilel Khlif a défini le contenu des en-têtes et les contraintes (ATTRIBUTION.md et bibliothèques tierces inchangés, fonctionnement préservé). Vérifications automatisées par l'assistant : `npm test` le 14 novembre 2026, 97 tests unitaires et 44 vérifications de bout en bout réussis ; diff du code limité aux commentaires ; le nouveau test échoue quand une balise ou un renvoi manque.
 
-*   **Composant ou Shader concerné :** code du sprint 5, le 15 novembre 2026 : `src/raycasting.js`, `src/tactical-interaction.js`, `src/commands.js`, `src/tactical-view.js`, `src/tactical-arrows.js`, `src/tactical-toolbar.js`, `src/pointer-input.js`, `src/xr-input.js`, `src/diagnostics.js` ; modifications de `src/tactics-board.js`, `src/formation-transition.js`, `src/team.js`, `src/ball.js`, `src/config.js`, `src/formation-panel.js`, `src/ar-surface.js`, `src/render-loop.js`, `src/dev-xr-emulation.js`, `src/main.js`, `index.html`, `src/styles.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
+*   **Composant ou Shader concerné :** code du sprint 5, le 15 novembre 2026 : `src/raycasting.js`, `src/tactical-interaction.js`, `src/commands.js`, `src/tactical-view.js`, `src/tactical-arrows.js`, `src/tactical-toolbar.js`, `src/pointer-input.js`, `src/xr-input.js`, `src/diagnostics.js` ; modifications de `src/tactics-board.js`, `src/formation-transition.js`, `src/team.js`, `src/ball.js`, `src/config.js`, `src/formation-panel.js`, `src/ar-surface.js`, `src/render-loop.js`, `src/dev-xr-emulation.js`, `src/main.js`, `index.html`, `styles/app.css` et `sw.js` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
 
     * **Prompt ou usage principal :** demande de Bilel Khlif de réaliser le sprint 5 du cahier des charges (§5.3 : sélection et déplacement par raycasting, flèches tactiques, Undo par le patron Command ; BF5 à BF8 ; scénario §4.1, étapes 6 et 7), avec des consignes détaillées : rayon WebXR depuis le `targetRaySpace`, repère du terrain ancré, séparation de la pose du terrain et de l'interaction, mode diagnostic, tests de régression, protocole sur téléphone et documentation. Code, tests et documentation générés par l'assistant.
 
@@ -404,9 +413,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * dans l'émulateur, un clic devient le rayon d'un toucher de téléphone, que l'application lit dans le `targetRaySpace` ;
 
-        * fonctionnement, mathématiques et protocole sur téléphone dans `docs/sprint-5.md` ; tests sur téléphone à faire par l'équipe.
+        * fonctionnement, mathématiques et protocole sur téléphone dans `docs/academic/sprint-5.md` ; tests sur téléphone à faire par l'équipe.
 
-*   **Composant ou Shader concerné :** code du sprint 6, le 16 novembre 2026 : `src/tactical-sequence.js`, `src/sequence-player.js`, `src/sequence-panel.js`, `tests/benchmark.mjs`, `tests/shell-version.mjs` ; modifications de `src/players.js` (maillages instanciés), `src/commands.js`, `src/render-loop.js`, `src/diagnostics.js`, `src/tactical-view.js`, `src/formation-transition.js`, `src/main.js`, `index.html`, `src/styles.css`, `sw.js` (coquille à version de contenu), `package.json` et `tests/serve.mjs` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
+*   **Composant ou Shader concerné :** code du sprint 6, le 16 novembre 2026 : `src/tactical-sequence.js`, `src/sequence-player.js`, `src/sequence-panel.js`, `tests/benchmark.mjs`, `tests/shell-version.mjs` ; modifications de `src/players.js` (maillages instanciés), `src/commands.js`, `src/render-loop.js`, `src/diagnostics.js`, `src/tactical-view.js`, `src/formation-transition.js`, `src/main.js`, `index.html`, `styles/app.css`, `sw.js` (coquille à version de contenu), `package.json` et `tests/serve.mjs` ; tests (`tests/unit/`, `tests/run-tests.mjs`)
 
     * **Prompt ou usage principal :** demande de Bilel Khlif de réaliser le sixième et dernier sprint du cahier des charges (§5.3 : Service Worker, optimisation mobile, tests finaux, documentation et vidéo ; bonus : animation d'une action, BF9 ; §4.3 : critères d'acceptation ; §5.4 : livrables), avec des consignes détaillées : mesures avant et après dans les mêmes conditions, sans résultat inventé, fiabilité du parcours AR, séquence dans la boucle de rendu existante, fiabilité de la PWA, recette distinguant validation physique, émulée et automatisée. Code, tests, mesures, captures et documentation générés par l'assistant.
 
@@ -424,9 +433,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * captures prises par script sur l'application réelle et contrôlées à l'œil ;
 
-        * fonctionnement, mesures et méthode dans `docs/sprint-6.md` ; état de chaque exigence et protocole sur téléphone dans `docs/recette.md` ; tests sur téléphone à faire par l'équipe.
+        * fonctionnement, mesures et méthode dans `docs/academic/sprint-6.md` ; état de chaque exigence et protocole sur téléphone dans `docs/validation/recette.md` ; tests sur téléphone à faire par l'équipe.
 
-*   **Composant ou Shader concerné :** revue finale et livrables de fin de projet, les 16 et 17 novembre 2026 : corrections de la revue (diagramme de `docs/sprint-3.md`, version des essais physiques dans `docs/recette.md`, tableau de l'équipe du README) ; `docs/conformite.md`, `docs/rapport-final.md`, `docs/presentation/`, protocole physique de `docs/recette.md`, storyboard de `docs/video-demonstration.md`, partie « Déploiement » du README, QR code
+*   **Composant ou Shader concerné :** revue finale et livrables de fin de projet, les 16 et 17 novembre 2026 : corrections de la revue (diagramme de `docs/academic/sprint-3.md`, version des essais physiques dans `docs/validation/recette.md`, tableau de l'équipe du README) ; `docs/academic/conformite.md`, `docs/academic/rapport-final.md`, `docs/academic/presentation/`, protocole physique de `docs/validation/recette.md`, storyboard de `docs/guides/video-demonstration.md`, partie « Déploiement » du README, QR code
 
     * **Prompt ou usage principal :** demandes de Bilel Khlif : revoir la pull request #13 au regard du cahier des charges, puis rendre le projet prêt pour l'évaluation, sans nouvelle fonctionnalité, sans refactorisation et sans résultat physique inventé. Documents, présentation et captures générés par l'assistant ; aucun code de l'application n'a changé.
 
@@ -434,7 +443,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
     * **Axe de vérification appliqué par l'étudiant :** Bilel Khlif a fixé les consignes et la condition de fusion. Les vérifications suivantes sont faites par l'assistant ; aucune validation physique n'est consignée à cette date :
 
-        * les 22 diagrammes Mermaid du dépôt rendus avec une copie locale de Mermaid 11.4.1 ; le seul qui ne s'affichait pas, dans `docs/sprint-3.md`, a été corrigé ;
+        * les 22 diagrammes Mermaid du dépôt rendus avec une copie locale de Mermaid 11.4.1 ; le seul qui ne s'affichait pas, dans `docs/academic/sprint-3.md`, a été corrigé ;
 
         * site publié vérifié après la fusion de la pull request #13, le 16 novembre 2026, dans Chrome sur PC : version de la coquille identique au dépôt, 48 entrées en cache, rechargement hors-ligne, séquence animée exacte, AR émulée posée et ancrée, aucune erreur ;
 
@@ -442,9 +451,9 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * `npm test` le 17 novembre 2026 : 182 tests unitaires et 79 vérifications de bout en bout réussis.
 
-*   **Composant ou Shader concerné :** visualiseur de match (extension après le projet, branche `feature/visualiseur-match`, pull request #15 ; intégré à `main` le 25 novembre 2026 par les PR #19, #20, #21 et #23) : `analysis/` (serveur d'analyse Python), `visualizer.html`, `src/visualizer/`, `tests/visualizer-tests.mjs`, `tests/unit/visualizer.test.mjs`, `tests/fixtures/visualizer/`, `docs/opensource-research.md`, `docs/visualiseur-match.md`, partie du README ; compléments des 23 et 24 novembre 2026 : analyse par segments reprenable, correction des échanges d'identifiants, démonstration publique synthétique et export statique (`demo/`, `static_export.py`, `demo_match.py`, `src/visualizer/static-source.mjs`), mode local sécurisé et interruption (`local-source.mjs`, `server.py`, `jobs.py`). Détail des rôles et preuves : `docs/attribution-visualiseur.md`
+*   **Composant ou Shader concerné :** visualiseur de match (extension après le projet, branche `feature/visualiseur-match`, pull request #15 ; intégré à `main` le 25 novembre 2026 par les PR #19, #20, #21 et #23) : `analysis/` (serveur d'analyse Python, modules dans `analysis/football_analysis/`), `visualizer.html`, `src/visualizer/`, `tests/visualizer-tests.mjs`, `tests/unit/visualizer.test.mjs`, `tests/fixtures/visualizer/`, `docs/visualiseur/opensource-research.md`, `docs/visualiseur/visualiseur-match.md`, partie du README ; compléments des 23 et 24 novembre 2026 : analyse par segments reprenable, correction des échanges d'identifiants, démonstration publique synthétique et export statique (`demo/`, `static_export.py`, `demo_match.py`, `src/visualizer/static-source.mjs`), mode local sécurisé et interruption (`local-source.mjs`, `server.py`, `jobs.py`). Détail des rôles et preuves : `docs/academic/attribution-visualiseur.md`
 
-    * **Prompt ou usage principal :** demandes de Bilel Khlif (contributions 25 et 26) : réutiliser les solutions libres éprouvées plutôt que réécrire la vision par ordinateur, ne jamais inventer de positions, puis revoir le tout de façon critique. Code, tests et documents générés par l'assistant ; composants libres utilisés comme bibliothèques. Travaux des 23 et 24 novembre 2026 faits à sa demande, avec les mêmes règles (aucune donnée inventée, publication limitée à ce qui est redistribuable) ; ils restent réalisés par Claude Code : voir `docs/attribution-visualiseur.md`.
+    * **Prompt ou usage principal :** demandes de Bilel Khlif (contributions 25 et 26) : réutiliser les solutions libres éprouvées plutôt que réécrire la vision par ordinateur, ne jamais inventer de positions, puis revoir le tout de façon critique. Code, tests et documents générés par l'assistant ; composants libres utilisés comme bibliothèques. Travaux des 23 et 24 novembre 2026 faits à sa demande, avec les mêmes règles (aucune donnée inventée, publication limitée à ce qui est redistribuable) ; ils restent réalisés par Claude Code : voir `docs/academic/attribution-visualiseur.md`.
 
         **Périmètre technique :** Recherche et comparaison des projets libres ; analyse vidéo (détection, suivi, équipes votées par trajectoire, homographie RANSAC avec erreur hors échantillon et causes d'échec, horodatage du conteneur) ; format de données commun au fichier et au direct ; serveur local ; visualiseur WebGPU qui réutilise le terrain, les pions instanciés, le ballon, les flèches et le raycasting du projet ; placement automatique ; synchronisation image par image.
 
@@ -452,7 +461,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * licences et activité des projets vérifiées par l'API GitHub, PyPI et Hugging Face ; licences de toutes les dépendances relevées dans les métadonnées des paquets installés, le 17 novembre 2026 ;
 
-        * vraies vidéos de match analysées sur une RTX 2050 (exemples de Roboflow Sports, copies à une autre résolution, à cadence variable, et un montage local avec des coupures), deux téléversements par l'interface, comptage manuel sur deux images, captures contrôlées à l'œil ; mesures et méthode dans `docs/visualiseur-match.md` ;
+        * vraies vidéos de match analysées sur une RTX 2050 (exemples de Roboflow Sports, copies à une autre résolution, à cadence variable, et un montage local avec des coupures), deux téléversements par l'interface, comptage manuel sur deux images, captures contrôlées à l'œil ; mesures et méthode dans `docs/visualiseur/visualiseur-match.md` ;
 
         * défauts trouvés par ces essais, puis corrigés : vote d'équipe limité au début des trajectoires, couleur des maillots tirée par la pelouse, étiquettes illisibles, message masqué qui bloquait les clics, instant après un déplacement dans la vidéo, horodatage faux à cadence variable, sauts d'échange d'identifiants comptés dans les distances, téléversement en file perdu au redémarrage du serveur ;
 
@@ -462,25 +471,25 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
         * vidéos libres de Wikimedia Commons non téléchargeables (réponse « 429 ») : autres angles de caméra non testés.
 
-*   **Composant ou Shader concerné :** retours d’évaluation, 23 novembre 2026 (PR #16) : modules applicatifs en `.mjs`, `sw.mjs` et script de migration `sw.js`, `src/arrow-rules.mjs`, interaction tactique, saisie au doigt, interface à icônes, aide de première visite, raccourcis, tests, `docs/regles-des-fleches.md`, `docs/ergonomie.md`, `docs/migration-mjs.md`
+*   **Composant ou Shader concerné :** retours d’évaluation, 23 novembre 2026 (PR #16) : modules applicatifs en `.mjs`, `sw.mjs` et script de migration `sw.js`, `src/tactics/arrow-rules.mjs`, interaction tactique, saisie au doigt, interface à icônes, aide de première visite, raccourcis (`src/ui/keyboard-shortcuts.mjs`, créé par `3c47dfe`), tests, `docs/architecture/regles-des-fleches.md`, `docs/architecture/ergonomie.md`, `docs/architecture/migration-mjs.md`
 
-    * **Prompt ou usage principal :** huit commits du 23 novembre 2026, de `1fb4fc4` à `d4d3f6b` (preuve Git) ; d’après les comptes rendus des assistants, six de Claude Code (`1fb4fc4` à `770d1e8`), puis deux de Codex (`5f6a108`, `d4d3f6b`) : voir `docs/attribution-proposee.md`.
+    * **Prompt ou usage principal :** huit commits du 23 novembre 2026, de `1fb4fc4` à `d4d3f6b` (preuve Git) ; d’après les comptes rendus des assistants, six de Claude Code (`1fb4fc4` à `770d1e8`), puis deux de Codex (`5f6a108`, `d4d3f6b`) : voir `docs/academic/attribution-proposee.md`.
 
-    * **Axe de vérification appliqué par l’étudiant :** consignes et exigences transmises par Bilel Khlif ; fusion par `27eff23` (preuve Git). 226 tests unitaires et 104 vérifications de navigateur rapportés par les assistants à la fusion (`docs/conformite.md`, addendum). Aucun essai sur téléphone de cette version n’est consigné.
+    * **Axe de vérification appliqué par l’étudiant :** consignes et exigences transmises par Bilel Khlif ; fusion par `27eff23` (preuve Git). 226 tests unitaires et 104 vérifications de navigateur rapportés par les assistants à la fusion (`docs/academic/conformite.md`, addendum). Aucun essai sur téléphone de cette version n’est consigné.
 
-*   **Composant ou Shader concerné :** sept espaces de coaching, 24 novembre 2026 (PR #17) : `index.html`, `src/workspace-controller.mjs`, `src/workspace-navigation.mjs`, modifications de `src/main.mjs`, `src/scene.mjs`, `src/onboarding.mjs`, `src/styles.css` et `sw.mjs` ; tests (`tests/workspace-tests.mjs`, `tests/coaching-workflow-tests.mjs`, `tests/final-ux-review-tests.mjs`, `tests/safe-area-review-tests.mjs`, `tests/workspace-test-helpers.mjs`, `tests/unit/workspace-controller.test.mjs`) ; `docs/espaces-coaching.md`, `docs/archives/revue-finale-pr17.md`, `docs/integration-future-visualiseur.md`, captures de `docs/images/sidebar/` et `docs/images/revue/`
+*   **Composant ou Shader concerné :** sept espaces de coaching, 24 novembre 2026 (PR #17) : `index.html`, `src/ui/workspace-controller.mjs`, `src/ui/workspace-navigation.mjs`, modifications de `src/main.mjs`, `src/renderer/scene.mjs`, `src/ui/onboarding.mjs`, `styles/app.css` et `sw.mjs` ; tests (`tests/workspace-tests.mjs`, `tests/coaching-workflow-tests.mjs`, `tests/final-ux-review-tests.mjs`, `tests/safe-area-review-tests.mjs`, `tests/workspace-test-helpers.mjs`, `tests/unit/workspace-controller.test.mjs`) ; `docs/architecture/espaces-coaching.md`, `docs/archives/revue-finale-pr17.md`, `docs/visualiseur/integration-future-visualiseur.md`, captures de `docs/images/sidebar/` et `docs/images/revue/`
 
     * **Prompt ou usage principal :** commits `2885bd2` et `94bee9e` du 24 novembre 2026 (preuve Git). Demande de Bilel Khlif d’organiser l’application en espaces de coaching autour de la scène existante, sans perdre de fonctionnalité ; code, tests, revue finale et documents réalisés par Codex, d’après les sessions du 24 novembre et `docs/archives/revue-finale-pr17.md`.
 
     * **Axe de vérification appliqué par l’étudiant :** demande, revue finale exigée et fusion autorisée par Bilel Khlif ; fusion par `48c293d` à la tête approuvée `94bee9e` (preuve Git), puis vérification du déploiement par Claude Code. 229 tests unitaires et 140 vérifications de navigateur rapportés par les assistants, mesures de rendu et de mémoire (`docs/validation/revue-pr17-mesures.json`). Aucun essai sur téléphone n’est consigné.
 
-*   **Composant ou Shader concerné :** interface « verre », démonstrations réelles et dossier d’évaluation, 25 novembre 2026 (contribution 27) : jetons de conception et thèmes clair, sombre et automatique (`src/styles.css`, `src/theme.mjs`, `src/visualizer/visualizer.css`) ; galerie des démonstrations et masquage des positions d’une calibration rejetée (`src/visualizer/demo-gallery.mjs`, `visualizer.html`, `src/visualizer/visualizer-main.mjs`, `src/visualizer/static-source.mjs`) ; stabilisation de la calibration et calibration de référence (`analysis/football_analysis/calibration.py`, `reference_calibration.py`, `incremental_pipeline.py`, `metrics.py`, `incremental_metrics.py`, `static_export.py`) ; trois démonstrations réelles de Wikimedia Commons (`demo/matches/`, `demo/media-licenses.json`) ; tests ; `docs/stabilisation-homographie.md`, `docs/conformite-cahier-des-charges.md`, `docs/matrice-contributions-academiques.md`, `docs/explications-techniques.md`, `docs/guide-demonstration-soutenance.md`, `docs/dossier-evaluation.md`, README
+*   **Composant ou Shader concerné :** interface « verre », démonstrations réelles et dossier d’évaluation, 25 novembre 2026 (contribution 27) : jetons de conception et thèmes clair, sombre et automatique (`styles/app.css`, `src/ui/theme.mjs`, `styles/visualizer.css`) ; galerie des démonstrations et masquage des positions d’une calibration rejetée (`src/visualizer/demo-gallery.mjs`, `visualizer.html`, `src/visualizer/visualizer-main.mjs`, `src/visualizer/static-source.mjs`) ; stabilisation de la calibration et calibration de référence (`analysis/football_analysis/calibration.py`, `reference_calibration.py`, `incremental_pipeline.py`, `metrics.py`, `incremental_metrics.py`, `static_export.py`) ; trois démonstrations réelles de Wikimedia Commons (`demo/matches/`, `demo/media-licenses.json`) ; tests ; `docs/visualiseur/stabilisation-homographie.md`, `docs/conformite-cahier-des-charges.md`, `docs/matrice-contributions-academiques.md`, `docs/architecture/explications-techniques.md`, `docs/guide-demonstration-soutenance.md`, `docs/dossier-evaluation.md`, README
 
     * **Prompt ou usage principal :** contribution 27 de Bilel Khlif. Code, analyses GPU, vérification des droits, exports, tests, captures et documents réalisés par Claude Code. Aucun code tiers copié : flux optique de Lucas-Kanade, homographie RANSAC et détection de coupures appelés comme fonctions d’OpenCV et de PySceneDetect.
 
     * **Axe de vérification appliqué par l’étudiant :** consignes, interdits et condition de fusion fixés par Bilel Khlif. Vérifications faites par l’assistant, aucune sur téléphone : droits relus sur Wikimedia Commons et par son API ; analyses réelles sur la RTX 2050 ; contrôle visuel de la calibration par superposition des lignes, qui a montré que la calibration automatique de France–Allemagne et du Brésil est fausse (positions masquées, verdict publié) ; résultats et nombres de tests dans `docs/dossier-evaluation.md`.
 
-*   **Composant ou Shader concerné :** sauvegarde automatique de la tactique, 25 novembre 2026 : `src/tactic-storage.mjs`, modifications de `src/main.mjs` et `sw.mjs` ; tests (`tests/unit/tactic-storage.test.mjs`, `testTacticAutosave` dans `tests/run-tests.mjs`) ; `docs/technique.md`, README
+*   **Composant ou Shader concerné :** sauvegarde automatique de la tactique, 25 novembre 2026 : `src/tactics/tactic-storage.mjs`, modifications de `src/main.mjs` et `sw.mjs` ; tests (`tests/unit/tactic-storage.test.mjs`, `testTacticAutosave` dans `tests/run-tests.mjs`) ; `docs/architecture/technique.md`, README
 
     * **Prompt ou usage principal :** demande d'Iyed Rachdi à Claude Code (Claude Opus 5.5) d'enregistrer `TacticsBoard` et `TacticalSequence` dans IndexedDB quand la page est masquée (`visibilitychange`), puis de les rétablir au lancement, sans autre changement. Après un essai d'Iyed Rachdi (changements perdus au rechargement du navigateur), ajout d'un enregistrement 0,4 s après chaque changement : un rechargement ne laisse pas toujours à l'écriture lancée au masquage le temps de se terminer.
 
@@ -488,19 +497,83 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
     * **Axe de vérification appliqué par l'étudiant :** relecture du changement et des tests avant le commit ; essai sur téléphone à faire (tactique modifiée, application mise en arrière-plan puis fermée, relancée).
 
-*   **Composant ou Shader concerné :** démonstrations au classement des équipes contrôlé, 26 novembre 2026 (PR #37) : groupe « autres » et correction des équipes des clips courts (`analysis/football_analysis/teams.py`, `streaming_teams.py`, `incremental_pipeline.py`) ; verdict du contrôle des équipes dans le catalogue et la galerie (`static_export.py`, `__main__.py`, `src/visualizer/demo-gallery.mjs`, `static-source.mjs`, `visualizer-main.mjs`, `visualizer.css`) ; trois nouvelles démonstrations de Wikimedia Commons et nouvelle analyse des trois autres (`demo/matches/`, `demo/media-licenses.json`) ; tests ; `docs/visualiseur-demos-reelles.md`, `docs/analyse-incrementale.md`, `docs/validation-equipes-2026-11-26.json` et mises à jour du dossier
+*   **Composant ou Shader concerné :** démonstrations au classement des équipes contrôlé, 26 novembre 2026 (PR #37) : groupe « autres » et correction des équipes des clips courts (`analysis/football_analysis/teams.py`, `streaming_teams.py`, `incremental_pipeline.py`) ; verdict du contrôle des équipes dans le catalogue et la galerie (`static_export.py`, `__main__.py`, `src/visualizer/demo-gallery.mjs`, `static-source.mjs`, `visualizer-main.mjs`, `visualizer.css`) ; trois nouvelles démonstrations de Wikimedia Commons et nouvelle analyse des trois autres (`demo/matches/`, `demo/media-licenses.json`) ; tests ; `docs/visualiseur/visualiseur-demos-reelles.md`, `docs/visualiseur/analyse-incrementale.md`, `docs/validation/validation-equipes-2026-11-26.json` et mises à jour du dossier
 
     * **Prompt ou usage principal :** demande de Bilel Khlif : « more examples in the demo with good player classification results ». Code, analyses GPU, vérification des droits, contrôles visuels, exports, tests et documents réalisés par Claude Code.
 
     * **Axe de vérification appliqué par l’étudiant :** demande et condition de fusion fixées par Bilel Khlif, puis fusion ordonnée par lui le 26 novembre 2026 (`b8c7af8`, tête `ab46604`). Vérifications faites par l’assistant, aucune sur téléphone ni revue humaine des planches : droits relus par l’API de Wikimedia Commons ; audit des huit vidéos annotées inchangé (444 justes, 0 erreur, 2 inconnus sur 446) ; contrôle visuel des équipes sur des planches par trajectoire, qui a aussi montré que les équipes de Samsunspor–Altınordu restent fausses (verdict publié).
 
-*   **Composant ou Shader concerné :** actions du joueur sélectionné sur petit écran, 26 novembre 2026 : « Point de vue » et « Personnaliser le joueur » en icônes de 44 px quand la barre d’état manque de place, icône `i-customize`, règle « Annuler » limitée à l’abandon (`index.html`, `src/styles.css`, `sw.mjs`) ; suppression du clic synthétisé après un tap au doigt (`src/pointer-input.mjs`) ; tests (`tests/unit/pointer-input.test.mjs`) ; `docs/ergonomie.md`, `docs/dossier-evaluation.md`, README
+*   **Composant ou Shader concerné :** actions du joueur sélectionné sur petit écran, 26 novembre 2026 : « Point de vue » et « Personnaliser le joueur » en icônes de 44 px quand la barre d’état manque de place, icône `i-customize`, règle « Annuler » limitée à l’abandon (`index.html`, `styles/app.css`, `sw.mjs`) ; suppression du clic synthétisé après un tap au doigt (`src/tactics/pointer-input.mjs`) ; tests (`tests/unit/pointer-input.test.mjs`) ; `docs/architecture/ergonomie.md`, `docs/dossier-evaluation.md`, README
 
     * **Prompt ou usage principal :** demande de Bilel Khlif de corriger, dans la même pull request que cette mise à jour de l’attribution, la disposition du bouton « Personnaliser le joueur » ajouté par la PR #38, signalée par six vérifications « Interface » de `npm run test:e2e` en échec sur `main`. Diagnostic, code, tests et documents réalisés par Claude Code.
 
     * **Axe de vérification appliqué par l’étudiant :** demande fixée par Bilel Khlif. Vérifications faites par l’assistant dans Chrome, aucune sur téléphone : 393 tests unitaires et 234 vérifications de `npm run test:e2e` réussis, dont les sept dimensions de `testResponsivePanels` ; mise en page contrôlée aux sept dimensions et sur bureau sans panneau.
 
-*   **Composant ou Shader concerné :** icônes (`assets/icons/`), bannière et captures (`docs/images/`, dont celles des sprints 2 à 6, et `assets/screenshots/`), figures du rapport (`docs/etat-de-l-art/figures/`)
+*   **Composant ou Shader concerné :** organisation du dépôt et navigation pour l'évaluation, 29 novembre 2026 (contribution 29) : modules rangés par responsabilité dans `src/ar/`, `src/renderer/`, `src/tactics/`, `src/animation/`, `src/scenarios/` et `src/ui/`, feuilles de style dans `styles/`, documents dans `docs/architecture/`, `docs/visualiseur/`, `docs/academic/`, `docs/guides/` et `docs/validation/` ; README de chaque dossier de `src/` et de `tests/` ; organisation du code dans `docs/guide-du-code.md` et vue d'ensemble dans `docs/architecture.md` ; contrôles `tests/navigation-check.mjs`, `tests/unit/navigation.test.mjs` et `tests/unit/attribution.test.mjs`, ajoutés à la CI avec `reuse lint` et la préparation du site (`.github/workflows/tests.yml`) ; tolérance physique du test de rotation AR (`tests/ar-placement-tests.mjs`) ; banc de mesure réparé après les sept espaces (`tests/benchmark.mjs`) et mesures refaites ; essais P11 et P12 du protocole sur téléphone (`docs/validation/recette.md`) ; matrices de conformité et des contributions, dossier d'évaluation ; préparation des déclarations à confirmer ci-dessous
+
+    * **Prompt ou usage principal :** contribution 29 de Bilel Khlif. Déplacements (`git mv`, historique conservé), réécriture des imports et des liens, documents et contrôles réalisés par Claude Code. Les entrées des coauteurs ci-dessous sont tirées de Git et de GitHub ; l'usage d'un assistant n'y est jamais déclaré à leur place.
+
+    * **Axe de vérification appliqué par l’étudiant :** consignes fixées par Bilel Khlif. Vérifications faites par l'assistant, aucune sur téléphone : tests unitaires, vérifications dans Chrome et tests Python avant et après la réorganisation (nombres dans `docs/dossier-evaluation.md`) ; licence de chacun des fichiers identique à celle de `main` d'après `reuse spdx` ; contrôle de navigation sans problème.
+
+**Adaptation WebGPU de la version de soutenance.** Les sources verrouillées de Three.js et d’IWER,
+les patches, les recettes de compilation, le paquet Pages et les tests d’installation et d’émulation
+ont été préparés avec Codex et Claude Code sous les consignes de Bilel Khlif. La branche de
+soutenance réutilise les contributions de la réorganisation PR #42. Les travaux de recherche des PR
+#43–#45 gardent leurs branches. Les essais physiques des versions de novembre restent historiques ;
+les résultats de l’émulation s’appliquent à Chrome sur PC. Les sources et licences sont dans
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) et [LICENSING.md](LICENSING.md).
+
+**Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Iyed Rachdi)* automatisation du dépôt, phase 1 (PR #26 : 6 commits d'Iyed Rachdi, fusionnée par lui le 26 novembre 2026) : intégration continue (`.github/workflows/tests.yml` : tests unitaires sur Node.js 20, 22 et 24, empreinte de la coquille, en-têtes de documentation), déploiement GitHub Pages par Actions après des tests verts (`.github/workflows/pages.yml`), modèles de pull request et d'issues (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`), Dependabot (`.github/dependabot.yml`), index `docs/README.md` et archivage des revues dans `docs/archives/`
+
+    * **Prompt ou usage principal :** **à déclarer par Iyed Rachdi.** Indice dans GitHub : la description de la PR #26 se termine par « 🤖 Generated with Claude Code ».
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Iyed Rachdi. Les deux workflows s'exécutent à chaque fusion sur `main` depuis le 26 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Iyed Rachdi)* modèle football, phase 2 (PR #32 : 12 commits d'Iyed Rachdi, fusionnée par lui le 26 novembre 2026) : hors-jeu (`src/tactics/offside.mjs`, `src/renderer/offside-layer.mjs`), marquages (`src/renderer/marking-layer.mjs`), mesures d'équipe et panneau d'analyse (`src/tactics/tactical-metrics.mjs`, `src/ui/analysis-panel.mjs`), identité, couleurs et maillots des équipes (`src/tactics/team-identity.mjs`, `src/tactics/team-colors.mjs`, `src/renderer/team-kits-view.mjs`, `src/ui/team-panel.mjs`), phases de jeu et flèches de finition (modifications de `src/tactics/formations.mjs`, `src/tactics/arrow-rules.mjs`, `src/tactics/commands.mjs`, `src/tactics/tactics-board.mjs`) ; tests unitaires `offside`, `marking`, `tactical-metrics`, `team-identity`, `phases`, `finishing-arrows`, `interface`
+
+    * **Prompt ou usage principal :** **à déclarer par Iyed Rachdi.** Indice dans GitHub : la description de la PR #32 se termine par « 🤖 Generated with Claude Code ». Iyed Rachdi déclare déjà Claude Code (Claude Opus 5.5) pour la sauvegarde automatique du 25 novembre (entrée plus haut).
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Iyed Rachdi. Les tests de la PR réussissent sur `main` le 29 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Iyed Rachdi)* bibliothèque de situations, phase 3 (PR #33 : 6 commits d'Iyed Rachdi, fusionnée par lui le 26 novembre 2026) : `src/scenarios/scenarios.mjs`, `src/ui/scenario-panel.mjs` et cinq situations (`src/scenarios/*.json`) ; tests unitaires `scenarios` et `scenario-library`
+
+    * **Prompt ou usage principal :** **à déclarer par Iyed Rachdi.** Indice dans GitHub : la description de la PR #33 se termine aussi par « 🤖 Generated with Claude Code ».
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Iyed Rachdi. Les tests de la PR réussissent sur `main` le 29 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Ghassen Dalleji)* tactiques enregistrées et point de vue d'un joueur (PR #35 : 5 commits de Ghassen588, fusionnée par lui le 26 novembre 2026) : `src/tactics/tactic-library.mjs`, `src/tactics/tactic-file.mjs`, `src/ui/saved-tactics-panel.mjs`, `src/renderer/point-of-view.mjs` ; modifications de `src/tactics/tactic-storage.mjs`, `src/tactics/commands.mjs`, `src/renderer/render-loop.mjs` ; tests unitaires `tactic-library`, `tactic-file`, `point-of-view`
+
+    * **Prompt ou usage principal :** **à déclarer par Ghassen Dalleji.** Aucune mention d'assistant dans les commits ni dans la description de la PR ; la case du modèle de PR « ATTRIBUTION.md si un assistant d'IA a servi » n'y est pas cochée.
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Ghassen Dalleji. Les tests de la PR réussissent sur `main` le 29 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Ghassen Dalleji)* footballeurs 3D à la place des pions (PR #36 : 2 commits de Ghassen588, fusionnée par lui le 26 novembre 2026) : `src/renderer/player-model.mjs`, modifications de `src/renderer/players.mjs` et `src/renderer/point-of-view.mjs` ; empreinte de la coquille indépendante des fins de ligne (`tests/shell-version.mjs`) ; test unitaire `team-meshes`
+
+    * **Prompt ou usage principal :** **à déclarer par Ghassen Dalleji.** Aucune mention d'assistant dans les commits ni dans la description de la PR (case « ATTRIBUTION.md si un assistant d'IA a servi » non cochée).
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Ghassen Dalleji. Les tests de la PR réussissent sur `main` le 29 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Ghassen Dalleji)* personnalisation des joueurs (PR #38 : 3 commits de Ghassen588, fusionnée par lui le 26 novembre 2026) : numéro imprimé dans le dos, coupe, couleur des cheveux et teint (`src/tactics/player-appearance.mjs`, `src/renderer/player-appearance-view.mjs`, `src/ui/player-customization-panel.mjs`) ; modifications de `src/renderer/player-model.mjs`, `src/renderer/players.mjs`, `src/tactics/tactics-board.mjs`, `src/tactics/commands.mjs` ; test unitaire `player-appearance`
+
+    * **Prompt ou usage principal :** **à déclarer par Ghassen Dalleji.** Aucune mention d'assistant dans les commits ni dans la description de la PR (case « ATTRIBUTION.md si un assistant d'IA a servi » non cochée).
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Ghassen Dalleji. La disposition de son bouton sur téléphone a été corrigée ensuite par la PR #39 (entrée plus haut).
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Ghassen Dalleji)* améliorations de la phase 6, première partie (PR #40 : 10 commits de Ghassen588, fusionnée par lui le 28 novembre 2026) : renommer, dupliquer et supprimer une tactique enregistrée ; lien de partage (`src/tactics/tactic-share.mjs`) ; zones surlignées (`src/renderer/zone-layer.mjs`, `src/ui/zone-panel.mjs`) ; tiers, demi-espaces, couloirs et zone 14 (`src/tactics/pitch-zones.mjs`, `src/renderer/pitch-zones-layer.mjs`) ; note de l'entraîneur sur chaque image clé ; coup franc avec mur (`src/scenarios/coup-franc-mur-defense-en-zone.json`) ; mode présentation (`src/ui/presentation-mode.mjs`) ; tests unitaires `tactic-share`, `zones`, `pitch-zones`, `presentation-mode`, `tactic-library`, `sequence`, `scenarios`, parcours `tests/saved-tactics-tests.mjs` et `tests/coach-view-tests.mjs`
+
+    * **Prompt ou usage principal :** **à déclarer par Ghassen Dalleji.** Aucune mention d'assistant dans les commits ni dans la description de la PR.
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Ghassen Dalleji. Les tests de la PR réussissent sur `main` le 29 novembre 2026.
+
+*   **Composant ou Shader concerné :** *(déclaration à confirmer par Ghassen Dalleji)* améliorations de la phase 6, seconde partie (PR #41 : 5 commits de Ghassen588, fusionnée par lui le 28 novembre 2026) : taille du terrain en AR (`src/ar/ar-size.mjs`), rotation du terrain posé (`src/ar/ar-gestures.mjs`, modifications de `src/ar/ar-view.mjs`), page hors ligne du visualiseur (`visualiseur-hors-ligne.html`), rendu suspendu quand l'onglet est masqué (`src/renderer/render-suspension.mjs`), actions du joueur sélectionné sorties de `src/main.mjs` (`src/ui/selected-player-actions.mjs`) ; tests unitaires `ar-size`, `ar-gestures`, `ar-view`, `render-suspension`, `selected-player-actions`, `service-worker-fetch`, parcours `tests/ar-placement-tests.mjs`, `tests/pwa-phase6-tests.mjs` et `tests/selected-player-tests.mjs`
+
+    * **Prompt ou usage principal :** **à déclarer par Ghassen Dalleji.** Aucune mention d'assistant dans les commits ni dans la description de la PR (case « ATTRIBUTION.md si un assistant d'IA a servi » non cochée).
+
+    * **Axe de vérification appliqué par l’étudiant :** à déclarer par Ghassen Dalleji. Sa vérification de rotation AR échouait une fois sur deux (écart de 1,6e-8 m sous une tolérance de 1e-9 m) ; tolérance portée à 1 µm le 29 novembre 2026 (entrée « organisation du dépôt » ci-dessus).
+
+*   **Composant ou Shader concerné :** icônes (`assets/icons/`), bannière et captures (`docs/images/`, dont celles des sprints 2 à 6, et `assets/screenshots/`), figures du rapport (`docs/academic/etat-de-l-art/figures/`)
 
     * **Prompt ou usage principal :** dessin des icônes en SVG d'après la couverture du cahier des charges, captures automatisées de l'application, mise en page de la bannière dans le style de la présentation d'état de l'art
 
@@ -508,7 +581,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
     * **Axe de vérification appliqué par l’étudiant :** critères graphiques issus du cahier des charges collectif ; contrôles visuels consignés par l’assistant : les captures sont prises par script sur l'application réelle ; le motif de l'icône « maskable » tient dans la zone sûre d'Android (un cercle de 80 % de la largeur).
 
-*   **Composant ou Shader concerné :** documentation : `README.md`, `docs/architecture.md`, `docs/sprint-1.md`, `docs/sprint-2.md`, `docs/sprint-3.md`, `docs/sprint-4.md`, `docs/sprint-5.md`, `docs/sprint-6.md`, `docs/recette.md`, `docs/conformite.md`, `docs/rapport-final.md`, `docs/presentation/README.md`, `docs/manuel-utilisateur.md`, `docs/uml.md`, `docs/video-demonstration.md`, `docs/guide-du-code.md`, `docs/etat-de-l-art/README.md`, `src/vendor/three-r187/README.md` et ce fichier
+*   **Composant ou Shader concerné :** documentation : `README.md`, `docs/architecture.md`, `docs/academic/sprint-1.md`, `docs/academic/sprint-2.md`, `docs/academic/sprint-3.md`, `docs/academic/sprint-4.md`, `docs/academic/sprint-5.md`, `docs/academic/sprint-6.md`, `docs/validation/recette.md`, `docs/academic/conformite.md`, `docs/academic/rapport-final.md`, `docs/academic/presentation/README.md`, `docs/guides/manuel-utilisateur.md`, `docs/architecture/uml.md`, `docs/guides/video-demonstration.md`, `docs/guide-du-code.md`, `docs/academic/etat-de-l-art/README.md`, `src/vendor/three-r187/README.md` et ce fichier
 
     * **Prompt ou usage principal :** rédaction en français à partir du code et du cahier des charges. Le README a été refait à la demande de Bilel Khlif, dans le style du rapport et de la présentation d'état de l'art, avec des captures et la synthèse de la veille. Au sprint 3, ses parties « Rendu WebGPU », « La boucle de rendu » et « Application installable » répondent aux demandes de l'enseignant transmises par Bilel Khlif. Ce fichier suit le modèle fourni par l'enseignant.
 
@@ -516,7 +589,7 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 
     * **Axe de vérification appliqué par l’étudiant :** relecture de Bilel Khlif et contrôle documentaire assisté : dimensions, valeurs et résultats de tests repris du code source et des sorties de `npm test` ; renvois aux sections du cahier (§) contrôlés sur le cahier des charges ; ce fichier a été relu en entier par Bilel Khlif le 9 novembre 2026, avant l'ajout du sprint 2.
 
-*   **Composant ou Shader concerné :** état de l'art : rapport LaTeX (`docs/etat-de-l-art/`) et présentation PowerPoint
+*   **Composant ou Shader concerné :** état de l'art : rapport LaTeX (`docs/academic/etat-de-l-art/`) et présentation PowerPoint
 
     * **Prompt ou usage principal :** consigne de Bilel Khlif de lire le cahier des charges et de chercher des projets existants sur la même idée, pour s'appuyer dessus ; recherche web (dépôts, applications, articles, jeux de données) à partir de ce cahier et de la publication LinkedIn qu'il a fournie, puis rédaction du rapport et de la présentation.
 
@@ -551,4 +624,4 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 26 novembre 2026 (mo
 | Espaces de coaching (PR #17) | 369/369 (rapporté) | Demande, revue finale exigée, fusion autorisée |
 | Interface verre et démonstrations réelles (25 novembre) | voir `docs/dossier-evaluation.md` | Consignes et interdits fixés ; fusion conditionnée aux vérifications |
 
-**État de validation matérielle au 17 novembre 2026 :** rendu 3D WebGPU vérifié sur le PC ASUS TUF A15 ; parcours AR WebGPU vérifié en émulation, interaction tactique du sprint 5 et séquence animée du sprint 6 comprises ; AR rendue en WebGPU vérifiée sur un téléphone, le TECNO POVA 6 Pro 5G (essai physique réussi) ; AR sur Galaxy S10e vérifiée uniquement dans le mode de test WebGL. Aucune validation physique des sprints 4, 5 et 6 n’est consignée à cette date : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde restent à mesurer sur téléphone (`docs/recette.md`). Les résultats automatisés ci-dessus proviennent du journal de développement.
+**État de validation matérielle au 17 novembre 2026 :** rendu 3D WebGPU vérifié sur le PC ASUS TUF A15 ; parcours AR WebGPU vérifié en émulation, interaction tactique du sprint 5 et séquence animée du sprint 6 comprises ; AR rendue en WebGPU vérifiée sur un téléphone, le TECNO POVA 6 Pro 5G (essai physique réussi) ; AR sur Galaxy S10e vérifiée uniquement dans le mode de test WebGL. Aucune validation physique des sprints 4, 5 et 6 n’est consignée à cette date : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde restent à mesurer sur téléphone (`docs/validation/recette.md`). Les résultats automatisés ci-dessus proviennent du journal de développement.

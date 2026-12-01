@@ -10,23 +10,24 @@
 <head>
   <meta name="theme-color" content="#0e1311">
   <meta name="color-scheme" content="dark light">
-  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/theme.mjs) -->
+  <!-- Thème choisi dans les réglages, posé avant le premier affichage (src/ui/theme.mjs) -->
   <script>try{var t=localStorage.getItem('football-simulator:theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visualiseur de match – Football Simulator</title>
   <meta name="description" content="Analyse d'une vidéo de match : joueurs suivis, équipes, positions sur un terrain 3D synchronisé.">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="src/visualizer/visualizer.css">
+  <link rel="stylesheet" href="styles/visualizer.css">
 
   <!-- Même carte d'import que l'application AR : three.js r187, build WebGPU, servi depuis la même origine -->
   <script type="importmap">
     {
       "imports": {
-        "three": "./src/vendor/three-r187/build/three.webgpu.js",
-        "three/webgpu": "./src/vendor/three-r187/build/three.webgpu.js",
-        "three/tsl": "./src/vendor/three-r187/build/three.tsl.js",
-        "three/addons/": "./src/vendor/three-r187/examples/jsm/"
+        "three": "./vendor/three-r187-webgpu/three.mjs",
+        "three/webgpu": "./vendor/three-r187-webgpu/three.mjs",
+        "three/tsl": "./vendor/three-r187-webgpu/three.tsl.mjs",
+        "three/addons/controls/OrbitControls.js": "./vendor/three-r187-webgpu/addons/controls/OrbitControls.mjs",
+        "three/addons/": "./vendor/three-r187-webgpu/addons/"
       }
     }
   </script>
@@ -122,7 +123,7 @@
     <section id="demo-gallery-section" class="vz-gallery" aria-labelledby="demo-gallery-title" hidden>
       <div class="vz-gallery__head">
         <h2 id="demo-gallery-title">Matchs de démonstration</h2>
-        <p class="vz-muted">Vidéos réelles sous licence libre analysées sur GPU, et un match synthétique. Les indicateurs de chaque carte viennent des mesures de son analyse.</p>
+        <p class="vz-muted">Le match synthétique et ses annotations sont générés ensemble. Pour analyser une vidéo réelle, utilisez le mode local.</p>
       </div>
       <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
     </section>

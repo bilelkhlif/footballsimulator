@@ -55,7 +55,9 @@ function demoSource(options = {}) {
 
 test('démonstration : catalogue, manifeste au format du suivi, vidéo et affiche relatives', async () => {
   const source = demoSource();
-  const demo = (await source.listAnalyses()).find((item) => item.id === 'match-synthetique');
+  const demos = await source.listAnalyses();
+  assert.deepEqual(demos.map(({ id }) => id), ['match-synthetique']);
+  const [demo] = demos;
   assert.equal(demo.id, 'match-synthetique');
   assert.equal(demo.status, 'done');
   const manifest = await source.getTrackingManifest(demo.id);
@@ -68,11 +70,12 @@ test('démonstration : catalogue, manifeste au format du suivi, vidéo et affich
   assert.equal(source.videoCrossOrigin(), null);
 });
 
-test('démonstration réelle : première entrée, provenance d\'analyse et crédit distinct de la démo synthétique', async () => {
-  const source = demoSource();
+test('catalogue historique : provenance des analyses réelles et crédits distincts de la démo synthétique', async () => {
+  const reviewed = readFileSync(new URL('../fixtures/visualizer/reviewed-demo-catalog.json', import.meta.url));
+  const source = demoSource({ alter: (file, bytes) => file === 'index.json' ? reviewed : bytes });
   const demos = await source.listAnalyses();
   const [demo] = demos;
-  // Ouverte par défaut : la démo dont la calibration a passé le contrôle visuel.
+  // Le catalogue de recette historique garde son ordre et ses verdicts d'origine.
   assert.equal(demo.id, 'samsunspor-altinordu-2023');
   assert.equal(demo.calibrationCheck.verdict, 'approximate');
   assert.equal(demo.category, 'Vue large');

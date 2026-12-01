@@ -1,5 +1,5 @@
 /**
- * Tests de bout en bout des actions du joueur sélectionné (src/selected-player-actions.mjs) :
+ * Tests de bout en bout des actions du joueur sélectionné (src/ui/selected-player-actions.mjs) :
  * « Point de vue » et « Personnaliser le joueur », par de vrais clics, dans Chrome avec WebGPU.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
