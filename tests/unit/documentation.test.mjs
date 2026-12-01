@@ -17,9 +17,11 @@ const ROOT = new URL('../../', import.meta.url);
  * Dossiers contrôlés et fichiers retenus ; src/vendor (bibliothèques tierces) n'en fait pas partie.
  * À la racine : sw.mjs, le Service Worker, et sw.js, son script de migration (docs/architecture/migration-mjs.md).
  * src/ est parcouru avec ses sous-dossiers (ar, renderer, tactics, animation, scenarios, ui, visualizer) :
- * un module rangé dans un nouveau dossier reste contrôlé sans changer cette liste.
+ * un module rangé dans un nouveau dossier reste contrôlé sans changer cette liste. tools/ contient les
+ * recettes de reconstruction et les audits de three.js et d'IWER.
  */
-const SCOPE = [['', /^sw\.m?js$/, false], ['src/', /\.mjs$/, true], ['tests/', /\.mjs$/, false], ['tests/unit/', /\.mjs$/, false]];
+const SCOPE = [['', /^sw\.m?js$/, false], ['src/', /\.mjs$/, true], ['tests/', /\.mjs$/, false], ['tests/unit/', /\.mjs$/, false],
+  ['tools/', /\.mjs$/, true]];
 
 /** Bibliothèques tierces, jamais contrôlées ni modifiées. */
 const VENDOR = 'src/vendor/';
@@ -186,7 +188,8 @@ test('chaque fonction, classe, membre de classe et gestionnaire porte @responsab
   // Le contrôle voit bien les unités du projet (premier niveau, membre de classe, gestionnaire).
   const names = units.map(({ where }) => where.replace(/:\d+ /, ' '));
   for (const expected of ['src/renderer/render-loop.mjs createRenderLoop', 'src/tactics/tactics-board.mjs TacticsBoard.setFormation',
-    "sw.mjs addEventListener('fetch')", 'tests/unit/documentation.test.mjs findUnits']) {
+    "sw.mjs addEventListener('fetch')", 'tests/unit/documentation.test.mjs findUnits',
+    'tools/three-webgpu/audit-pages.mjs auditPages']) {
     assert.ok(names.includes(expected), `unité non trouvée : ${expected}`);
   }
   assert.deepEqual(units.filter((unit) => unit.missing.length > 0)

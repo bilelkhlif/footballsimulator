@@ -8,7 +8,6 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { BOARD_LENGTH, BOARD_THICKNESS, BOARD_WIDTH, SCENE_COLORS } from '../config.mjs';
 import { createWebGpuRenderer } from './webgpu.mjs';
-import { createWebGlTestRenderer, RENDER_MODES } from './webgl-test-mode.mjs';
 
 /**
  * Part de l'écran où le plateau est cadré, en coordonnées normalisées (1 = bord de l'écran) :
@@ -74,23 +73,19 @@ const BOARD_CORNERS = [-1, 1].flatMap((sx) => [-1, 1].flatMap((sz) => [0, -BOARD
 )));
 
 /**
- * Crée le moteur de rendu et insère son canvas dans le conteneur : WebGPU, sauf si l'adresse
- * demande le mode test WebGL (?webgl, src/renderer/webgl-test-mode.mjs), réservé aux tests.
+ * Crée le moteur de rendu WebGPU et insère son canvas dans le conteneur.
  * Le fond transparent (alpha) sert à superposer la scène à la caméra en AR. WebXR est activé
  * avant l'initialisation : pendant une session AR immersive, three.js pilote lui-même la
  * caméra (position du téléphone) et la boucle de rendu (cadence de la session).
  * @param {HTMLElement} container élément qui reçoit le canvas
- * @param {string} renderMode une valeur de RENDER_MODES
- * @returns {Promise<import('three/webgpu').Renderer>}
- * @throws {import('./webgpu.mjs').WebGpuUnavailableError} si WebGPU est absent : aucun repli WebGL
+ * @returns {Promise<import('./webgpu.mjs').WebGpuOnlyRenderer>}
+ * @throws {import('./webgpu.mjs').WebGpuUnavailableError} si WebGPU est absent : aucun repli
  * @responsable Bilel Khlif
  * @date 2026-11-05
- * @role Rendu — choix du moteur (WebGPU, ou mode test WebGL sur demande)
+ * @role Rendu — moteur WebGPU et canvas de la page
  */
-async function createRenderer(container, renderMode) {
-  const renderer = renderMode === RENDER_MODES.WEBGL_TEST
-    ? await createWebGlTestRenderer({ xrEnabled: true })
-    : await createWebGpuRenderer({ xrEnabled: true });
+async function createRenderer(container) {
+  const renderer = await createWebGpuRenderer({ xrEnabled: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
   container.appendChild(renderer.domElement);
@@ -206,16 +201,15 @@ function createControls(camera, canvas) {
  * Tous les éléments du terrain doivent être ajoutés à `pitchGroup` : déplacer
  * ou ancrer ce groupe déplace l'ensemble du terrain (cahier, §3.2).
  * @param {HTMLElement} container élément qui reçoit le canvas
- * @param {{renderMode?: string}} [options] mode de rendu : WebGPU par défaut
- * @returns {Promise<{renderer: import('three/webgpu').Renderer, scene: THREE.Scene,
+ * @returns {Promise<{renderer: import('./webgpu.mjs').WebGpuOnlyRenderer, scene: THREE.Scene,
  *   camera: THREE.PerspectiveCamera, controls: OrbitControls, pitchGroup: THREE.Group,
  *   table: THREE.Mesh, resetView: () => void, resize: () => void, zoomView: (factor: number) => void}>}
  * @responsable Bilel Khlif
  * @date 2026-11-05
  * @role Scène 3D — contexte de rendu de la vue hors AR
  */
-export async function createSceneContext(container, { renderMode = RENDER_MODES.WEBGPU } = {}) {
-  const renderer = await createRenderer(container, renderMode);
+export async function createSceneContext(container) {
+  const renderer = await createRenderer(container);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(SCENE_COLORS.background);
 

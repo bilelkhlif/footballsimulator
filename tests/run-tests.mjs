@@ -1,5 +1,5 @@
 /**
- * Tests de bout en bout des sprints 1 à 4, et du mode test WebGL, exécutés dans Chrome sans interface.
+ * Tests de bout en bout des sprints 1 à 4, exécutés dans Chrome sans interface.
  * Depuis le visualiseur de match, aussi ceux de visualizer.html (tests/visualizer-tests.mjs).
  * Ils rejouent les vérifications consignées dans docs/academic/sprint-1.md, docs/academic/sprint-2.md et
  * docs/academic/sprint-3.md.
@@ -31,10 +31,11 @@ import { runArPlacementTests } from './ar-placement-tests.mjs';
 import { runPwaPhase6Tests } from './pwa-phase6-tests.mjs';
 import { runSelectedPlayerTests } from './selected-player-tests.mjs';
 import { runServiceWorkerMediaTests } from './service-worker-media-tests.mjs';
+import { waitForServiceWorker } from './service-worker-helpers.mjs';
 import { testMatchVisualizer } from './visualizer-tests.mjs';
 import { testVisualizerGpuReset, testVisualizerModes } from './visualizer-modes-tests.mjs';
 import { runVisualizerReviewTests } from './visualizer-review-tests.mjs';
-import { testRealDemo } from './visualizer-real-demo-tests.mjs';
+import { testRealDemo, testPublicSyntheticGallery } from './visualizer-real-demo-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -64,6 +65,43 @@ function recordCanvasContexts() {
 /** Types de contexte WebGL : aucun ne doit apparaître dans l'application. */
 const WEBGL_CONTEXTS = ['webgl', 'webgl2', 'experimental-webgl'];
 
+/**
+ * Script injecté avant la page : refuse WebGL, en notant chaque tentative dans __webGlAttempts.
+ * Un contexte WebGL (canvas de la page ou OffscreenCanvas), une couche XRWebGLLayer ou une liaison
+ * XRWebGLBinding lèvent une erreur, même si un module remplace ces classes après le chargement.
+ * @responsable Bilel Khlif
+ * @date 2026-11-30
+ * @role Tests de bout en bout — outillage (conformité WebGPU uniquement)
+ */
+function forbidWebGl() {
+  const attempts = window.__webGlAttempts = [];
+  for (const Canvas of [window.HTMLCanvasElement, window.OffscreenCanvas]) {
+    if (!Canvas) continue;
+    const getContext = Canvas.prototype.getContext;
+    Canvas.prototype.getContext = function guardedGetContext(type, ...rest) {
+      if (/^(webgl2?|experimental-webgl)$/i.test(type)) {
+        attempts.push(`${Canvas.name}.getContext(${type})`);
+        throw new Error(`Contexte interdit : ${type}`);
+      }
+      return getContext.call(this, type, ...rest);
+    };
+  }
+  for (const name of ['XRWebGLLayer', 'XRWebGLBinding']) {
+    const guard = (Class) => (typeof Class === 'function' ? new Proxy(Class, {
+      construct() {
+        attempts.push(`new ${name}`);
+        throw new Error(`Construction interdite : ${name}`);
+      },
+    }) : Class);
+    let current = guard(window[name]);
+    Object.defineProperty(window, name, {
+      configurable: true,
+      get: () => current,
+      set: (Class) => { current = guard(Class); },
+    });
+  }
+}
+
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
 const MOBILE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 
@@ -82,19 +120,6 @@ const results = [];
 function record(name, status, detail = '') {
   results.push({ name, status, detail });
   if (process.env.TEST_PROGRESS) console.log(`${status} ${name}${detail ? ` : ${detail}` : ''}`);
-}
-
-/**
- * Attend une promesse au plus `ms` millisecondes.
- * @param {Promise<any>} promise
- * @param {number} ms
- * @returns {Promise<any>}
- * @responsable Bilel Khlif
- * @date 2026-11-09
- * @role Tests de bout en bout — outillage
- */
-function withTimeout(promise, ms) {
-  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(`délai de ${ms} ms dépassé`)), ms))]);
 }
 
 /**
@@ -132,9 +157,7 @@ async function openApp(context, url, { onboarding = false } = {}) {
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('response', (response) => { if (response.status() >= 400) errors.push(`HTTP ${response.status()} ${response.url()}`); });
   await page.goto(url, { waitUntil: 'load' });
-  // L'émulation télécharge IWER depuis son CDN : ce délai externe ne mesure pas le démarrage local.
-  const startupTimeout = new URL(url).searchParams.has('iwer') ? 60000 : 20000;
-  await page.waitForSelector('body.is-ready', { timeout: startupTimeout });
+  await page.waitForSelector('body.is-ready', { timeout: 20000 });
   return { page, errors };
 }
 
@@ -227,14 +250,14 @@ async function testWebGpuRendering(browser, url) {
       const badge = document.getElementById('gpu-status');
       return {
         backend: app.renderer.backend.isWebGPUBackend === true,
-        fallback: app.renderer._getFallback,
+        fallback: '_getFallback' in app.renderer,
         engine: app.renderer.domElement.dataset.engine,
         contexts: [...new Set(window.__canvasContexts)],
         badge: `${badge.dataset.state} (${badge.dataset.adapter})`,
       };
     });
     const noWebGl = !state.contexts.some((type) => WEBGL_CONTEXTS.includes(type));
-    const ok = state.backend && state.fallback === null && state.engine === 'three.js r187 webgpu'
+    const ok = state.backend && !state.fallback && state.engine === 'three.js r187 webgpu'
       && state.contexts.includes('webgpu') && noWebGl && state.badge.startsWith('webgpu');
     record(name, ok ? 'ok' : 'échec', `${state.engine}, contextes : ${state.contexts.join(', ')}, badge : ${state.badge}`);
   } catch (error) {
@@ -246,15 +269,15 @@ async function testWebGpuRendering(browser, url) {
 
 /**
  * Simule un navigateur sans WebGPU : l'application doit afficher un message explicite, sans
- * créer de contexte WebGL de secours.
+ * créer de contexte WebGL de secours, même si l'adresse contient l'ancien paramètre ?webgl.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
+ * @param {string} name nom de la vérification dans le bilan
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Tests de bout en bout — rendu WebGPU (navigateur sans WebGPU)
  */
-async function testWithoutWebGpu(browser, url) {
-  const name = 'Sans WebGPU : message explicite, aucun repli WebGL';
+async function testWithoutWebGpu(browser, url, name) {
   const context = await browser.newContext(DESKTOP);
   try {
     await context.addInitScript(recordCanvasContexts);
@@ -286,40 +309,60 @@ async function testWithoutWebGpu(browser, url) {
 }
 
 /**
- * Vérifie le mode test WebGL : avec ?webgl seulement, la scène tourne sur le backend WebGL 2 de
- * three.js, et le badge l'annonce comme un mode test. Ce n'est pas un repli : sans ce paramètre,
- * l'application est en WebGPU (testWebGpuRendering), et sans WebGPU elle s'arrête (testWithoutWebGpu).
+ * Vérifie que l'ancien paramètre ?webgl n'a plus aucun effet : la vue 3D, puis l'AR émulée (?iwer),
+ * sont rendues en WebGPU, sans tentative de contexte WebGL ni de couche XRWebGLLayer, et l'interface
+ * n'annonce pas d'autre rendu.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
  * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Tests de bout en bout — mode test WebGL
+ * @date 2026-11-30
+ * @role Tests de bout en bout — conformité WebGPU uniquement (paramètre ?webgl)
  */
-async function testWebGlTestMode(browser, url) {
-  const name = 'Mode test WebGL, seulement avec ?webgl : badge « mode test »';
-  const context = await browser.newContext(DESKTOP);
-  try {
-    await context.addInitScript(recordCanvasContexts);
-    const { page } = await openApp(context, `${url}?webgl&debug`);
-    await page.waitForTimeout(500);
-    const state = await page.evaluate(() => {
-      const app = window.__footballSimulator;
-      const badge = document.getElementById('gpu-status');
-      return {
-        mode: app.renderMode,
-        webgl: app.renderer.backend.isWebGLBackend === true,
-        fallback: app.renderer._getFallback,
-        badge: `${badge.dataset.state} « ${badge.textContent} »`,
-        contexts: [...new Set(window.__canvasContexts)],
-      };
-    });
-    const ok = state.mode === 'webgl-test' && state.webgl && state.fallback === null
-      && state.badge === 'webgl-test « Rendu WebGL (mode test) »' && state.contexts.includes('webgl2') && !state.contexts.includes('webgpu');
-    record(name, ok ? 'ok' : 'échec', `${state.badge}, contextes : ${state.contexts.join(', ')}`);
-  } catch (error) {
-    record(name, 'échec', error.message);
-  } finally {
-    await context.close();
+async function testWebGlParameterIgnored(browser, url) {
+  const views = [
+    ['Paramètre ?webgl sans effet : vue 3D en WebGPU, aucune tentative WebGL', '?webgl&debug', false],
+    ['Paramètre ?webgl sans effet : AR émulée en WebGPU, aucune tentative WebGL', '?webgl&iwer&debug', true],
+  ];
+  for (const [name, search, ar] of views) {
+    const context = await browser.newContext(DESKTOP);
+    try {
+      await context.addInitScript(recordCanvasContexts);
+      await context.addInitScript(forbidWebGl);
+      const { page, errors } = await openApp(context, `${url}${search}`);
+      if (ar) {
+        await page.waitForFunction(() => document.getElementById('xr-status')?.dataset.state === 'emulated', null, { timeout: 30000 });
+        await clickUi(page, '#enter-ar');
+        await page.waitForFunction(() => Boolean(window.__footballSimulator.placement?.state), null, { timeout: 15000 });
+      }
+      await page.waitForTimeout(500);
+      const state = await page.evaluate(() => {
+        const app = window.__footballSimulator;
+        const badge = document.getElementById('gpu-status');
+        const session = app.renderer.xr.getSession();
+        return {
+          backend: app.renderer.backend.isWebGPUBackend === true,
+          fallback: '_getFallback' in app.renderer,
+          badge: `${badge.dataset.state} « ${badge.textContent} »`,
+          otherMode: 'renderMode' in app || /webgl/i.test(`${document.body.innerText} ${badge.title}`),
+          contexts: [...new Set(window.__canvasContexts)],
+          attempts: window.__webGlAttempts,
+          session: session && {
+            webgpu: session.enabledFeatures.includes('webgpu') && session.enabledFeatures.includes('local-floor'),
+            layers: session.renderState.layers?.length ?? 0,
+            baseLayer: Boolean(session.renderState.baseLayer),
+          },
+        };
+      });
+      const sessionOk = ar ? state.session?.webgpu && state.session.layers === 1 && !state.session.baseLayer : state.session === null;
+      const ok = state.backend && !state.fallback && state.badge === 'webgpu « Rendu WebGPU »' && !state.otherMode
+        && state.contexts.includes('webgpu') && !state.contexts.some((type) => WEBGL_CONTEXTS.includes(type))
+        && state.attempts.length === 0 && sessionOk && errors.length === 0;
+      record(name, ok ? 'ok' : 'échec', `${state.badge}, contextes : ${state.contexts.join(', ')}, tentatives WebGL : ${state.attempts.join(', ') || 'aucune'}${ar ? `, couches de projection : ${state.session?.layers}` : ''}${errors.length ? `, erreurs : ${errors[0]}` : ''}`);
+    } catch (error) {
+      record(name, 'échec', error.message.split('\n')[0]);
+    } finally {
+      await context.close();
+    }
   }
 }
 
@@ -930,8 +973,8 @@ async function testPwa(browser, url, label) {
     const state = await page.evaluate(() => document.getElementById('xr-status').dataset.state);
     record(`Badge d'état de l'AR renseigné (${label})`, ['supported', 'unsupported'].includes(state) ? 'ok' : 'échec', `état : ${state}`);
 
-    const active = await withTimeout(page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).active)), 15000).catch(() => false);
-    record(`Service Worker actif (${label})`, active ? 'ok' : 'échec');
+    const failure = await waitForServiceWorker(page).then(() => null, (error) => error.message);
+    record(`Service Worker actif (${label})`, failure === null ? 'ok' : 'échec', failure ?? '');
 
     // Deuxième chargement : la page est désormais contrôlée par le Service Worker.
     await page.reload({ waitUntil: 'load' });
@@ -968,7 +1011,7 @@ async function testSlowNetwork(browser, server) {
   const context = await browser.newContext(MOBILE);
   try {
     const { page } = await openApp(context, server.url);
-    await withTimeout(page.evaluate(async () => Boolean((await navigator.serviceWorker.ready).active)), 15000);
+    await waitForServiceWorker(page);
     // Deuxième chargement : la page est désormais contrôlée par le Service Worker.
     await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('body.is-ready', { timeout: 20000 });
@@ -991,7 +1034,6 @@ async function testSlowNetwork(browser, server) {
 /**
  * Vérifie l'émulateur IWER : avec ?iwer, une session immersive-ar s'ouvre avec local-floor, et
  * la fonctionnalité webgpu qu'exige le rendu WebGPU (sprint 3).
- * Le test est ignoré si le CDN de l'émulateur est injoignable (pas de réseau).
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
  * @responsable Bilel Khlif
@@ -1006,7 +1048,7 @@ async function testEmulator(browser, url) {
     await page.waitForFunction(() => document.getElementById('xr-status')?.dataset.state !== 'checking', null, { timeout: 30000 });
     const state = await page.evaluate(() => document.getElementById('xr-status').dataset.state);
     if (state !== 'emulated') {
-      record(name, 'ignoré', `état : ${state} (réseau indisponible ?)`);
+      record(name, 'échec', `état : ${state}`);
       return;
     }
     // requestSession exige une action de l'utilisateur : un clic sur un bouton de test la fournit.
@@ -1045,27 +1087,25 @@ async function testEmulator(browser, url) {
  * session rendue en WebGPU, réticule sur la table virtuelle, toucher pour poser le terrain, ancre,
  * déplacement du terrain, regard hors de la table, contrôles d'orbite en pause, sorties, et
  * messages d'échec (liaison WebXR/WebGPU absente, caméra refusée).
- * Les objets internes sont lus grâce au paramètre ?debug. Le parcours est ignoré si le CDN de
- * l'émulateur est injoignable ; une étape en échec fait ignorer les suivantes.
- * Le même parcours est rejoué en mode test WebGL (?webgl), la voie des téléphones dont le
- * navigateur bloque WebGPU, sauf l'étape propre à la liaison WebXR/WebGPU.
+ * Les objets internes sont lus grâce au paramètre ?debug ; une étape en échec fait ignorer les suivantes.
+ * Tout le parcours se fait avec WebGL interdit (forbidWebGl) : aucune tentative n'est admise.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
- * @param {{webglTest?: boolean}} [options] webglTest : parcours en mode test WebGL
  * @responsable Bilel Khlif
  * @date 2026-11-10
  * @role Tests de bout en bout — parcours AR complet
  */
-async function testArSession(browser, url, { webglTest = false } = {}) {
-  /** Nom d'une étape du parcours dans le bilan, précédé du mode testé. */
-  const label = (step) => `${webglTest ? 'Mode test WebGL, AR avec IWER' : 'Session AR avec IWER'} : ${step}`;
+async function testArSession(browser, url) {
+  /** Nom d'une étape du parcours dans le bilan. */
+  const label = (step) => `Session AR avec IWER : ${step}`;
   const context = await browser.newContext(DESKTOP);
   try {
     await context.addInitScript(installAimTools);
-    const { page, errors } = await openApp(context, `${url}?iwer&debug${webglTest ? '&webgl' : ''}`);
+    await context.addInitScript(forbidWebGl);
+    const { page, errors } = await openApp(context, `${url}?iwer&debug`);
     await page.waitForFunction(() => document.getElementById('xr-status')?.dataset.state !== 'checking', null, { timeout: 30000 });
     if (await page.evaluate(() => document.getElementById('xr-status').dataset.state) !== 'emulated') {
-      record(label('parcours complet'), 'ignoré', 'émulateur indisponible (réseau ?)');
+      record(label('parcours complet'), 'échec', 'émulateur indisponible');
       return;
     }
     const table = await page.evaluate(async () => (await import(new URL('src/ar/dev-xr-emulation.mjs', document.baseURI).href)).VIRTUAL_TABLE);
@@ -1170,7 +1210,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
       .map((key) => `${key} : ${JSON.stringify(initialView[key])} → ${JSON.stringify(view[key])}`).join(' ; ');
 
     const steps = [
-      [webglTest ? 'entrée par « Entrer en AR », session rendue par une couche WebGL' : 'entrée par « Entrer en AR », session rendue en WebGPU', async () => {
+      ['entrée par « Entrer en AR », session rendue en WebGPU', async () => {
         await enterAr();
         const state = await page.evaluate(() => {
           const app = window.__footballSimulator;
@@ -1179,8 +1219,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
           return {
             presenting: app.renderer.xr.isPresenting,
             webgpu: session.enabledFeatures.includes('webgpu') && app.renderer.backend.isWebGPUBackend,
-            webgl: !session.enabledFeatures.includes('webgpu') && app.renderer.backend.isWebGLBackend === true,
-            layers: session.renderState.layers.length,
+            layers: session.renderState.layers?.length ?? 0,
             baseLayer: Boolean(session.renderState.baseLayer),
             space: Boolean(app.renderer.xr.getReferenceSpace()),
             tableHidden: !app.table.visible,
@@ -1188,12 +1227,9 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
             buttons: visible('exit-ar') && !visible('enter-ar') && !visible('reset-view'),
           };
         });
-        const rendering = webglTest ? state.webgl && state.baseLayer : state.webgpu && state.layers === 1;
+        const rendering = state.webgpu && state.layers === 1 && !state.baseLayer;
         const ok = state.presenting && rendering && state.space && state.tableHidden && state.transparent && state.buttons;
-        const detail = webglTest
-          ? `WebGL : ${state.webgl}, couche XRWebGLLayer : ${state.baseLayer}`
-          : `WebGPU : ${state.webgpu}, couches de projection : ${state.layers}`;
-        return [ok, `${detail}, table masquée : ${state.tableHidden}, fond transparent : ${state.transparent}`];
+        return [ok, `WebGPU : ${state.webgpu}, couches de projection : ${state.layers}, couche de base : ${state.baseLayer}, table masquée : ${state.tableHidden}, fond transparent : ${state.transparent}`];
       }],
       ['réticule sur la table détectée', async () => {
         await waitForPlacementState('surface');
@@ -1326,7 +1362,7 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
         return [ok, `select reçus après un toucher sur la barre : ${blocked} ; après un toucher sur le gazon : 1`];
       }],
       // Sprint 6 : séquence animée (BF9) sur le terrain ancré.
-      ['espaces de travail et DOM Overlay : navigation sans déplacement ni sélection accidentelle', async () => verifyArWorkspaces(page, { capture: !webglTest && Boolean(process.env.WORKSPACE_CAPTURE_AR) })],
+      ['espaces de travail et DOM Overlay : navigation sans déplacement ni sélection accidentelle', async () => verifyArWorkspaces(page, { capture: Boolean(process.env.WORKSPACE_CAPTURE_AR) })],
       ['séquence animée en AR sur le terrain tourné : lecture dans le repère du terrain, terrain toujours ancré', async () => {
         const toggleVisible = await page.evaluate(() => !document.getElementById('sequence-toggle').hidden);
         const { start, to } = await page.evaluate(async () => {
@@ -1480,10 +1516,8 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
       }],
     ];
 
-    // La liaison WebXR/WebGPU ne concerne pas le mode test WebGL.
-    const modeSteps = webglTest ? steps.filter(([step]) => !step.startsWith('sans liaison WebXR/WebGPU')) : steps;
     let blocked = false;
-    for (const [step, run] of modeSteps) {
+    for (const [step, run] of steps) {
       if (blocked) {
         record(label(step), 'ignoré', 'étape précédente en échec');
         continue;
@@ -1497,7 +1531,9 @@ async function testArSession(browser, url, { webglTest = false } = {}) {
         blocked = true;
       }
     }
-    record(label(webglTest ? 'aucune erreur dans la console' : 'aucune erreur dans la console (WebGPU compris)'), errors.length ? 'échec' : 'ok', errors.slice(0, 3).join(' | '));
+    const attempts = await page.evaluate(() => window.__webGlAttempts);
+    record(label('aucun contexte WebGL ni couche XRWebGLLayer de tout le parcours'), attempts.length ? 'échec' : 'ok', `tentatives : ${attempts.join(', ') || 'aucune'}`);
+    record(label('aucune erreur dans la console (WebGPU compris)'), errors.length ? 'échec' : 'ok', errors.slice(0, 3).join(' | '));
   } catch (error) {
     record(label('parcours complet'), 'échec', error.message);
   } finally {
@@ -2268,8 +2304,8 @@ async function testResponsivePanels(browser, url) {
 }
 
 /**
- * Modules .mjs dans la vraie page : chaque script de l'application est un .mjs servi en
- * text/javascript ; les seuls .js chargés sont ceux de three.js (src/vendor).
+ * Modules .mjs dans la vraie page : les scripts de l'application et de three.js se chargent
+ * depuis l'origine en text/javascript.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
  * @responsable Bilel Khlif
@@ -2277,7 +2313,7 @@ async function testResponsivePanels(browser, url) {
  * @role Tests de bout en bout — migration .mjs
  */
 async function testModuleLoading(browser, url) {
-  const name = 'Modules .mjs : chaque script de l\'application est un .mjs en text/javascript ; seuls ceux de three.js restent en .js';
+  const name = 'Modules .mjs : application et distribution Three.js locale servies en text/javascript';
   const context = await browser.newContext(DESKTOP);
   try {
     const scripts = [];
@@ -2288,11 +2324,14 @@ async function testModuleLoading(browser, url) {
       }
     });
     const { errors } = await openApp(context, url);
-    const firstParty = scripts.filter(({ pathname }) => !pathname.includes('/src/vendor/'));
+    const vendor = scripts.filter(({ pathname }) => pathname.includes('/vendor/three-r187-webgpu/'));
+    const firstParty = scripts.filter(({ pathname }) => !pathname.includes('/vendor/'));
     const wrongType = scripts.filter(({ type }) => !type.startsWith('text/javascript'));
-    const notMjs = firstParty.filter(({ pathname }) => !pathname.endsWith('.mjs'));
-    const ok = firstParty.length >= 38 && notMjs.length === 0 && wrongType.length === 0 && errors.length === 0;
-    record(name, ok ? 'ok' : 'échec', `${firstParty.length} modules .mjs, ${scripts.length - firstParty.length} fichiers de three.js ; hors .mjs : ${notMjs.map(({ pathname }) => pathname).join(', ') || 'aucun'}`);
+    const notMjs = scripts.filter(({ pathname }) => !pathname.endsWith('.mjs'));
+    const oldVendor = scripts.filter(({ pathname }) => pathname.includes('/src/vendor/three-r187/'));
+    const ok = firstParty.length >= 38 && vendor.length >= 5 && oldVendor.length === 0 &&
+      notMjs.length === 0 && wrongType.length === 0 && errors.length === 0;
+    record(name, ok ? 'ok' : 'échec', `${firstParty.length} modules .mjs, ${vendor.length} fichiers de three.js ; hors .mjs : ${notMjs.map(({ pathname }) => pathname).join(', ') || 'aucun'}`);
   } catch (error) {
     record(name, 'échec', error.message.split('\n')[0]);
   } finally {
@@ -2432,16 +2471,25 @@ async function main() {
     await runSafeAreaReviewTests(browser, root.url, record);
     await testDiagnostics(browser, root.url);
     await testSequencePlayback(browser, root.url);
-    await testMatchVisualizer(browser, root.url, record, recordCanvasContexts);
-    await testVisualizerModes(browser, { root: root.url, subPath: subPath.url }, record);
-    await runVisualizerReviewTests(browser, root.url, record);
-    await testRealDemo(browser, { root: root.url, subPath: subPath.url }, record);
+    // L'ancien catalogue des extraits réels reste une fixture. Les Pages ne publient que la démonstration synthétique.
+    const demoCatalog = await readFile(new URL('./fixtures/visualizer/reviewed-demo-catalog.json', import.meta.url));
+    for (const server of [root, subPath]) server.setOverride('demo/index.json', demoCatalog);
+    try {
+      await testMatchVisualizer(browser, root.url, record, recordCanvasContexts);
+      await testVisualizerModes(browser, { root: root.url, subPath: subPath.url }, record);
+      await runVisualizerReviewTests(browser, root.url, record);
+      await testRealDemo(browser, { root: root.url, subPath: subPath.url }, record);
+    } finally {
+      for (const server of [root, subPath]) server.setOverride('demo/index.json', null);
+    }
+    await testPublicSyntheticGallery(browser, slow.url, record);
     await testVisualizerGpuReset(() => chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS }), root.url, record);
     await testShellVersioning(browser);
     await testServiceWorkerMigration(browser);
     await testWebGpuRendering(browser, root.url);
-    await testWithoutWebGpu(browser, root.url);
-    await testWebGlTestMode(browser, root.url);
+    await testWithoutWebGpu(browser, root.url, 'Sans WebGPU : message explicite, aucun repli WebGL');
+    await testWithoutWebGpu(browser, `${root.url}?webgl`, 'Sans WebGPU, avec ?webgl : même message, aucun rendu de remplacement');
+    await testWebGlParameterIgnored(browser, root.url);
     await testManifest(browser, root.url);
     await testPwa(browser, root.url, 'racine');
     await testLoading(browser, subPath.url, 'sous-chemin, comme GitHub Pages', DESKTOP);
@@ -2451,7 +2499,6 @@ async function main() {
     await testSlowNetwork(browser, slow);
     await testEmulator(browser, root.url);
     await testArSession(browser, root.url);
-    await testArSession(browser, root.url, { webglTest: true });
     await runArPlacementTests(browser, root.url, record);
     await runCoachingWorkflowTests(browser, root.url, record);
   } finally {

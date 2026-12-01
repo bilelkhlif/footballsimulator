@@ -1,6 +1,6 @@
 # Architecture
 
-Football Simulator s'exécute entièrement dans le navigateur : des fichiers statiques servis en HTTPS par GitHub Pages, sans serveur applicatif ni étape de compilation.
+Le tableau tactique et la démonstration synthétique du visualiseur s'exécutent dans le navigateur à partir du paquet statique. Celui-ci contient les modules WebGPU déjà compilés et se sert depuis une origine sûre.
 
 ## Vue d'ensemble
 
@@ -30,7 +30,7 @@ flowchart TB
   end
   subgraph Vis["Visualiseur de match — visualizer.html (extension IA)"]
     vmain["src/visualizer/<br/>vidéo + terrain 3D synchronisés"]
-    demo["demo/<br/>analyses publiées"]
+    demo["demo/<br/>galerie synthétique"]
     vmain --> demo
   end
   subgraph Py["Serveur d'analyse local (optionnel)"]
@@ -38,8 +38,8 @@ flowchart TB
   end
   main --> pwa
   vmain -- "API HTTP sur 127.0.0.1" --> srv
-  srv -- "export statique" --> demo
-  vendor["src/vendor/three-r187<br/>(tiers, MIT)"]
+  srv -- "export statique" --> localExport["Export d'analyse local"]
+  vendor["vendor/three-r187-webgpu<br/>(MIT et ISC)"]
   renderer --> vendor
   vmain --> vendor
   tests["tests/ (Node.js et Chrome)<br/>analysis/tests/ (Python)"] -. vérifient .-> App & Vis & Py
@@ -97,7 +97,6 @@ Le rendu passe par **WebGPU**, avec three.js r187, **sans repli WebGL** : sans W
 | `src/ui/workspace-controller.mjs` | Espace actif, panneau ouvert, disponibilité avant la pose AR ; aucune donnée tactique | Observer (sujet) |
 | `src/ui/workspace-navigation.mjs` | Rail, panneaux persistants, focus, Retour navigateur, résumés de sélection / positions, états AR et PWA | Observer |
 | `src/renderer/webgpu.mjs` | Moteur de rendu WebGPU sans repli WebGL (`WebGpuOnlyRenderer`), causes d'échec | |
-| `src/renderer/webgl-test-mode.mjs` | Mode test WebGL, seulement avec `?webgl` dans l'adresse : réservé aux tests, ce n'est pas un repli | |
 | `src/renderer/scene.mjs` | Moteur de rendu, caméra, lumières, contrôles d'orbite, groupe racine `pitchGroup` | |
 | `src/renderer/pitch.mjs` | Plateau, gazon texturé (lignes tracées sur un canvas), buts | |
 | `src/tactics/formations.mjs` | Une classe par formation (4-4-2, 4-3-3, 3-5-2, 4-2-3-1, 4-1-4-1, 3-4-3, 5-3-2, 4-4-2 losange), qui calcule les 11 positions et leur poste normalisé, dans trois phases : base, en possession (le 4-3-3 devient un 2-3-5) et hors possession (4-5-1) | Strategy |

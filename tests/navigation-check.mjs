@@ -50,7 +50,7 @@ export const FROZEN = new Set(['incremental_pipeline', 'pipeline', 'tracking', '
   .map((name) => `analysis/football_analysis/${name}.py`));
 
 /** Fichiers jamais contrôlés : bibliothèques tierces, données, revues archivées. */
-const IGNORED = [/^src\/vendor\//, /^demo\/matches\//, /^tests\/fixtures\//, /^LICENSES\//, /^docs\/archives\//,
+const IGNORED = [/^src\/vendor\//, /^vendor\/three-r187-webgpu\/.*\.mjs$/, /^demo\/matches\//, /^tests\/fixtures\//, /^LICENSES\//, /^docs\/archives\//,
   /^analysis\/data\//, /^docs\/academic\/etat-de-l-art\/.*\.(tex|bib)$/];
 
 /** Fichiers texte lus. */

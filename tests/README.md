@@ -19,6 +19,17 @@ Contrôles du dépôt, lancés par les tests unitaires et par la CI ([`tests.yml
 | Empreinte de la coquille hors ligne (`SHELL_VERSION` de `sw.mjs`) | [`shell-version.mjs`](shell-version.mjs) |
 | Site publié : contenu et droits des vidéos | [`prepare-pages.mjs`](prepare-pages.mjs) et [`unit/pages-package.test.mjs`](unit/pages-package.test.mjs) |
 | Modules `.mjs` et imports relatifs | [`unit/migration-mjs.test.mjs`](unit/migration-mjs.test.mjs) |
+| WebGPU uniquement : aucun chemin WebGL dans le code de l'équipe, seules distributions WebGPU dans le dépôt | [`unit/webgpu-only.test.mjs`](unit/webgpu-only.test.mjs) |
+
+Contrôles du site préparé, lancés à la main sur un PC avec GPU (`node tests/prepare-pages.mjs _site` d'abord) :
+
+| Contrôle | Commande |
+| --- | --- |
+| Audit strict du JavaScript livré, des cartes d'import, des empreintes et de la coquille | `node tools/three-webgpu/audit-pages.mjs _site` |
+| Rendu WebGPU, visualiseur, cinq sessions AR, aucune requête externe | `node tests/three-webgpu-distribution.mjs _site` ([fichier](three-webgpu-distribution.mjs)) |
+| Installation neuve, mise à jour depuis les versions précédentes, IWER hors ligne | `node tests/pages-webgpu-upgrade.mjs _site` ([fichier](pages-webgpu-upgrade.mjs)) |
+| Preuve GPU de l'AR émulée | `node tests/iwer-webgpu-poc.mjs _site` ([fichier](iwer-webgpu-poc.mjs)) |
+
 
 **Ce que les tests ne remplacent pas.** L'AR des vérifications dans Chrome est émulée (IWER) : elle ne
 mesure ni une vraie caméra, ni le suivi d'un téléphone, ni le confort des gestes. Les essais sur
@@ -26,7 +37,7 @@ téléphone suivent le protocole de la [recette](../docs/validation/recette.md) 
 Les vérifications dans Chrome exigent un GPU compatible WebGPU : elles se lancent sur un PC, pas dans la
 CI de GitHub, qui n'a pas de GPU.
 
-Outils : [`serve.mjs`](serve.mjs) (serveur statique des tests), [`workspace-test-helpers.mjs`](workspace-test-helpers.mjs)
+Outils : [`serve.mjs`](serve.mjs) (serveur statique des tests), [`service-worker-helpers.mjs`](service-worker-helpers.mjs) (attente bornée du Service Worker), [`workspace-test-helpers.mjs`](workspace-test-helpers.mjs)
 (visée et touchers), [`benchmark.mjs`](benchmark.mjs) (mesures de rendu), [`capture-workspaces.mjs`](capture-workspaces.mjs)
 (captures de la documentation), [`visualizer-local-ai.mjs`](visualizer-local-ai.mjs) (parcours réel du serveur
 d'analyse sur GPU, lancé à la main).

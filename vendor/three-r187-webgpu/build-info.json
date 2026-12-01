@@ -1,0 +1,109 @@
+{
+  "upstream": {
+    "version": "0.187.0",
+    "revision": "7e89746a687bb88271253698fa108b1dd59825d0",
+    "archiveUrl": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+    "archiveSha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+    "licenseSha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+  },
+  "bundledLibraries": {
+    "earcut": {
+      "version": "3.0.2",
+      "license": "ISC",
+      "licenseSha256": "324139c19d87af03fda38afea1590e00ca354c4159bdb2ae9e9cec070cfa46a8"
+    }
+  },
+  "tooling": {
+    "esbuild": "0.25.12",
+    "acorn": "8.15.0"
+  },
+  "upstreamModules": 565,
+  "dependencyEdges": 2673,
+  "graphSha256": "1c6a6abc9b3714e0e911e8a428be75a69f3053b0c0cc1587d72b8adec5456a09",
+  "canvasContextCalls": {
+    "2d": 2,
+    "webgpu": 1
+  },
+  "requiredExports": {
+    "three": [
+      "BoxGeometry",
+      "BufferAttribute",
+      "BufferGeometry",
+      "CanvasTexture",
+      "CircleGeometry",
+      "Color",
+      "CylinderGeometry",
+      "DirectionalLight",
+      "DoubleSide",
+      "DynamicDrawUsage",
+      "Euler",
+      "Float32BufferAttribute",
+      "Group",
+      "HemisphereLight",
+      "InstancedMesh",
+      "LineBasicMaterial",
+      "LineSegments",
+      "MathUtils",
+      "Matrix4",
+      "Mesh",
+      "MeshBasicMaterial",
+      "MeshStandardMaterial",
+      "Object3D",
+      "PerspectiveCamera",
+      "Plane",
+      "PlaneGeometry",
+      "Quaternion",
+      "Raycaster",
+      "RingGeometry",
+      "SRGBColorSpace",
+      "Scene",
+      "Shape",
+      "ShapeGeometry",
+      "SphereGeometry",
+      "Sprite",
+      "SpriteMaterial",
+      "TOUCH",
+      "Vector2",
+      "Vector3"
+    ],
+    "three/webgpu": [
+      "DoubleSide",
+      "Mesh",
+      "MeshBasicNodeMaterial",
+      "Renderer",
+      "RingGeometry",
+      "StandardNodeLibrary",
+      "WebGPUBackend"
+    ],
+    "three/tsl": [
+      "color",
+      "oscSine",
+      "time"
+    ],
+    "three/addons/controls/OrbitControls.js": [
+      "OrbitControls"
+    ]
+  },
+  "artifacts": {
+    "addons/controls/OrbitControls.mjs": {
+      "bytes": 32613,
+      "sha256": "9a74599f3c2a1843c6ec05aad9e19cd199456b76a3033b6bdd68daf46e78dfd3"
+    },
+    "chunks/chunk-5XHTZJXH.mjs": {
+      "bytes": 1105142,
+      "sha256": "f8101efef8d25b49824816cabab80c8ad8c061baeb9d254ab9bdc83e32c96434"
+    },
+    "chunks/chunk-FZD4BL3S.mjs": {
+      "bytes": 774268,
+      "sha256": "d6abce3d15c16c0be78aab05f6652cf45247f2830a1ec8db1c2187f625928aef"
+    },
+    "three.mjs": {
+      "bytes": 942585,
+      "sha256": "89e67462a3dcfb3c112c218f79151816ec5afc856050af87617511cd48209e35"
+    },
+    "three.tsl.mjs": {
+      "bytes": 23218,
+      "sha256": "6534f242be661822a6b7a8d95f3c0617b8017e78e9e3cbfded87cde07723a56c"
+    }
+  }
+}

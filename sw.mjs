@@ -16,8 +16,8 @@
  * affiche « Nouvelle version installée ». Un test unitaire vérifie que SHELL_VERSION correspond au
  * contenu, et qu'aucun fichier chargé par l'application ne manque à APP_SHELL.
  *
- * Les autres requêtes de la même origine (module de l'émulateur, autres pages du dépôt) passent
- * par le réseau d'abord, avec repli sur le cache ; le CDN de l'émulateur IWER est ignoré.
+ * Les autres requêtes de la même origine (dont les autres pages du dépôt) passent
+ * par le réseau d'abord, avec repli sur le cache.
  * Les requêtes Range restent au navigateur : une réponse complète du cache ne remplace jamais
  * une plage d'octets. Les réponses partielles 206 ne sont pas stockées. Hors coquille, une panne
  * du cache ne doit pas empêcher la transmission d'une réponse réseau valide.
@@ -31,7 +31,7 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 /** Empreinte du contenu de la coquille, écrite par « npm run shell-version » (tests/shell-version.mjs). */
-const SHELL_VERSION = 'b5ed9a55498217b6';
+const SHELL_VERSION = 'ceb9199a2c482994';
 const CACHE_PREFIX = 'football-simulator-';
 const CACHE_NAME = `${CACHE_PREFIX}${SHELL_VERSION}`;
 
@@ -59,6 +59,8 @@ const APP_SHELL = [
   './src/renderer/ball.mjs',
   './src/ar/xr-support.mjs',
   './src/ar/dev-emulator.mjs',
+  './src/ar/dev-xr-emulation.mjs',
+  './src/vendor/iwer-webgpu/iwer.mjs',
   './src/pwa.mjs',
   './src/events.mjs',
   './src/ar/xr-session.mjs',
@@ -70,7 +72,6 @@ const APP_SHELL = [
   './src/renderer/render-suspension.mjs',
   './src/renderer/point-of-view.mjs',
   './src/renderer/webgpu.mjs',
-  './src/renderer/webgl-test-mode.mjs',
   './src/ar/reticle.mjs',
   './src/ar/ar-surface.mjs',
   './src/tactics/tactics-board.mjs',
@@ -120,10 +121,11 @@ const APP_SHELL = [
   './src/tactics/tactic-share.mjs',
   './src/ui/saved-tactics-panel.mjs',
   './src/ui/theme.mjs',
-  './src/vendor/three-r187/build/three.webgpu.js',
-  './src/vendor/three-r187/build/three.core.js',
-  './src/vendor/three-r187/build/three.tsl.js',
-  './src/vendor/three-r187/examples/jsm/controls/OrbitControls.js',
+  './vendor/three-r187-webgpu/three.mjs',
+  './vendor/three-r187-webgpu/three.tsl.mjs',
+  './vendor/three-r187-webgpu/addons/controls/OrbitControls.mjs',
+  './vendor/three-r187-webgpu/chunks/chunk-5XHTZJXH.mjs',
+  './vendor/three-r187-webgpu/chunks/chunk-FZD4BL3S.mjs',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
@@ -351,8 +353,7 @@ self.addEventListener('activate', (event) => {
 
 /**
  * Requêtes : seules les requêtes GET vers l'application elle-même passent par le cache.
- * Le CDN de l'émulateur IWER, utilisé seulement en développement, est ignoré. Depuis le sprint 6,
- * les fichiers de la coquille viennent tous du cache de la même version.
+ * Les fichiers de la coquille viennent tous du cache de la même version.
  * Range et vidéo passent directement au réseau, y compris pour un chemin de la coquille.
  * @responsable Bilel Khlif
  * @date 2026-11-05

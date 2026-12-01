@@ -203,7 +203,7 @@ h1 { margin: 0; font-size: 1.55rem; font-weight: 600; letter-spacing: -.035em; }
 .connection-status { display: flex; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .status { font-size: .75rem; color: var(--muted); }
 .status[data-state="webgpu"], .status[data-state="supported"] { color: var(--accent); }
-.status[data-state="emulated"], .status[data-state="needs-flag"], .status[data-state="webgl-test"], .status[data-state="supported-webgl-test"] { color: var(--gold); }
+.status[data-state="emulated"], .status[data-state="needs-flag"] { color: var(--gold); }
 .status[data-state="offline"], .status[data-state="unavailable"] { color: var(--invalid); }
 
 /* Le panneau défile indépendamment ; Fermer et Retour restent à l'écran. */

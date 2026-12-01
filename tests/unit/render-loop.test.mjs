@@ -125,14 +125,6 @@ test('alignement de la cible XR : rien à faire pour un casque (deux vues) ni ho
   assert.deepEqual(monoTarget.resizes, []);
 });
 
-test('mode test WebGL : la cible XR de three.js n\'est jamais modifiée', () => {
-  const target = createXrTarget(2);
-  const webgl = { backend: { isWebGLBackend: true }, getOutputRenderTarget: () => target, xr: { getCamera: () => ({ cameras: [{}] }) } };
-
-  assert.equal(matchXrTargetToViews(webgl), false);
-  assert.deepEqual(target.resizes, []);
-});
-
 test('les déplacements de joueurs avancent à chaque image, en 3D comme en AR, avant le rendu', () => {
   for (const presenting of [false, true]) {
     const log = [];

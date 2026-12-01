@@ -9,7 +9,6 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | Module | Rôle |
 | --- | --- |
 | [`webgpu.mjs`](webgpu.mjs) | Moteur de rendu **WebGPU sans repli WebGL** (`WebGpuOnlyRenderer`) et causes d'échec affichées. |
-| [`webgl-test-mode.mjs`](webgl-test-mode.mjs) | Rendu WebGL réservé aux tests (`?webgl`), jamais choisi comme repli. |
 | [`scene.mjs`](scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. |
 | [`render-loop.mjs`](render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. |
 | [`render-suspension.mjs`](render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. |
@@ -28,6 +27,6 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | [`pitch-zones-layer.mjs`](pitch-zones-layer.mjs) | Calques de lecture du terrain : tiers, demi-espaces, couloirs, zone 14. |
 | [`zone-layer.mjs`](zone-layer.mjs) | Zones rectangulaires surlignées par l'entraîneur. |
 
-**Tests.** unitaires `webgpu`, `webgl-test-mode`, `render-loop`, `render-suspension`, `tactical-view`, `team-meshes`, `point-of-view`, `marking`, `offside`, `pitch-zones`, `zones` ; rendu réel vérifié dans Chrome par `tests/run-tests.mjs`.
+**Tests.** unitaires `webgpu`, `webgpu-only`, `render-loop`, `render-suspension`, `tactical-view`, `team-meshes`, `point-of-view`, `marking`, `offside`, `pitch-zones`, `zones` ; rendu réel vérifié dans Chrome par `tests/run-tests.mjs`.
 
 Vue d'ensemble : [guide du code](../../docs/guide-du-code.md) et [architecture](../../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../../ATTRIBUTION.md).

@@ -16,14 +16,15 @@ Quatre modules à la racine de `src/` : le point d'entrée et ce que tous les do
 | Dossier | Contenu |
 | --- | --- |
 | [`ar/`](ar/) | Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, taille et rotation du terrain posé, émulation sur PC. |
-| [`renderer/`](renderer/) | Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballon et couches 3D qui suivent le tableau tactique. |
+| [`renderer/`](renderer/) | Moteur WebGPU, le seul de l'application (aucun repli ni mode test), scène, boucle de rendu, terrain, joueurs, ballon et couches 3D qui suivent le tableau tactique. |
 | [`tactics/`](tactics/) | État tactique, formations, règles des flèches, commandes annulables, interaction, sauvegarde et partage des tactiques. |
 | [`animation/`](animation/) | Séquence animée image clé par image clé, et déplacement des joueurs lors d'un changement de formation. |
 | [`scenarios/`](scenarios/) | Bibliothèque de situations (contre-attaque, pressing, corner, coup franc…) : un module de chargement et des fichiers JSON de données. |
 | [`ui/`](ui/) | Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mode présentation et mode diagnostic. |
 | [`visualizer/`](visualizer/) | Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés, d'après des démonstrations publiées ou une analyse locale par le serveur Python (`analysis/`). |
-| [`vendor/three-r187/`](vendor/three-r187/) | three.js r187, bibliothèque tierce non modifiée (licence MIT). |
+| [`vendor/iwer-webgpu/`](vendor/iwer-webgpu/) | IWER 2.7.0, émulateur WebXR (`?iwer`), reconstruit pour WebGPU par `tools/iwer/` (licence MIT). |
+| [`../vendor/three-r187-webgpu/`](../vendor/three-r187-webgpu/) | three.js r187, distribution WebGPU reconstruite par `tools/three-webgpu/`, sans backend WebGL ni repli (licence MIT). |
 
-**Tests.** `tests/unit/events.test.mjs`, `tests/unit/pwa.test.mjs`, `tests/unit/migration-mjs.test.mjs` ; parcours complets dans `tests/run-tests.mjs`.
+**Tests.** `tests/unit/webgpu-only.test.mjs` (aucun chemin WebGL dans `src/`, hors bibliothèques tierces), `tests/unit/events.test.mjs`, `tests/unit/pwa.test.mjs`, `tests/unit/migration-mjs.test.mjs` ; parcours complets dans `tests/run-tests.mjs`.
 
 Vue d'ensemble : [guide du code](../docs/guide-du-code.md) et [architecture](../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../ATTRIBUTION.md).

@@ -9,7 +9,7 @@
 ## Vérifications
 
 - [ ] Chaque changement d'état passe par une commande annulable (saisie → interaction → Command → TacticsBoard → TacticalView)
-- [ ] Aucun repli WebGL ajouté ; `src/vendor/` et `sw.js` non modifiés
+- [ ] Aucun WebGL ajouté ; `vendor/`, `src/vendor/` (reconstruits par `tools/`) et `sw.js` non modifiés à la main
 - [ ] En-têtes `@responsable`, `@date`, `@role` sur chaque nouvelle fonction ; nouveau fichier renvoyant à ATTRIBUTION.md (§4)
 - [ ] Nouveau fichier chargé par l'application ajouté à `APP_SHELL`, puis `npm run shell-version`
 - [ ] `npm test` réussi sur un PC avec WebGPU (unitaires + bout en bout) ; résultat :

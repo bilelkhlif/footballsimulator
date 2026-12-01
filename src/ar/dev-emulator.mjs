@@ -16,9 +16,6 @@
  */
 import { isImmersiveArSupported } from './xr-support.mjs';
 
-/** Version épinglée d'IWER (la 2.8.0, publiée la veille du sprint 1, n'a pas été retenue). */
-const IWER_MODULE_URL = 'https://cdn.jsdelivr.net/npm/iwer@2.7.0/build/iwer.module.js';
-
 /** Paramètre d'adresse qui active l'émulation. */
 const EMULATOR_QUERY_PARAMETER = 'iwer';
 
@@ -28,8 +25,8 @@ const EMULATOR_QUERY_PARAMETER = 'iwer';
  * de rendu (voir src/ar/dev-xr-emulation.mjs).
  * Chrome sur PC expose déjà un navigator.xr natif, mais sans AR : l'installation est
  * donc forcée, ce qui ne remplace jamais un navigateur capable d'AR (vérifié juste avant).
- * @returns {Promise<{xrDevice: object, setCanvas: (canvas: HTMLCanvasElement) => void}|null>}
- *   l'appareil émulé, et de quoi lui donner le canvas WebGPU de l'application ; null sans émulation
+ * @returns {Promise<{xrDevice: object, setRenderer: (renderer: import('three/webgpu').Renderer) => void}|null>}
+ *   l'appareil émulé et de quoi lui donner le moteur de rendu ; null sans émulation
  * @see ATTRIBUTION.md, §3 : code adapté du guide de démarrage d'IWER (Meta, licence MIT)
  * @responsable Bilel Khlif
  * @date 2026-11-05
@@ -41,17 +38,11 @@ export async function installEmulatorIfRequested() {
     return null;
   }
   try {
-    const { XRDevice, metaQuest3 } = await import(IWER_MODULE_URL);
+    const { installWebGpuRuntime } = await import('../vendor/iwer-webgpu/iwer.mjs');
     const { installXrEmulationExtras } = await import('./dev-xr-emulation.mjs');
-    // L'appareil émulé annonce la fonctionnalité webgpu : IWER accepte alors la session
-    // demandée par src/ar/xr-session.mjs, et dev-xr-emulation.mjs fournit XRGPUBinding.
-    const xrDevice = new XRDevice({
-      ...metaQuest3,
-      supportedFeatures: [...metaQuest3.supportedFeatures, 'webgpu'],
-    });
-    xrDevice.installRuntime({ forceInstall: true });
-    const { setCanvas } = installXrEmulationExtras({ xrDevice });
-    return { xrDevice, setCanvas };
+    const xrDevice = installWebGpuRuntime();
+    const { setRenderer } = installXrEmulationExtras({ xrDevice });
+    return { xrDevice, setRenderer };
   } catch (error) {
     console.warn('Émulateur IWER indisponible :', error);
     return null;

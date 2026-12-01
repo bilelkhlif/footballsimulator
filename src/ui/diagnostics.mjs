@@ -8,8 +8,8 @@
  * Il affiche les images par seconde et la durée moyenne d'une image sur les 120 dernières images,
  * le temps de processeur central d'une image (sprint 6 : de son début à la fin du rendu ; s'il est
  * bien plus court que la durée d'une image, c'est le processeur graphique qui limite),
- * le moteur de rendu actif (WebGPU, ou WebGL en mode test), l'état de la session XR, et le nombre
- * d'appels de dessin et de triangles de la dernière image, lus dans renderer.info de three.js.
+ * le moteur de rendu actif (WebGPU), l'état de la session XR, et le nombre d'appels de dessin et de
+ * triangles de la dernière image, lus dans renderer.info de three.js.
  *
  * Coût : à chaque image, une écriture dans un tableau de taille fixe (Float64Array), sans
  * allocation ; le texte du panneau n'est réécrit que deux fois par seconde, juste après le rendu,
@@ -273,7 +273,7 @@ export class DiagnosticsPanel {
     this.#setField('frame', averageFrameMs > 0 ? `${averageFrameMs.toFixed(1)} ms` : '–');
     const cpu = this.averageCpuMs;
     this.#setField('cpu', cpu > 0 ? `${cpu.toFixed(1)} ms` : '–');
-    this.#setField('backend', backend?.isWebGPUBackend ? 'WebGPU' : (backend?.isWebGLBackend ? 'WebGL 2 (mode test)' : '–'));
+    this.#setField('backend', backend?.isWebGPUBackend ? 'WebGPU' : '–');
     this.#setField('xr', this.#getXrState());
     this.#setField('calls', Number.isFinite(render?.drawCalls) ? String(render.drawCalls) : 'non fourni');
     this.#setField('triangles', Number.isFinite(render?.triangles) ? String(render.triangles) : 'non fourni');

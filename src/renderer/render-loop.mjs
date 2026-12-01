@@ -26,25 +26,30 @@
  * alors aussi dans une deuxième couche, qui n'existe pas dans la texture de la session, et WebGPU
  * rejetterait la commande à chaque image. three.js désigne cette cible comme cible de sortie avant
  * d'appeler la boucle de rendu : on la redimensionne à ce moment, par l'API publique.
- * En mode test WebGL, la cible XR de three.js a déjà une couche par vue : rien à faire.
- * @param {{backend?: {isWebGPUBackend?: boolean}, getOutputRenderTarget: () => ({width: number,
- *   height: number, depth: number, setSize: (width: number, height: number, depth: number) => void}|null),
- *   xr: {getCamera: () => {cameras: unknown[]}}}} renderer
+ * En émulation, la couche WebGPU utilise le même canvas que le rendu. Sa taille peut changer
+ * pendant la session, quand le moteur ne redimensionne plus le canvas lui-même.
+ * @param {{getOutputRenderTarget: () => ({width: number, height: number, depth: number,
+ *   setSize: (width: number, height: number, depth: number) => void}|null),
+ *   xr: {getCamera: () => {cameras: unknown[]}}}} renderer moteur de rendu WebGPU
  * @returns {boolean} vrai si la cible a été redimensionnée
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Boucle de rendu — cible de rendu XR en WebGPU
  */
 export function matchXrTargetToViews(renderer) {
-  if (renderer.backend?.isWebGPUBackend !== true) {
-    return false;
-  }
   const target = renderer.getOutputRenderTarget();
   const viewCount = renderer.xr.getCamera().cameras.length;
-  if (!target || viewCount === 0 || target.depth === viewCount) {
+  if (!target || viewCount === 0) {
     return false;
   }
-  target.setSize(target.width, target.height, viewCount);
+  const layer = renderer.xr.getSession?.()?.renderState?.layers?.[0];
+  const usesCanvas = layer?.canvas && layer.canvas === renderer.domElement;
+  const width = usesCanvas ? layer.textureWidth : target.width;
+  const height = usesCanvas ? layer.textureHeight : target.height;
+  if (target.width === width && target.height === height && target.depth === viewCount) {
+    return false;
+  }
+  target.setSize(width, height, viewCount);
   return true;
 }
 

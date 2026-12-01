@@ -1,14 +1,13 @@
 /**
- * Moteur de rendu WebGPU, sans repli WebGL (sprint 3, demande de l'enseignant).
+ * Moteur de rendu WebGPU, le seul de l'application (demande de l'enseignant : WebGPU uniquement).
  *
- * three.js r187 fournit WebGPURenderer, qui bascule de lui-même sur WebGL 2 quand WebGPU
- * manque. L'application ne veut pas de ce repli : son moteur de rendu est construit ici à
- * partir de la classe de base Renderer, avec le seul backend WebGPU (WebGPUBackend) et sans
- * fonction de repli (getFallback: null). Si WebGPU manque, le démarrage échoue avec une cause
- * précise, que main.mjs affiche à la place du terrain.
+ * Le moteur est construit à partir de la classe de base Renderer de three.js r187, avec le seul
+ * backend WebGPU (WebGPUBackend). La distribution locale (vendor/three-r187-webgpu/) n'a ni backend
+ * WebGL ni mécanisme de repli : si WebGPU manque, init() échoue, et le démarrage s'arrête avec une
+ * cause précise, que main.mjs affiche à la place du terrain.
  *
- * Le code du backend WebGL de three.js reste présent dans three.webgpu.js, mais rien ne
- * l'instancie : les tests de bout en bout vérifient qu'aucun contexte WebGL n'est créé.
+ * Les tests unitaires, l'audit du site préparé (tools/three-webgpu/audit-pages.mjs) et les tests de
+ * bout en bout vérifient qu'aucun chemin WebGL n'est livré et qu'aucun contexte WebGL n'est demandé.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
@@ -44,8 +43,8 @@ export class WebGpuUnavailableError extends Error {
 }
 
 /**
- * Moteur de rendu three.js limité au backend WebGPU.
- * C'est WebGPURenderer sans sa ligne de repli : même backend, même bibliothèque de nœuds.
+ * Moteur de rendu three.js sur le backend WebGPU : même backend et même bibliothèque de nœuds que
+ * WebGPURenderer, dont le constructeur d'origine prévoyait un repli, absent ici.
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Rendu WebGPU — moteur sans repli WebGL
@@ -59,8 +58,7 @@ export class WebGpuOnlyRenderer extends Renderer {
    * @role Rendu WebGPU — moteur sans repli WebGL
    */
   constructor(parameters = {}) {
-    // getFallback: null : en cas d'échec de WebGPU, init() rejette au lieu de passer en WebGL.
-    super(new WebGPUBackend(parameters), { ...parameters, getFallback: null });
+    super(new WebGPUBackend(parameters), parameters);
     // Traduit les matériaux classiques (MeshStandardMaterial…) en matériaux à nœuds,
     // compilés en WGSL, le langage de shaders de WebGPU.
     this.library = new StandardNodeLibrary();

@@ -1,5 +1,7 @@
 # Visualiseur de match : architecture et validation
 
+**Périmètre de soutenance.** La galerie publique fournit la démonstration synthétique. L’analyse de vidéos personnelles utilise le serveur local. Les sections de validation sur clips réels documentent des essais historiques.
+
 Phases B et D du visualiseur de match. La phase A, la recherche des composants libres, est dans [opensource-research.md](opensource-research.md). Les deux modes (démonstration publique sans serveur, analyse locale), l'export statique, la sécurité et les licences de redistribution sont dans [visualiseur-modes.md](visualiseur-modes.md). La [recherche sur les équipes et la lumière](equipes-lumiere-recherche.md) compare les corrections légères. L'installation et l'utilisation sont dans [analysis/README.md](../../analysis/README.md).
 
 **Statut :** prototype sur la branche `feature/visualiseur-match`, pas encore fusionné dans `main`. L'application AR n'est pas modifiée : aucun fichier de sa coquille ne change, et `SHELL_VERSION` reste `0cabdc0abc04da44`.

@@ -106,15 +106,15 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèque :** three.js, build WebGPU
 
-    * **Version fixée :** r187 (npm `three@0.187.0`, publiée le 30 octobre 2026), copie locale dans `src/vendor/three-r187/build/` : `three.webgpu.js`, `three.core.js` et `three.tsl.js`, identiques au paquet npm (empreintes SHA-256 dans `src/vendor/three-r187/README.md`)
+    * **Version fixée :** r187 (npm `three@0.187.0`), adaptation WebGPU de la révision `7e89746a687bb88271253698fa108b1dd59825d0`. Archives, empreintes, compilation et MIT : [notice de la distribution](vendor/three-r187-webgpu/README.md).
 
     * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js
 
-    * **Rôle dans le projet :** moteur de rendu 3D en WebGPU depuis le sprint 3 (sans repli WebGL), matériaux à nœuds et TSL, session WebXR rendue en WebGPU par `XRGPUBinding`. Son backend WebGL 2 ne sert qu'au mode test (`?webgl` dans l'adresse), réservé aux tests. Aux sprints 1 et 2 : r186 (`three@0.186.1`), en WebGL, retirée du dépôt au sprint 3
+    * **Rôle dans le projet :** rendu 3D WebGPU, matériaux à nœuds et TSL, session WebXR rendue par `XRGPUBinding`. Sur les versions antérieures, le backend WebGL 2 de r187 servait au mode test `?webgl`. Cette version retire ce mode, le backend et son repli. Les sprints 1 et 2 utilisaient r186 (`three@0.186.1`) en WebGL.
 
 *   **Bibliothèque :** OrbitControls (module complémentaire de three.js)
 
-    * **Version fixée :** r187 (npm `three@0.187.0`), copie locale dans `src/vendor/three-r187/examples/jsm/controls/`
+    * **Version fixée :** r187 (npm `three@0.187.0`), module livré avec la distribution Three.js WebGPU.
 
     * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/controls/OrbitControls.js
 
@@ -122,11 +122,8 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèque :** IWER, Immersive Web Emulation Runtime (Meta, licence MIT)
 
-    * **Version fixée :** 2.7.0 (la 2.8.0, publiée la veille du sprint 1, n'a pas été retenue)
-
-    * **Lien CDN de référence :** https://cdn.jsdelivr.net/npm/iwer@2.7.0/build/iwer.module.js
-
-    * **Rôle dans le projet :** émulation WebXR sur PC, chargée seulement avec le paramètre d'adresse `?iwer`, en développement ; complétée au sprint 3 par notre module `src/dev-xr-emulation.js` (liaison WebXR/WebGPU et hit test émulés)
+    * **Version fixée :** IWER 2.7.0, adaptation WebGPU de la révision `0539880def0d4450f06327a940fb7bd29d015d8a`. Le fichier livré inclut gl-matrix 3.4.4 (MIT).
+    * **Rôle :** émulation WebXR du terrain, du hit test et des entrées sur PC avec `?iwer`. [Sources, licences et recette](src/vendor/iwer-webgpu/README.md).
 
 *   **Bibliothèque :** playwright-core (Microsoft, licence Apache 2.0)
 
@@ -160,7 +157,7 @@ L'usage de code tiers sans citation est un motif d'annulation de la note techniq
 
     * **Auteur :** Meta (licence MIT)
 
-    * **Adaptation effectuée :** les deux lignes du guide (`new XRDevice(metaQuest3)` puis `installRuntime()`) sont encadrées par un chargement conditionnel (paramètre `?iwer` et absence d'AR native), un import dynamique depuis jsDelivr en version épinglée, et l'option `forceInstall`, nécessaire car Chrome sur PC expose déjà un `navigator.xr` sans AR.
+    * **Adaptation historique :** les deux lignes du guide (`new XRDevice(metaQuest3)` puis `installRuntime()`) sont encadrées par un chargement conditionnel (paramètre `?iwer` et absence d'AR native), un import dynamique depuis jsDelivr en version épinglée, et l'option `forceInstall`, nécessaire car Chrome sur PC expose déjà un `navigator.xr` sans AR.
 
 *   **Fonction / Fichier :** `index.html`, carte d'import
 
@@ -168,7 +165,7 @@ L'usage de code tiers sans citation est un motif d'annulation de la note techniq
 
     * **Auteur :** contributeurs de three.js (licence MIT)
 
-    * **Adaptation effectuée :** les adresses du CDN sont remplacées par la copie locale (`src/vendor/three-r187/` depuis le sprint 3), et `three` pointe vers le build WebGPU.
+    * **Adaptation historique :** les adresses du CDN sont remplacées par la copie locale (`src/vendor/three-r187/` depuis le sprint 3), et `three` pointe vers le build WebGPU.
 
 *   **Fonction / Fichier :** `src/webgpu.js`, constructeur de la classe `WebGpuOnlyRenderer` (sprint 3)
 
@@ -517,6 +514,14 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
     * **Prompt ou usage principal :** contribution 29 de Bilel Khlif. Déplacements (`git mv`, historique conservé), réécriture des imports et des liens, documents et contrôles réalisés par Claude Code. Les entrées des coauteurs ci-dessous sont tirées de Git et de GitHub ; l'usage d'un assistant n'y est jamais déclaré à leur place.
 
     * **Axe de vérification appliqué par l’étudiant :** consignes fixées par Bilel Khlif. Vérifications faites par l'assistant, aucune sur téléphone : tests unitaires, vérifications dans Chrome et tests Python avant et après la réorganisation (nombres dans `docs/dossier-evaluation.md`) ; licence de chacun des fichiers identique à celle de `main` d'après `reuse spdx` ; contrôle de navigation sans problème.
+
+**Adaptation WebGPU de la version de soutenance.** Les sources verrouillées de Three.js et d’IWER,
+les patches, les recettes de compilation, le paquet Pages et les tests d’installation et d’émulation
+ont été préparés avec Codex et Claude Code sous les consignes de Bilel Khlif. La branche de
+soutenance réutilise les contributions de la réorganisation PR #42. Les travaux de recherche des PR
+#43–#45 gardent leurs branches. Les essais physiques des versions de novembre restent historiques ;
+les résultats de l’émulation s’appliquent à Chrome sur PC. Les sources et licences sont dans
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) et [LICENSING.md](LICENSING.md).
 
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 

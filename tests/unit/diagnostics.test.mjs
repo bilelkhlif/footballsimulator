@@ -91,10 +91,11 @@ test('panneau : moteur de rendu, session XR, appels de dessin et triangles ; ré
   assert.equal(fields.fps.textContent, '60');
   assert.ok(fields.fps.writes <= Math.ceil(1000 / PANEL_INTERVAL_MS) + 1, `${fields.fps.writes} réécritures en une seconde`);
 
-  const webgl = createFakePanel();
-  new DiagnosticsPanel({ element: webgl.element, renderer: { backend: { isWebGLBackend: true } }, getXrState: () => '' }).write();
-  assert.equal(webgl.fields.backend.textContent, 'WebGL 2 (mode test)');
-  assert.equal(webgl.fields.calls.textContent, 'non fourni');
+  // Un autre backend n'est jamais présenté comme un rendu de l'application.
+  const other = createFakePanel();
+  new DiagnosticsPanel({ element: other.element, renderer: { backend: { isWebGLBackend: true } }, getXrState: () => '' }).write();
+  assert.equal(other.fields.backend.textContent, '–');
+  assert.equal(other.fields.calls.textContent, 'non fourni');
 });
 
 test('statistiques lues après le rendu : three.js les remet à zéro au début de chaque image', () => {

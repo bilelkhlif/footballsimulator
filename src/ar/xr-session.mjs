@@ -5,7 +5,7 @@
  * Enchaînement d'une entrée en AR :
  * 1. vérifier que WebXR existe, que le mode immersive-ar est pris en charge et que le navigateur
  *    sait relier WebXR à WebGPU (XRGPUBinding) : sans cette liaison, il n'y a pas d'AR, car
- *    l'application ne se replie jamais sur WebGL ;
+ *    l'application n'a pas d'autre moteur de rendu ;
  * 2. demander la session au navigateur (navigator.xr.requestSession), avec les fonctionnalités
  *    obligatoires local-floor et webgpu, et facultatives hit-test, anchors et dom-overlay ;
  * 3. demander l'espace de référence local-floor, pour échouer tôt et clairement ;
@@ -30,12 +30,6 @@ const REFERENCE_SPACE_TYPE = 'local-floor';
 
 /** Fonctionnalité WebXR qui fait rendre la session en WebGPU (spécification WebXR/WebGPU Binding). */
 const WEBGPU_FEATURE = 'webgpu';
-
-/**
- * API de rendu de la session : WebGPU ; WebGL seulement en mode test (?webgl dans l'adresse,
- * src/renderer/webgl-test-mode.mjs), réservé aux tests et jamais choisi comme repli.
- */
-export const RENDERING_APIS = Object.freeze({ WEBGPU: 'webgpu', WEBGL: 'webgl' });
 
 /**
  * Fonctionnalités facultatives : détection des surfaces et ancres (sprint 3). L'application
@@ -82,20 +76,16 @@ async function endQuietly(session) {
 }
 
 /**
- * Indique la couche de rendu que three.js a attachée à la session. En WebGPU, c'est une couche
- * de projection (XRProjectionLayer) créée par XRGPUBinding, listée dans renderState.layers.
+ * Indique la couche de rendu que three.js a attachée à la session : la couche de projection
+ * WebGPU (XRProjectionLayer) créée par XRGPUBinding, listée dans renderState.layers.
  * @param {XRSession} session
- * @returns {'XRProjectionLayer'|'XRWebGLLayer'|null}
+ * @returns {'XRProjectionLayer'|null}
  * @responsable Bilel Khlif
  * @date 2026-11-09
  * @role Session WebXR — cycle de vie de la session immersive-ar
  */
 function describeLayer(session) {
-  const { baseLayer, layers } = session.renderState ?? {};
-  if (layers?.length) {
-    return 'XRProjectionLayer';
-  }
-  return baseLayer ? 'XRWebGLLayer' : null;
+  return session.renderState?.layers?.length ? 'XRProjectionLayer' : null;
 }
 
 /**
@@ -103,8 +93,8 @@ function describeLayer(session) {
  *
  * Événements :
  * - sessionstart : { session, referenceSpace, layer, rendering, features, domOverlay } quand la
- *   session est prête ; rendering vaut 'webgpu' (ou 'webgl' en mode test), features liste les
- *   fonctionnalités accordées ;
+ *   session est prête ; rendering vaut 'webgpu', la fonctionnalité exigée, si la session l'annonce
+ *   (null sinon) ; features liste les fonctionnalités accordées ;
  * - sessionend : { session } quand elle se termine, par le bouton de l'application ou par le
  *   système (bouton retour du téléphone, par exemple), une fois le rendu de three.js restauré ;
  * - sessionerror : { reason, error } quand l'entrée en AR échoue ; aucune session ne reste ouverte.
@@ -117,7 +107,6 @@ export class ArSession extends EventEmitter {
   #getXr;
   #hasGpuBinding;
   #overlayRoot;
-  #renderingApi;
   #session = null;
   #referenceSpace = null;
   #pendingStart = null;
@@ -140,19 +129,16 @@ export class ArSession extends EventEmitter {
    * @param {() => boolean} [options.hasGpuBinding] indique si XRGPUBinding existe ; lu lui aussi à
    *   l'entrée en AR, car l'émulateur l'ajoute après le chargement
    * @param {HTMLElement} [options.overlayRoot] élément affiché par-dessus la vue AR (DOM Overlay)
-   * @param {string} [options.renderingApi] une valeur de RENDERING_APIS : WebGPU par défaut ;
-   *   WebGL en mode test, où la session n'exige ni la fonctionnalité webgpu ni XRGPUBinding
    * @responsable Bilel Khlif
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null, renderingApi = RENDERING_APIS.WEBGPU }) {
+  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null }) {
     super();
     this.#renderer = renderer;
     this.#getXr = xr === undefined ? () => globalThis.navigator?.xr : () => xr;
     this.#hasGpuBinding = hasGpuBinding;
     this.#overlayRoot = overlayRoot;
-    this.#renderingApi = renderingApi;
   }
 
   /**
@@ -242,7 +228,7 @@ export class ArSession extends EventEmitter {
     if (!(await this.isSupported())) {
       return this.#fail(AR_ERROR_REASONS.UNSUPPORTED, new Error('Le mode immersive-ar n\'est pas pris en charge.'));
     }
-    if (this.#renderingApi === RENDERING_APIS.WEBGPU && !this.#hasGpuBinding()) {
+    if (!this.#hasGpuBinding()) {
       return this.#fail(AR_ERROR_REASONS.WEBGPU_BINDING, new Error('XRGPUBinding est absent : WebXR ne peut pas afficher un rendu WebGPU.'));
     }
 
@@ -281,7 +267,7 @@ export class ArSession extends EventEmitter {
       session,
       referenceSpace,
       layer: describeLayer(session),
-      rendering: features.includes(WEBGPU_FEATURE) ? RENDERING_APIS.WEBGPU : RENDERING_APIS.WEBGL,
+      rendering: features.includes(WEBGPU_FEATURE) ? WEBGPU_FEATURE : null,
       features,
       domOverlay: session.domOverlayState?.type ?? null,
     });
@@ -289,20 +275,16 @@ export class ArSession extends EventEmitter {
   }
 
   /**
-   * Options de la session : local-floor et webgpu obligatoires (webgpu sauf en mode test
-   * WebGL) ; hit test, ancres et DOM Overlay facultatifs, car l'application reste utilisable
-   * sans eux.
+   * Options de la session : local-floor et webgpu obligatoires ; hit test, ancres et DOM Overlay
+   * facultatifs, car l'application reste utilisable sans eux.
    * @returns {XRSessionInit}
    * @responsable Bilel Khlif
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
   #sessionInit() {
-    const requiredFeatures = this.#renderingApi === RENDERING_APIS.WEBGPU
-      ? [REFERENCE_SPACE_TYPE, WEBGPU_FEATURE]
-      : [REFERENCE_SPACE_TYPE];
     const sessionInit = {
-      requiredFeatures,
+      requiredFeatures: [REFERENCE_SPACE_TYPE, WEBGPU_FEATURE],
       optionalFeatures: [...OPTIONAL_FEATURES],
     };
     if (this.#overlayRoot) {

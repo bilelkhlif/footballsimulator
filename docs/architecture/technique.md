@@ -15,10 +15,10 @@ Le dépôt contient deux sous-systèmes indépendants :
 
 Choix structurants :
 
-- **Site statique, sans compilation.** three.js r187 est copié dans `src/vendor/three-r187/` et
-  chargé par une carte d'import dans `index.html`. Aucune dépendance de production.
-- **WebGPU sans repli WebGL.** `src/renderer/webgpu.mjs` construit le moteur sans la bascule automatique
-  de three.js. Le mode `?webgl` existe pour les tests uniquement.
+- **Site statique.** Les cartes d’import d’`index.html` et de `visualizer.html` pointent vers la
+  même [distribution WebGPU de Three.js r187](../../vendor/three-r187-webgpu/README.md).
+- **Moteur WebGPU.** `src/renderer/webgpu.mjs` gère le démarrage du moteur et l’erreur indiquée au
+  visiteur si WebGPU est indisponible. L’ancien paramètre `?webgl` est ignoré.
 - **WebXR `immersive-ar`** : espace `local-floor`, hit test, ancres, DOM Overlay.
 - **PWA** installable et utilisable hors ligne, à coquille versionnée par empreinte de contenu.
 
@@ -38,7 +38,7 @@ Worker exigent HTTP.
 | Paramètre d'adresse | Effet |
 | --- | --- |
 | `?iwer` | Émule un appareil AR sur PC (IWER) et ajoute la liaison WebGPU et une table virtuelle |
-| `?webgl` | Mode test WebGL 2, pour un téléphone qui bloque WebGPU. Jamais activé tout seul |
+| `?webgl` | Paramètre historique ignoré |
 | `?diagnostics` | Images par seconde, temps CPU, appels de dessin, triangles, mémoire GPU |
 | `&debug` | Expose les objets internes dans `window.__footballSimulator` |
 
@@ -115,7 +115,7 @@ Le diagramme UML de déploiement complet est dans [uml.md](uml.md).
 | Couche | Fichiers | Rôle |
 | --- | --- | --- |
 | Assemblage | `main.mjs`, `selected-player-actions.mjs` | Crée la scène, le tableau, l'historique, la session AR, la PWA, puis lance la boucle ; le câblage des actions du joueur sélectionné (« Point de vue », « Personnaliser le joueur ») est extrait dans son propre module |
-| Rendu | `webgpu.mjs`, `webgl-test-mode.mjs`, `scene.mjs`, `render-loop.mjs`, `render-suspension.mjs`, `theme.mjs` | Moteur, caméra, lumières, boucle unique, thèmes clair et sombre ; onglet masqué (`visibilitychange`, hors session AR) : boucle retirée (`setAnimationLoop(null)`), lecture de la séquence mise en pause puis reprise au même instant |
+| Rendu | `webgpu.mjs`, `scene.mjs`, `render-loop.mjs`, `render-suspension.mjs`, `theme.mjs` | Moteur, caméra, lumières, boucle unique, thèmes clair et sombre ; onglet masqué (`visibilitychange`, hors session AR) : boucle retirée (`setAnimationLoop(null)`), lecture de la séquence mise en pause puis reprise au même instant |
 | Modèle 3D | `pitch.mjs`, `players.mjs`, `team.mjs`, `ball.mjs`, `reticle.mjs`, `tactical-arrows.mjs` | Terrain, joueurs instanciés, ballon, réticule TSL, flèches |
 | État tactique | `tactics-board.mjs`, `tactical-sequence.mjs`, `formations.mjs`, `arrow-rules.mjs` | Source de vérité : places, formations, flèches, images clés et leur note facultative (champ `note`, 120 caractères, écrit par `EditKeyframeNoteCommand`, vérifié par `isValidTactic`) |
 | Actions | `commands.mjs` | Toute modification de l'état, annulable |

@@ -11,25 +11,22 @@ compilés à l'avance, shaders WGSL. three.js r187 la pilote par son `WebGPURend
 
 **Dans le projet**
 
-- **Sans repli WebGL.** Le `WebGPURenderer` de three.js bascule seul vers WebGL quand WebGPU manque ; la
-  classe `WebGpuOnlyRenderer` (`src/renderer/webgpu.mjs`) reprend son constructeur sans cette branche. Sans WebGPU,
-  l'application affiche la cause au lieu de dessiner autrement. Le mode `?webgl`
-  (`src/renderer/webgl-test-mode.mjs`) ne sert qu'aux tests sur un téléphone sans WebGPU : aucun bouton n'y mène.
+- **WebGPU uniquement.** Le moteur de rendu utilise la [distribution locale de Three.js](../../vendor/three-r187-webgpu/README.md). En cas d’échec, `src/renderer/webgpu.mjs` signale la cause du démarrage impossible.
 - **Boucle de rendu** (`src/renderer/render-loop.mjs`) : `renderer.setAnimationLoop` appelle une fonction à chaque
   image ; elle met à jour les contrôles ou la pose AR, les animations, les tâches de l'image, puis dessine.
   Aucune allocation dans la boucle en dehors du tracé d'une flèche.
-- **Performance** : les 22 pions sont des `InstancedMesh` (trois appels de dessin par équipe) ; 115 → 55
-  appels de dessin, 7 409 triangles, deux lumières sans ombre portée (`docs/academic/sprint-6.md`).
+- **Mesure historique du sprint 6** : les 22 pions étaient des `InstancedMesh` (trois appels de dessin par équipe) ; 115 → 55
+  appels de dessin, 7 409 triangles à l’époque des pions, deux lumières sans ombre portée (`docs/academic/sprint-6.md`).
 - **Matériaux à nœuds (TSL)** : le réticule de l'AR est écrit en TSL (`src/ar/reticle.mjs`), compilé en WGSL.
 - **AR en WebGPU** : la session demande la fonctionnalité `webgpu` ; three.js crée la couche de projection
   par `XRGPUBinding`. Un défaut de three.js r187 (cible de rendu XR à deux couches sur un appareil à une
-  vue) est contourné par son API publique (`matchXrTargetToViews`), sans modifier la bibliothèque.
+  vue) est contourné par son API publique (`matchXrTargetToViews`).
 - **Visualiseur** : un second rendu WebGPU dessine le terrain 3D par-dessus la vidéo. Une perte du
   périphérique WebGPU (processus GPU de Chrome perdu) arrête proprement le terrain 3D et relance la vidéo
   au lieu de laisser la page figée.
 
 **Limites** : la liaison WebXR–WebGPU reste derrière un réglage de Chrome sur la plupart des téléphones ;
-l'AR WebGPU a réussi sur un TECNO POVA 6 Pro 5G le 14 novembre, pas sur la version actuelle.
+l’AR WebGPU a réussi sur un TECNO POVA 6 Pro 5G le 14 novembre. L’essai natif de cette version reste à faire.
 
 ## 2. WebXR
 
@@ -64,7 +61,7 @@ remplace pas l'essai sur téléphone ([recette.md](../validation/recette.md)).
 - **État séparé du rendu** : le tableau tactique (`src/tactics/tactics-board.mjs`) ne connaît pas three.js ; la vue
   (`src/renderer/tactical-view.mjs`) le dessine. Les règles des flèches sont des fonctions pures (`src/tactics/arrow-rules.mjs`)
   vérifiées avant toute commande.
-- **Modules ES (`.mjs`)**, sans compilation ; dépendances copiées et épinglées (`src/vendor/three-r187/`).
+- **Modules ES (`.mjs`)**, sans compilation ; distributions Three.js et IWER locales, avec versions et empreintes verrouillées.
 - **PWA** : coquille hors-ligne versionnée par l'empreinte de son contenu (`npm run shell-version`),
   installée d'un bloc ; délai d'attente du réseau pour qu'un réseau lent ne bloque pas le lancement ; les
   vidéos ne sont jamais mises en cache, et les requêtes de plage (HTTP 206) passent intactes.

@@ -46,11 +46,11 @@ src/
 ├── scenarios/          situations de jeu (module et fichiers JSON)
 ├── ui/                 espaces, panneaux, thème, aide
 ├── visualizer/         visualiseur de match (extension IA)
-└── vendor/three-r187/  three.js r187, tiers, non modifié
+└── vendor/iwer-webgpu/  Émulateur IWER WebGPU local
 styles/                 app.css (application), visualizer.css (visualiseur)
 ```
 
-**Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `src/vendor/three-r187/`), charge
+**Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `vendor/three-r187-webgpu/`), charge
 `styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
 (`tactics/`), la séquence (`animation/`), l'interface (`ui/`), branche l'AR (`ar/`) et la PWA (`pwa.mjs`,
 qui enregistre `sw.mjs`). Le visualiseur a sa propre page, `visualizer.html`, et son propre point d'entrée.
@@ -93,7 +93,7 @@ Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballo
 | Module | Rôle | Tests unitaires |
 | --- | --- | --- |
 | [`webgpu.mjs`](../src/renderer/webgpu.mjs) | Moteur de rendu **WebGPU sans repli WebGL** (`WebGpuOnlyRenderer`) et causes d'échec affichées. | `webgpu.test.mjs` |
-| [`webgl-test-mode.mjs`](../src/renderer/webgl-test-mode.mjs) | Rendu WebGL réservé aux tests (`?webgl`), jamais choisi comme repli. | `webgl-test-mode.test.mjs` |
+
 | [`scene.mjs`](../src/renderer/scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. | — |
 | [`render-loop.mjs`](../src/renderer/render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. | `render-loop.test.mjs` |
 | [`render-suspension.mjs`](../src/renderer/render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. | `render-suspension.test.mjs` |
@@ -212,7 +212,7 @@ Le navigateur charge `index.html`, qui déclare une carte d'import puis lance `s
 
 ```mermaid
 flowchart TD
-  A["index.html"] --> B["Carte d'import : three pointe vers src/vendor/three-r187 (build WebGPU)"]
+  A["index.html"] --> B["Carte d'import : three pointe vers vendor/three-r187-webgpu"]
   B --> C["src/main.mjs : start()"]
   C --> P["setUpPwa() : Service Worker, bouton d'installation, avis de nouvelle version, badge hors-ligne"]
   P --> EM["installEmulatorIfRequested() : IWER, seulement avec ?iwer (avant le moteur de rendu)"]
@@ -337,15 +337,16 @@ Une application web progressive repose sur deux fichiers : le **manifeste** (`ma
 
 ### [`index.html`](../index.html)
 
-La page déclare une **carte d'import** : elle permet d'écrire `import * as THREE from 'three'` dans nos modules, alors que three.js est copié dans `src/vendor/three-r187/`. Depuis le sprint 3, `three` pointe vers le build WebGPU ; le build WebGL (`three.module.js`) n'est plus livré.
+La page déclare une **carte d'import** : elle permet d'écrire `import * as THREE from 'three'` dans nos modules, alors que three.js est copié dans `vendor/three-r187-webgpu/`. Les deux pages pointent vers la même distribution WebGPU compilée et auditée.
 
 ```html
 <script type="importmap">
   { "imports": {
-      "three": "./src/vendor/three-r187/build/three.webgpu.js",
-      "three/webgpu": "./src/vendor/three-r187/build/three.webgpu.js",
-      "three/tsl": "./src/vendor/three-r187/build/three.tsl.js",
-      "three/addons/": "./src/vendor/three-r187/examples/jsm/" } }
+      "three": "./vendor/three-r187-webgpu/three.mjs",
+      "three/webgpu": "./vendor/three-r187-webgpu/three.mjs",
+      "three/tsl": "./vendor/three-r187-webgpu/three.tsl.mjs",
+      "three/addons/controls/OrbitControls.js": "./vendor/three-r187-webgpu/addons/controls/OrbitControls.mjs",
+      "three/addons/": "./vendor/three-r187-webgpu/addons/" } }
 </script>
 ```
 
@@ -356,7 +357,7 @@ Le reste de la page :
 - l'écran de chargement (`#loader`) ;
 - un message pour les navigateurs sans JavaScript.
 
-Chaque bloc porte un commentaire d'en-tête, comme l'exige le cahier (§7.1). La balise `viewport` contient `viewport-fit=cover`, nécessaire pour gérer l'encoche des téléphones (voir `styles.css`).
+Chaque bloc porte un commentaire d'en-tête, comme l'exige le cahier (§7.1). La balise `viewport` contient `viewport-fit=cover`, nécessaire pour gérer l'encoche des téléphones. [Feuille de style du tableau](../styles/app.css)
 
 ### [`src/config.mjs`](../src/config.mjs)
 
@@ -476,7 +477,7 @@ Trois points à savoir expliquer :
 
 - **Ressources partagées.** Une seule fabrique sert les deux équipes : les géométries sont créées une fois et partagées par les 22 joueurs, il n'existe qu'un matériau par équipe, et un matériau de numéro par équipe et par numéro (22 au total). Cela économise la mémoire et le travail de la carte graphique, une contrainte du cahier (§6.1).
 - **Les numéros** sont dessinés sur un petit canvas de 128 × 128 pixels (disque blanc, contour et chiffre à la couleur de l'équipe), puis affichés par un `Sprite`.
-- **La zone de sélection invisible reste touchable.** Son matériau a `visible: false` : elle n'est pas dessinée, mais le `Raycaster` de three.js la détecte quand même. Dans three.js r186, et toujours dans la r187 du sprint 3, `Mesh.raycast` ne vérifie que l'existence du matériau, pas sa visibilité (`src/vendor/three-r187/build/three.core.js`, vérifié le 14 novembre 2026). Au sprint 5, il suffira de viser la liste des hitbox ; `hit.object.parent` sera le joueur, et son `userData` (équipe, numéro, poste) dira lequel a été touché.
+- **La zone de sélection invisible reste touchable.** Son matériau a `visible: false` : elle n'est pas dessinée, mais le `Raycaster` de three.js la détecte quand même. Dans three.js r186, et toujours dans la r187 du sprint 3, `Mesh.raycast` ne vérifie que l'existence du matériau, pas sa visibilité (observation historique du 14 novembre 2026). Au sprint 5, il suffira de viser la liste des hitbox ; `hit.object.parent` sera le joueur, et son `userData` (équipe, numéro, poste) dira lequel a été touché.
 
 Les Rouges sont tournés de 180° (`rotation.y = Math.PI`) pour que leur flèche pointe vers le but des Bleus.
 
@@ -502,10 +503,8 @@ Une sphère blanche de 4,2 mm de rayon, posée sur le point central (`y = BALL_R
 Permet de tester l'AR sur PC, sans téléphone, avec **IWER** (Meta, licence MIT). L'Immersive Web Emulator prévu au cahier (§4.2) est archivé depuis le 1er octobre 2026 ; IWER est son moteur, toujours maintenu.
 
 - Il ne se charge que si l'adresse contient `?iwer` **et** si le navigateur n'a pas d'AR native : il ne peut donc jamais gêner un vrai téléphone.
-- Il importe IWER 2.7.0 depuis jsDelivr, en version épinglée, puis installe un casque Meta Quest 3 simulé.
-- L'option `forceInstall` est nécessaire : Chrome sur PC expose déjà un `navigator.xr`, mais sans AR, et IWER refuse sinon de le remplacer. Ce comportement a été découvert pendant les tests.
-- Limites vérifiées : la session `immersive-ar` s'ouvre avec `local-floor` et les ancres, mais le hit test demande en plus le module `@iwer/sem`, et le DOM Overlay n'est pas émulé.
-- Depuis le sprint 3, l'appareil émulé annonce la fonctionnalité `webgpu`, et `src/ar/dev-xr-emulation.mjs` complète IWER : liaison WebXR/WebGPU, table virtuelle pour le hit test, clic changé en toucher, une seule vue. L'émulateur s'installe avant le moteur de rendu, qui vérifie la présence de `XRGPUBinding` à sa création. Voir [sprint-3.md](academic/sprint-3.md#11-émulation-sur-pc).
+- Il importe la distribution [IWER WebGPU locale](../src/vendor/iwer-webgpu/README.md), déjà incluse dans la coquille, et installe le casque virtuel.
+- Le module `src/ar/dev-xr-emulation.mjs` fournit une liaison WebXR/WebGPU pour l’émulateur, une table virtuelle et les entrées simulées. IWER ne donne aucune preuve de suivi par la caméra d’un téléphone.
 
 ### [`src/pwa.mjs`](../src/pwa.mjs) et [`sw.mjs`](../sw.mjs)
 
@@ -521,9 +520,9 @@ Le Service Worker réagit à trois événements :
 
 | Événement | Ce qu'il fait |
 | --- | --- |
-| `install` | Télécharge les 55 entrées de `APP_SHELL` d'un bloc (`cache.addAll`), sans le cache HTTP du navigateur (`cache: 'reload'`), dans le cache de la version (`football-simulator-<SHELL_VERSION>`), puis s'active aussitôt (`skipWaiting`). Si un seul fichier échoue, rien n'est installé |
+| `install` | Télécharge les entrées de `APP_SHELL` d'un bloc (`cache.addAll`), sans le cache HTTP du navigateur (`cache: 'reload'`), dans le cache de la version (`football-simulator-<SHELL_VERSION>`), puis s'active aussitôt (`skipWaiting`). Si un seul fichier échoue, rien n'est installé |
 | `activate` | Supprime les caches des versions précédentes et prend le contrôle des pages ouvertes (`clients.claim`) |
-| `fetch` | Fichiers de la coquille : depuis le cache de la version (`fromShell`). Autres requêtes de la même origine : réseau d'abord, avec délai. Les requêtes vers d'autres origines (le CDN d'IWER) passent sans cache |
+| `fetch` | Fichiers de la coquille : depuis le cache de la version (`fromShell`). Autres requêtes de la même origine : réseau d'abord, avec délai. Les requêtes vers d’autres origines passent sans cache |
 
 ```mermaid
 flowchart TD
@@ -574,9 +573,12 @@ Le chef d'orchestre : il appelle les modules dans l'ordre du schéma de la parti
 
 Depuis le sprint 2, la boucle de rendu elle-même est dans `render-loop.mjs`, et `setUpArSession()` branche les boutons de l'AR et les observateurs de la session : voir [sprint-2.md](academic/sprint-2.md). Depuis le sprint 3, `setUpArSession()` crée aussi la pose du terrain (`SurfacePlacement`) à chaque session, écoute le toucher (`select`) et ses états (`statechange`), et `setUpPwa()` branche la PWA : voir [sprint-3.md](academic/sprint-3.md). Depuis le sprint 5, `init()` crée aussi l'historique des commandes, la vue tactique, l'interaction et la saisie par pointeur, et `setUpArSession()` envoie chaque toucher à la pose du terrain ou à l'interaction tactique (`routeXrSelect`) : voir [sprint-5.md](academic/sprint-5.md).
 
-### [`src/vendor/three-r187/`](../src/vendor/three-r187/)
+### [`vendor/three-r187-webgpu/`](../vendor/three-r187-webgpu/README.md)
 
-Une copie de three.js r187 (version 0.187.0), sous licence MIT : le build WebGPU (`three.webgpu.js`, `three.core.js`, `three.tsl.js`) et `OrbitControls.js`. Son `README.md` explique comment la mettre à jour, et donne les empreintes des fichiers, identiques au paquet npm. Aux sprints 1 et 2, c'était la r186, dans `src/vendor/three/` (chemin historique).
+Distribution WebGPU de Three.js r187, reconstruite depuis une archive vérifiée. Les entrées Three.js,
+TSL et OrbitControls partagent les modules de `chunks/`. Les empreintes et les licences sont
+vérifiées au conditionnement du site et à l’audit du graphe. La distribution IWER locale suit la même
+démarche et répond hors ligne depuis la coquille.
 
 ### Fichiers du sprint 5
 
@@ -702,7 +704,7 @@ Ce que les tests ne couvrent pas : le rendu visuel (contrôlé à l'œil sur les
 - Le hit test est émulé sur PC par une table virtuelle (sprint 3) ; la détection de vraies surfaces par ARCore se vérifie sur téléphone.
 - En AR, la liaison WebXR/WebGPU est encore derrière un réglage de Chrome (`chrome://flags/#webxr-webgpu-binding`). Sans repli WebGL, l'AR demande ce réglage sur le téléphone (sprint 3).
 - Sans WebGPU, l'application affiche un message au lieu du terrain : sur iPhone, il faut iOS 26 (Safari 26) ; sur Android, Chrome bloque WebGPU avant Android 12 (Galaxy S10e sous Android 9, testé le 14 novembre 2026).
-- Pour tester malgré tout sur un tel téléphone, le mode test WebGL (`?webgl` dans l'adresse, `src/renderer/webgl-test-mode.mjs`) fait tourner la même scène en WebGL 2. Il est réservé aux tests : ce n'est pas un repli, l'application ne le choisit jamais d'elle-même. Voir [sprint-3.md](academic/sprint-3.md#16-mode-test-webgl-webgl-réservé-aux-tests).
+- L’ancien paramètre `?webgl` est ignoré. Le mode AR émulé sur PC avec `?iwer` reste disponible.
 - L'AR rendue en WebGPU (sprint 3) a été testée avec succès sur un téléphone, le TECNO POVA 6 Pro 5G, le 14 novembre 2026 : voir [sprint-3.md](academic/sprint-3.md#13-test-sur-téléphone).
 - Depuis le sprint 5, joueurs et ballon se sélectionnent et se déplacent par raycasting, et les flèches et l'annulation sont en place. C'est vérifié sur PC, en vue 3D et en AR émulée ; le critère du cahier « réussite sur 9 essais sur 10 » (§4.3) reste à mesurer sur téléphone : voir [sprint-5.md](academic/sprint-5.md#11-protocole-de-validation-sur-téléphone).
 - Safari sur iPhone ne prend pas en charge les sessions WebXR `immersive-ar` : sur iPhone, l'application reste en vue 3D (vérifié sur un iPhone 15).
@@ -785,4 +787,4 @@ Le sprint 6, le dernier, est fait : performance mesurée et joueurs instanciés,
 - `onboarding.mjs` gère l’aide de première visite ; `keyboard-shortcuts.mjs` les outils et l’historique au clavier. Le HTML/CSS garde les outils visibles et permet aux panneaux de défiler. Le cadrage hors AR réserve les dimensions réelles du bandeau et des commandes, sans suivre l’ouverture des panneaux.
 - `sw.mjs` sert une coquille de 51 entrées ; `sw.js` migre les anciennes installations. Aucun fichier tiers renommé. [Migration et limites](architecture/migration-mjs.md).
 
-**Validation automatisée finale du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné.
+**Validation historique du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné.

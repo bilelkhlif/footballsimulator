@@ -8,7 +8,7 @@ jamais d'un seul appareil ni du réseau.
 
 | Vérifier | Comment |
 |---|---|
-| Application en cache sur le téléphone et sur le PC | Ouvrir https://bilelkhlif.github.io/footballsimulator/ une fois avec du réseau ; recharger en mode avion : l'application doit démarrer. |
+| Application en cache sur le téléphone et sur le PC | Ouvrir le paquet de soutenance sous une origine sûre. Le site GitHub Pages public est une version antérieure. Recharger en mode avion après installation. |
 | AR disponible sur le téléphone | Chrome Android, ARCore (« Services Google Play pour la RA ») et le réglage WebXR/WebGPU de Chrome si le téléphone l'exige ; badge « AR disponible » visible. |
 | Surface de démonstration | Table mate et texturée, bien éclairée (le hit test échoue sur une surface brillante ou unie). |
 | Repli PC | Chrome sur PC, onglet préparé avec `?iwer` (AR émulée) ; second onglet sur `visualizer.html`. |
@@ -19,7 +19,7 @@ jamais d'un seul appareil ni du réseau.
 
 | N° | Durée | Action | À dire | Résultat attendu | Repli |
 |---:|---:|---|---|---|---|
-| 1 | 0:45 | Montrer le QR code, ouvrir l'URL sur le téléphone | Une PWA : un lien, pas d'installation obligatoire (§2.3) | Terrain 3D, 22 joueurs, badge de rendu WebGPU | Si WebGPU est bloqué sur le téléphone : continuer sur le PC et le dire (WebGPU sans repli est une exigence du professeur) |
+| 1 | 0:45 | Ouvrir le [paquet de soutenance](../README.md#déploiement) sur une origine sûre | La PWA s'ouvre par un lien. Le QR de la dernière diapositive renvoie à la publication antérieure | Terrain 3D, 22 joueurs, badge de rendu WebGPU | Si WebGPU est bloqué sur le téléphone, poursuivre sur le PC et indiquer l'appareil utilisé |
 | 2 | 0:45 | Parcourir le rail : sept espaces ; passer en thème clair puis sombre (Réglages) | Une seule scène, un seul historique ; thème automatique ou choisi | Panneaux de verre, terrain toujours dégagé | Rester en thème sombre |
 | 3 | 1:00 | Équipes et formations : Bleus en 4-3-3, Rouges en 3-5-2 | Patron Strategy ; transitions animées (BF4) | Les joueurs rejoignent leurs places | Rechargement de la page : formations par défaut |
 | 4 | 0:45 | Déplacer le n° 9 (toucher, puis destination) | Raycasting commun souris, doigt et AR (BF5) | Joueur déplacé, sélection visible | Utiliser la souris sur le PC |
@@ -34,10 +34,10 @@ jamais d'un seul appareil ni du réseau.
 | 13 | 0:45 | En AR, déplacer un joueur au doigt | Rayon du `targetRaySpace`, point ramené dans le repère du terrain | Joueur déplacé sur la table | Repli PC émulé |
 | 14 | 0:30 | Toucher un bouton du DOM Overlay, puis « Quitter l'AR » | `beforexrselect` : un bouton n'atteint pas la scène | Vue 3D restaurée, tactique conservée | — |
 | 15 | 0:45 | Mode avion, recharger | Service Worker à version de contenu (§2.3, §4.3) | Application démarrée hors-ligne | Montrer le test « coquille rechargée hors ligne » |
-| 16 | 0:30 | `?diagnostics` | Images par seconde, temps CPU, appels de dessin | Panneau de mesures | Citer le banc : 62,5 images/s en AR émulée (indicatif) |
-| 17 | 1:30 | Rail : « Analyse de match (Bêta) » → galerie, Samsunspor–Altınordu | Vraie vidéo CC BY-SA, analysée sur GPU ; terrain 3D synchronisé ; vitesses exploratoires | Joueurs placés sur le terrain 3D, sélection d'un joueur | Démo synthétique de la galerie |
-| 18 | 1:00 | Ouvrir Samsunspor–Trabzonspor | Équipes rouge et blanc contre bleu ciel séparées sur la vidéo (93 % des observations classées, 3 erreurs au contrôle visuel) ; calibration fausse : positions masquées plutôt que fausses | Joueurs colorés par équipe sur la vidéo, terrain 3D vide avec l'avertissement | France–Allemagne ; [visualiseur-demos-reelles.md](visualiseur/visualiseur-demos-reelles.md) |
-| 19 | 1:00 | Panneau « Qualité de l'analyse » | Stabilisation : 70,6 % → 11,2 % de déplacements invraisemblables, mêmes détections | Indicateurs et limites affichés | Tableau du document de stabilisation |
+| 16 | 0:30 | `?diagnostics` | Images par seconde, temps CPU, appels de dessin | Panneau de mesures | Consulter le protocole de mesure sur téléphone |
+| 17 | 1:30 | Rail « Analyse de match (Bêta) » → match synthétique | Vidéo et suivi synthétiques pour démontrer la synchronisation ; aucun serveur pour cette démo | Lecture synchronisée, joueurs sur le terrain 3D, sélection | Essayer la démo sur le PC |
+| 18 | 1:00 | Avancer puis revenir dans la vidéo | Les annotations et le terrain reprennent la même image vidéo | Positions et temps de lecture synchronisés | Refaire les déplacements au PC |
+| 19 | 1:00 | Montrer le mode Analyse locale et les limites | Les vidéos personnelles sont analysées sur le PC de l’utilisateur ; les positions projetées sont des estimations | Explication du mode local et du traitement hors de Pages | [Documentation du serveur](../analysis/README.md) |
 | 20 | 2:00 | Dossier d'évaluation, matrice de conformité, tests | 54 exigences tracées ; ce qui reste demande un téléphone ; ATTRIBUTION.md et contributions | [dossier-evaluation.md](dossier-evaluation.md) ouvert | Captures de `docs/images/glass/` |
 
 ## Ce qu'il ne faut pas affirmer
@@ -45,8 +45,7 @@ jamais d'un seul appareil ni du réseau.
 - Que l'AR de la version actuelle a été validée sur téléphone : seules des versions antérieures l'ont été
   (12 et 14 novembre). Les essais P0 à P12 de [recette.md](validation/recette.md) restent à faire.
 - Que les vitesses et distances du visualiseur sont des mesures sportives : aucune vérité terrain.
-- Que le classement des équipes est validé : il a été contrôlé visuellement par l'assistant IA, et les
-  équipes de Samsunspor–Altınordu, la démonstration ouverte par défaut, sont fausses (verdict affiché).
+- Que le classement des équipes sur de vraies vidéos est validé : les contrôles exploratoires étaient assistés et restent historiques.
 - Qu'Iyed Rachdi ou Ghassen Dalleji ont réalisé une partie précise sans leur confirmation
   ([matrice des contributions](matrice-contributions-academiques.md)).
 
@@ -54,7 +53,7 @@ jamais d'un seul appareil ni du réseau.
 
 | Question | Réponse courte | Où le montrer |
 |---|---|---|
-| Pourquoi pas de repli WebGL ? | Exigence du professeur ; un repli masquerait l'absence de WebGPU. Le mode `?webgl` ne sert qu'aux tests. | `src/renderer/webgpu.mjs` |
+| Pourquoi pas de repli WebGL ? | Exigence du professeur ; un repli masquerait l'absence de WebGPU. L’ancien paramètre `?webgl` est ignoré. | `src/renderer/webgpu.mjs` |
 | Comment le terrain reste-t-il en place ? | `XRAnchor` créé au toucher ; le suivi interrompu garde l'ancre. | `src/ar/ar-surface.mjs` |
 | Comment annulez-vous une action ? | Chaque action est une commande avec `execute` et `undo` ; un seul historique. | `src/tactics/commands.mjs` |
 | Que fait l'IA dans le projet ? | Rien dans le tableau tactique (hors périmètre §2.5). Le visualiseur analyse une vidéo : détection, suivi, équipes, calibration. | [explications-techniques.md](architecture/explications-techniques.md) |

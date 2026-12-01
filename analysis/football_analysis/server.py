@@ -15,9 +15,9 @@ API (JSON) :
 - POST /api/analyses/<id>/interrupt : interruption au prochain lot d'images, reprenable ensuite ;
 - GET  /api/analyses/<id>/video : vidéo source, avec lecture partielle (Range) pour l'avance rapide.
 
-Pages : visualizer.html et les dossiers src/, styles/, assets/ et demo/ du dépôt. Le serveur ne sert ni index.html,
-ni sw.js, ni sw.mjs, ni manifest.json : le Service Worker de l'application AR ne peut donc pas s'installer sur
-son origine, où il mettrait en cache les réponses de l'API et casserait la lecture partielle.
+Pages : visualizer.html, les dossiers src/, styles/, assets/ et demo/ et les modules Three.js WebGPU épinglés.
+Le serveur ne sert ni index.html, ni sw.js, ni sw.mjs, ni manifest.json : le Service Worker de l'application AR
+ne peut donc pas s'installer sur son origine, où il mettrait en cache les réponses de l'API et casserait la lecture partielle.
 
 Le serveur écoute 127.0.0.1 par défaut : il n'est pas prévu pour être exposé sur un réseau.
 
@@ -68,6 +68,9 @@ STATIC_TYPES = {
 
 #: Chemins statiques servis, relatifs à la racine du dépôt.
 STATIC_PREFIXES = ("/visualizer.html", "/src/", "/styles/", "/assets/", "/demo/")
+THREE_RUNTIME_PATH = re.compile(
+    r"/vendor/three-r187-webgpu/(?:three(?:\.tsl)?\.mjs|addons/controls/OrbitControls\.mjs|chunks/chunk-[A-Z0-9]+\.mjs)"
+)
 
 #: Page publique autorisée par défaut à utiliser le serveur local : le site GitHub Pages du projet.
 DEFAULT_ALLOWED_ORIGINS = ("https://bilelkhlif.github.io",)
@@ -520,9 +523,13 @@ class RequestHandler(BaseHTTPRequestHandler):
         @role Analyse vidéo — serveur (pages)
         """
         root = self.server.static_root
-        target = (root / path.lstrip("/")).resolve()
-        allowed = (path == "/visualizer.html" or path.startswith(STATIC_PREFIXES[1:])) and root in target.parents and ".." not in path
-        if not allowed or not target.is_file():
+        requested = root / path.lstrip("/")
+        target = requested.resolve()
+        allowed = (
+            path == "/visualizer.html" or path.startswith(STATIC_PREFIXES[1:])
+            or (THREE_RUNTIME_PATH.fullmatch(path) is not None and target == requested)
+        )
+        if not allowed or root not in target.parents or ".." in path or not target.is_file():
             self.send_error_json(HTTPStatus.NOT_FOUND, "Fichier introuvable.")
             return
         content_type = STATIC_TYPES.get(target.suffix.lower()) or mimetypes.guess_type(target.name)[0] or "application/octet-stream"

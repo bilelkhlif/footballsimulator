@@ -1,10 +1,14 @@
 /**
  * Tests de bout en bout de la PWA (phase 6), dans Chrome, avec le vrai Service Worker : page
  * hors-ligne dédiée à l'analyse de match, à la racine et sous un sous-chemin comme GitHub Pages ;
- * rendu suspendu quand l'onglet est masqué.
+ * rendu suspendu quand l'onglet est masqué ; Service Worker qui ne s'installe pas, signalé sans bloquer.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { REPO_ROOT, startServer } from './serve.mjs';
+import { waitForServiceWorker } from './service-worker-helpers.mjs';
 
 /** Contexte de bureau, comme les autres parcours. */
 const DESKTOP = { viewport: { width: 1280, height: 800 } };
@@ -42,7 +46,7 @@ async function testVisualizerOfflinePage(browser, url, label, record) {
     const page = await context.newPage();
     await page.goto(url, { waitUntil: 'load' });
     await page.waitForSelector('body.is-ready', { timeout: 20000 });
-    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await waitForServiceWorker(page);
     // Deuxième chargement : la page est contrôlée par le Service Worker, la coquille est en cache.
     await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('body.is-ready', { timeout: 20000 });
@@ -149,6 +153,40 @@ async function testRenderSuspension(browser, url, record) {
 }
 
 /**
+ * Service Worker impossible à installer (une ressource de la coquille absente du serveur) : l'attente
+ * des tests est bornée et nomme la ressource, et l'application démarre quand même.
+ * @param {import('playwright-core').Browser} browser
+ * @param {(name: string, status: string, detail?: string) => void} record
+ * @responsable Bilel Khlif
+ * @date 2026-11-30
+ * @role Tests de bout en bout — installation du Service Worker en échec
+ */
+async function testFailedInstallation(browser, record) {
+  const name = 'Service Worker qui ne s\'installe pas : attente bornée, ressource en échec nommée, application démarrée';
+  const missing = './src/ressource-absente.mjs';
+  const server = await startServer();
+  const context = await browser.newContext(DESKTOP);
+  try {
+    const source = await readFile(path.join(REPO_ROOT, 'sw.mjs'), 'utf8');
+    server.setOverride('sw.mjs', source.replace("'./index.html',", `'./index.html',\n  '${missing}',`));
+    await context.addInitScript(skipOnboarding);
+    const page = await context.newPage();
+    await page.goto(server.url, { waitUntil: 'load' });
+    await page.waitForSelector('body.is-ready', { timeout: 20000 });
+    const start = Date.now();
+    const message = await waitForServiceWorker(page, { timeout: 4000 }).then(() => null, (error) => error.message);
+    const seconds = (Date.now() - start) / 1000;
+    const ok = message !== null && message.includes(`404 ${missing}`) && seconds < 15;
+    record(name, ok ? 'ok' : 'échec', `${seconds.toFixed(1)} s ; ${message ?? 'le Service Worker s\'est installé'}`);
+  } catch (error) {
+    record(name, 'échec', error.message.split('\n')[0]);
+  } finally {
+    await context.close();
+    await server.close();
+  }
+}
+
+/**
  * Parcours PWA de la phase 6.
  * @param {import('playwright-core').Browser} browser
  * @param {{root: string, subPath: string}} urls adresses à la racine et sous un sous-chemin
@@ -162,4 +200,5 @@ export async function runPwaPhase6Tests(browser, { root, subPath }, record) {
   await testVisualizerOfflinePage(browser, root, 'racine', record);
   await testVisualizerOfflinePage(browser, subPath, 'sous-chemin', record);
   await testRenderSuspension(browser, root, record);
+  await testFailedInstallation(browser, record);
 }

@@ -7,9 +7,8 @@
  * ni le hit test sans son module d'environnement synthétique (@iwer/sem). Ce module ajoute :
  * 1. XRGPUBinding émulé : la couche de projection est le canvas WebGPU de l'application, et
  *    three.js y dessine directement (vue unique, comme un téléphone) ;
- * 2. une horloge d'images : IWER ne cadence les images d'une session que si elle a une couche de
- *    base WebGL. Une couche vide, sur un canvas caché de 1 pixel, lui sert d'horloge : rien n'y
- *    est dessiné, et elle n'existe qu'avec ?iwer. Sur téléphone, aucune couche WebGL n'est créée ;
+ * 2. une boucle IWER cadencée par la fenêtre et conditionnée à la couche de projection WebGPU
+ *    active. Elle réutilise les images, files de callbacks, ancres et entrées d'IWER 2.7.0 ;
  * 3. une table virtuelle pour le hit test : un plan horizontal de 1,6 × 1 m, à 72 cm du sol et
  *    90 cm devant la position de départ. Le regard du téléphone émulé la touche ou non ;
  * 4. le toucher sur l'écran : un clic sur la scène appuie sur la gâchette de la manette droite
@@ -22,12 +21,8 @@
  * 5. la pose de départ : téléphone tenu à 1,35 m du sol, incliné de 35° vers la table ;
  * 6. une seule vue, comme l'écran d'un téléphone : IWER 2.7.0 rend toujours les deux yeux d'un
  *    casque (sans stéréo, la seconde vue a une largeur nulle) ; on ne garde que la première ;
- * 7. en mode test WebGL (?webgl) : un vrai framebuffer pour la couche WebGL de three.js, recopié
- *    dans le canvas à la fin de chaque image (voir provideLayerFramebuffer).
- *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
-
 /** Table virtuelle de l'émulateur, dans l'espace local-floor, en mètres. */
 export const VIRTUAL_TABLE = Object.freeze({ height: 0.72, centerX: 0, centerZ: -0.9, halfSizeX: 0.8, halfSizeZ: 0.5 });
 
@@ -37,14 +32,8 @@ export const START_POSE = Object.freeze({ height: 1.35, pitchDownDegrees: 35 });
 /** Durée d'appui de la gâchette émulée, en millisecondes : au moins une image de la session. */
 const TRIGGER_PRESS_MS = 120;
 
-/** Canvas WebGPU de l'application, cible de la couche de projection émulée. */
-let targetCanvas = null;
-
-/** Couche-horloge de chaque session (voir startFrameClock). */
-const clockLayers = new WeakMap();
-
-/** Framebuffer réel de chaque couche WebGL du mode test (voir provideLayerFramebuffer). */
-const layerFramebuffers = new WeakMap();
+/** Moteur de rendu cible de la couche de projection émulée. */
+let targetRenderer = null;
 
 /**
  * Fait tourner un vecteur par un quaternion unitaire (v' = q v q⁻¹).
@@ -271,15 +260,21 @@ class EmulatedHitTestResult {
  */
 class EmulatedProjectionLayer {
   /**
-   * @param {HTMLCanvasElement} canvas
+   * @param {XRSession} session
+   * @param {import('three/webgpu').Renderer} renderer
    * @param {{colorFormat?: GPUTextureFormat}} init
    * @responsable Bilel Khlif
    * @date 2026-11-14
    * @role Développement — liaison WebXR/WebGPU émulée
    */
-  constructor(canvas, init) {
-    this.canvas = canvas;
-    this.context = canvas.getContext('webgpu'); // le même contexte que celui configuré par three.js
+  constructor(session, renderer, init) {
+    this.session = session;
+    this.canvas = renderer.domElement;
+    this.canvasTarget = renderer.getCanvasTarget();
+    this.context = this.canvas.getContext('webgpu'); // le même contexte que celui configuré par three.js
+    if (!this.context) {
+      throw new DOMException('Canvas WebGPU indisponible pour la couche de projection.', 'InvalidStateError');
+    }
     this.colorFormat = init.colorFormat;
     this.textureArrayLength = 1;
     this.ignoreDepthValues = true;
@@ -315,31 +310,22 @@ class EmulatedProjectionLayer {
    * @role Développement — liaison WebXR/WebGPU émulée
    */
   destroy() {}
-}
 
-/**
- * Horloge d'images pour IWER : une couche WebGL vide, sur un canvas caché de 1 pixel.
- * @param {XRSession} session
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — horloge d'images de l'émulateur
- */
-function startFrameClock(session) {
-  if (clockLayers.has(session)) {
-    return;
+  /**
+   * Synchronise la cible de rendu avant le calcul de la projection de la prochaine image XR.
+   * @responsable Bilel Khlif
+   * @date 2026-11-30
+   * @role Développement — redimensionnement de la couche de projection WebGPU
+   */
+  prepareFrame() {
+    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    const width = Math.max(1, this.canvas.clientWidth);
+    const height = Math.max(1, this.canvas.clientHeight);
+    if (this.canvas.width !== Math.floor(width * pixelRatio) || this.canvas.height !== Math.floor(height * pixelRatio)) {
+      // La cible Three.js invalide aussi les textures GPU associées au canvas.
+      this.canvasTarget.setDrawingBufferSize(width, height, pixelRatio);
+    }
   }
-  const clockCanvas = document.createElement('canvas');
-  clockCanvas.width = 1;
-  clockCanvas.height = 1;
-  clockCanvas.dataset.role = 'iwer-frame-clock';
-  clockCanvas.style.display = 'none';
-  document.body.append(clockCanvas);
-  const gl = clockCanvas.getContext('webgl2');
-  const clockLayer = new XRWebGLLayer(session, gl);
-  clockLayers.set(session, clockLayer);
-  clockSet.add(clockLayer);
-  session.updateRenderState({ baseLayer: clockLayer });
-  session.addEventListener('end', () => clockCanvas.remove(), { once: true });
 }
 
 /**
@@ -395,11 +381,19 @@ class EmulatedXRGPUBinding {
    * @role Développement — liaison WebXR/WebGPU émulée
    */
   createProjectionLayer(init = {}) {
-    if (!targetCanvas) {
+    if (!targetRenderer) {
       throw new DOMException('Canvas de rendu de l’application inconnu.', 'InvalidStateError');
     }
-    startFrameClock(this.#session);
-    return new EmulatedProjectionLayer(targetCanvas, init);
+    const layer = new EmulatedProjectionLayer(this.#session, targetRenderer, init);
+    const { style } = layer.canvas;
+    const { width, height } = style;
+    style.width = '100%';
+    style.height = '100%';
+    this.#session.addEventListener('end', () => {
+      style.width = width;
+      style.height = height;
+    }, { once: true });
+    return layer;
   }
 
   /**
@@ -423,137 +417,7 @@ class EmulatedXRGPUBinding {
 }
 
 /**
- * Cherche l'accesseur d'une propriété dans la chaîne des prototypes.
- * @param {object} object
- * @param {string} name
- * @returns {() => any}
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — rendu émulé du mode test WebGL
- */
-function findGetter(object, name) {
-  for (let proto = Object.getPrototypeOf(object); proto; proto = Object.getPrototypeOf(proto)) {
-    const descriptor = Object.getOwnPropertyDescriptor(proto, name);
-    if (descriptor?.get) {
-      return descriptor.get;
-    }
-  }
-  throw new Error(`Accesseur ${name} introuvable.`);
-}
-
-/**
- * Crée un framebuffer de la taille du canvas, avec couleur et profondeur, sans changer les
- * liaisons WebGL que three.js connaît.
- * @param {WebGL2RenderingContext} gl
- * @param {number} width
- * @param {number} height
- * @returns {{framebuffer: WebGLFramebuffer, renderbuffers: WebGLRenderbuffer[], width: number, height: number}}
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — rendu émulé du mode test WebGL
- */
-function createLayerFramebuffer(gl, width, height) {
-  const previousFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING);
-  const previousRenderbuffer = gl.getParameter(gl.RENDERBUFFER_BINDING);
-  const framebuffer = gl.createFramebuffer();
-  const color = gl.createRenderbuffer();
-  const depth = gl.createRenderbuffer();
-  gl.bindRenderbuffer(gl.RENDERBUFFER, color);
-  gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, width, height);
-  gl.bindRenderbuffer(gl.RENDERBUFFER, depth);
-  gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH24_STENCIL8, width, height);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
-  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, color);
-  gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, depth);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, previousFramebuffer);
-  gl.bindRenderbuffer(gl.RENDERBUFFER, previousRenderbuffer);
-  return { framebuffer, renderbuffers: [color, depth], width, height };
-}
-
-/**
- * Mode test WebGL : IWER dessine la couche WebGL dans le framebuffer par défaut du canvas
- * (XRWebGLLayer.framebuffer vaut null). Un vrai navigateur fournit un framebuffer opaque non
- * nul, et le backend WebGL de three.js r187 l'exige : il s'en sert de clé dans une WeakMap.
- * Chaque couche WebGL de l'application reçoit donc un vrai framebuffer ; copyLayerToCanvas le
- * recopie dans le canvas à la fin de chaque image. La couche-horloge garde son framebuffer nul.
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — rendu émulé du mode test WebGL
- */
-function provideLayerFramebuffer() {
-  const proto = globalThis.XRWebGLLayer.prototype;
-  const readFramebuffer = Object.getOwnPropertyDescriptor(proto, 'framebuffer').get;
-  Object.defineProperty(proto, 'framebuffer', {
-    configurable: true,
-    get() {
-      const gl = this.context;
-      if (isClockLayer(this) || !(gl instanceof WebGL2RenderingContext)) {
-        return readFramebuffer.call(this);
-      }
-      const width = gl.drawingBufferWidth;
-      const height = gl.drawingBufferHeight;
-      let target = layerFramebuffers.get(this);
-      if (!target || target.width !== width || target.height !== height) {
-        if (target) {
-          gl.deleteFramebuffer(target.framebuffer);
-          target.renderbuffers.forEach((renderbuffer) => gl.deleteRenderbuffer(renderbuffer));
-        }
-        target = createLayerFramebuffer(gl, width, height);
-        layerFramebuffers.set(this, target);
-      }
-      return target.framebuffer;
-    },
-  });
-}
-
-/**
- * Indique si une couche est la couche-horloge d'une session.
- * @param {XRWebGLLayer} layer
- * @returns {boolean}
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — rendu émulé du mode test WebGL
- */
-function isClockLayer(layer) {
-  return clockSet.has(layer);
-}
-
-/** Couches-horloges, pour les reconnaître depuis la couche elle-même. */
-const clockSet = new WeakSet();
-
-/**
- * Recopie dans le canvas l'image que three.js a dessinée dans le framebuffer d'une couche WebGL,
- * en rétablissant ensuite les liaisons et le test de découpe (scissor) de three.js.
- * @param {XRWebGLLayer|null} layer couche de base de la session
- * @responsable Bilel Khlif
- * @date 2026-11-14
- * @role Développement — rendu émulé du mode test WebGL
- */
-function copyLayerToCanvas(layer) {
-  const target = layer && layerFramebuffers.get(layer);
-  if (!target) {
-    return;
-  }
-  const gl = layer.context;
-  const previousRead = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
-  const previousDraw = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING);
-  const scissor = gl.isEnabled(gl.SCISSOR_TEST);
-  if (scissor) {
-    gl.disable(gl.SCISSOR_TEST);
-  }
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, target.framebuffer);
-  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-  gl.blitFramebuffer(0, 0, target.width, target.height, 0, 0, target.width, target.height, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, previousRead);
-  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, previousDraw);
-  if (scissor) {
-    gl.enable(gl.SCISSOR_TEST);
-  }
-}
-
-/**
- * Prépare une session IWER : couches de projection visibles dans renderState, hit test sur la
- * table virtuelle, et clic sur la scène changé en select.
+ * Prépare une session IWER : hit test sur la table virtuelle et clic sur la scène changé en select.
  * @param {XRSession} session
  * @param {object} xrDevice appareil émulé par IWER
  * @responsable Bilel Khlif
@@ -561,39 +425,16 @@ function copyLayerToCanvas(layer) {
  * @role Développement — installation de l'émulation WebXR
  */
 function prepareSession(session, xrDevice) {
-  // renderState.layers : IWER ignore les couches ; on garde celles que three.js déclare. La couche
-  // de l'horloge n'est pas montrée comme couche de rendu ; une vraie couche WebGL (mode test) l'est.
-  const readRenderState = findGetter(session, 'renderState');
-  const updateRenderState = session.updateRenderState.bind(session);
-  let layers = [];
-  session.updateRenderState = (state = {}) => {
-    const { layers: requestedLayers, ...rest } = state;
-    if (requestedLayers) {
-      layers = [...requestedLayers];
-    }
-    updateRenderState(rest);
-  };
-  Object.defineProperty(session, 'renderState', {
-    configurable: true,
-    get() {
-      const { depthNear, depthFar, inlineVerticalFieldOfView, baseLayer } = readRenderState.call(session);
-      const appBaseLayer = baseLayer && baseLayer !== clockLayers.get(session) ? baseLayer : null;
-      return { depthNear, depthFar, inlineVerticalFieldOfView, baseLayer: appBaseLayer, layers };
-    },
-  });
-
   // Vue affichée (pose et projection), relevée à chaque image : un clic devient un rayon à travers
   // le point cliqué de cette vue, exactement comme l'image que l'on voit.
   const view = { position: null, orientation: null, projection: new Float32Array(16) };
   let floorSpace = null;
   session.requestReferenceSpace('local-floor').then((space) => { floorSpace = space; }).catch(() => {});
 
-  // Mode test WebGL : après chaque image de l'application, l'image de la couche va dans le canvas.
   const requestAnimationFrame = session.requestAnimationFrame.bind(session);
   session.requestAnimationFrame = (callback) => requestAnimationFrame((time, frame) => {
     recordView(frame, floorSpace, view);
     callback(time, frame);
-    copyLayerToCanvas(readRenderState.call(session).baseLayer);
   });
 
   // Hit test : la table virtuelle, à la place du module d'environnement synthétique d'IWER.
@@ -607,6 +448,7 @@ function prepareSession(session, xrDevice) {
 
   // Toucher : comme le DOM Overlay, le geste est d'abord proposé à l'interface (beforexrselect) ;
   // sinon, la manette droite vise le point cliqué et sa gâchette est brièvement enfoncée.
+  let triggerRelease;
   const onPointerDown = (event) => {
     const controller = xrDevice.controllers?.right;
     if (!controller) {
@@ -619,7 +461,8 @@ function prepareSession(session, xrDevice) {
     }
     aimControllerAt(controller, event, view);
     controller.updateButtonValue('trigger', 1);
-    setTimeout(() => controller.updateButtonValue('trigger', 0), TRIGGER_PRESS_MS);
+    clearTimeout(triggerRelease);
+    triggerRelease = setTimeout(() => controller.updateButtonValue('trigger', 0), TRIGGER_PRESS_MS);
   };
   // Survol : la manette suit le pointeur, comme une manette suivie en continu (aperçu des flèches).
   const onPointerMove = (event) => {
@@ -633,6 +476,7 @@ function prepareSession(session, xrDevice) {
   session.addEventListener('end', () => {
     window.removeEventListener('pointerdown', onPointerDown, true);
     window.removeEventListener('pointermove', onPointerMove, true);
+    clearTimeout(triggerRelease);
   }, { once: true });
 }
 
@@ -672,7 +516,7 @@ function aimControllerAt(controller, event, view) {
   if (!view.position) {
     return false;
   }
-  const rect = (targetCanvas ?? document.documentElement).getBoundingClientRect();
+  const rect = (targetRenderer?.domElement ?? document.documentElement).getBoundingClientRect();
   const ndc = {
     x: ((event.clientX - rect.left) / rect.width) * 2 - 1,
     y: -((event.clientY - rect.top) / rect.height) * 2 + 1,
@@ -684,12 +528,12 @@ function aimControllerAt(controller, event, view) {
 }
 
 /**
- * Installe les compléments, juste après xrDevice.installRuntime(), et avant la création du moteur
+ * Installe les compléments, juste après l’installation du runtime IWER, et avant la création du moteur
  * de rendu : three.js r187 vérifie la présence de XRGPUBinding une seule fois, à sa création.
  * @param {object} options
  * @param {object} options.xrDevice appareil émulé par IWER
- * @returns {{setCanvas: (canvas: HTMLCanvasElement) => void}} pour donner ensuite le canvas WebGPU
- *   de l'application, cible de la couche de projection émulée
+ * @returns {{setRenderer: (renderer: import('three/webgpu').Renderer) => void}} pour donner ensuite
+ *   le moteur de rendu et sa cible à la couche de projection émulée
  * @responsable Bilel Khlif
  * @date 2026-11-14
  * @role Développement — installation de l'émulation WebXR
@@ -697,10 +541,6 @@ function aimControllerAt(controller, event, view) {
 export function installXrEmulationExtras({ xrDevice }) {
   // Une seule vue, comme l'écran d'un téléphone : la première vue couvre alors tout l'écran.
   xrDevice.stereoEnabled = false;
-
-  // Mode test WebGL : un vrai framebuffer par couche WebGL, comme dans un vrai navigateur.
-  provideLayerFramebuffer();
-
 
   // Pose de départ : téléphone tenu au-dessus de la table, incliné vers elle (rotation autour de X).
   const halfAngle = -(START_POSE.pitchDownDegrees * Math.PI) / 360;
@@ -710,6 +550,7 @@ export function installXrEmulationExtras({ xrDevice }) {
   // Liaison WebXR/WebGPU : la vraie, si Chrome l'expose, ne sait pas travailler avec une session
   // IWER ; elle est remplacée par l'émulation pendant toute la visite.
   globalThis.XRGPUBinding = EmulatedXRGPUBinding;
+  globalThis.XRProjectionLayer = EmulatedProjectionLayer;
 
   // IWER a installé sa classe XRFrame : on en adapte deux méthodes.
   const frameProto = globalThis.XRFrame.prototype;
@@ -742,8 +583,8 @@ export function installXrEmulationExtras({ xrDevice }) {
   };
 
   return {
-    setCanvas(canvas) {
-      targetCanvas = canvas;
+    setRenderer(renderer) {
+      targetRenderer = renderer;
     },
   };
 }

@@ -85,7 +85,7 @@ d'ATTRIBUTION.md). Rien ici ne lui attribue du code qu'il n'a pas écrit.
 - **Difficulté** : la liaison WebXR–WebGPU (`XRGPUBinding`) était encore expérimentale dans Chrome ; le
   `WebGPURenderer` de three.js bascule seul vers WebGL ; un défaut de cible de rendu XR de three.js r187
   cassait l'AR sur un appareil à une seule vue.
-- **Où** : `src/renderer/webgpu.mjs` (classe `WebGpuOnlyRenderer`), `src/renderer/webgl-test-mode.mjs`, PR #6 et #7 [G].
+- **Où** : `src/renderer/webgpu.mjs` (classe `WebGpuOnlyRenderer`) et historique des PR #6 et #7 [G]. Le mode de test historique est retiré du candidat.
 - **Tests** : vérifications « aucun contexte WebGL » et parcours AR émulé dans les deux modes [A].
 - **Résultat** : AR rendue en WebGPU réussie sur le TECNO POVA 6 Pro 5G, et AR du mode test sur le
   Galaxy S10e, essais de Bilel Khlif du 14 novembre 2026 [P] (`docs/academic/sprint-3.md`, partie 13).

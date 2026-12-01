@@ -1,20 +1,22 @@
 # Recette finale
 
-État au 16 novembre 2026, à la fin du sprint 6, de chaque besoin du cahier des charges (§2.2) et de chaque critère d'acceptation (§4.3). Application : https://bilelkhlif.github.io/footballsimulator/ (publiée depuis `main`).
+Cette recette distingue la version de soutenance de ses essais historiques. Le site GitHub Pages
+public correspond à une publication antérieure. Évaluer le paquet issu de la branche de soutenance
+et consigner le commit du site testé.
 
 Trois niveaux de validation sont distingués. Seul le premier vaut pour un critère mesuré sur téléphone :
 
 | Niveau | Ce que c'est |
 | --- | --- |
 | **Physique** | Essai sur un vrai téléphone, par l'équipe, avec la caméra et ARCore. Seuls les résultats rapportés par l'équipe sont repris ici |
-| **Émulée** | Vraie session WebXR de Chrome sur PC, avec l'émulateur IWER : table virtuelle pour le hit test, toucher simulé par une manette visant le point cliqué. Vérifiée par les tests de bout en bout, en WebGPU et en mode test WebGL |
+| **Émulée** | Vraie session WebXR de Chrome sur PC, avec l'émulateur IWER : table virtuelle pour le hit test, toucher simulé par une manette visant le point cliqué. Vérifiée par les tests de bout en bout en WebGPU |
 | **Automatisée** | Tests unitaires sous Node.js (WebXR et WebGPU remplacés par des doublures) et tests de bout en bout dans Chrome |
 
 **Résultat automatisé du 16 novembre 2026** : 182 tests unitaires et 79 vérifications de bout en bout, tous réussis (`npm test`).
 
-**Validation automatisée finale du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné. Détail : [regles-des-fleches.md](../architecture/regles-des-fleches.md), [ergonomie.md](../architecture/ergonomie.md), [migration-mjs.md](../architecture/migration-mjs.md).
+**Validation historique du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné. Détail : [regles-des-fleches.md](../architecture/regles-des-fleches.md), [ergonomie.md](../architecture/ergonomie.md), [migration-mjs.md](../architecture/migration-mjs.md).
 
-**Version des essais physiques.** Les essais physiques consignés ont été faits les 12 et 14 novembre, sur les versions publiées à ces dates, avant les sprints 5 et 6. La version finale n'a été vérifiée qu'en émulation et par les tests automatisés. Les essais de la partie 5 sont à faire sur elle.
+**Version des essais physiques.** Les essais physiques consignés ont été faits les 12 et 14 novembre, sur les versions publiées à ces dates, avant les sprints 5 et 6. Les essais natifs de la version de soutenance restent à faire selon les parties 5 et 6. Les résultats sur PC sont recensés dans le [dossier d’évaluation](../dossier-evaluation.md).
 
 ---
 
@@ -22,7 +24,7 @@ Trois niveaux de validation sont distingués. Seul le premier vaut pour un crit�
 
 | ID | Besoin (priorité) | Automatisée et émulée | Physique | Statut |
 | --- | --- | --- | --- | --- |
-| BF1 | Démarrer une session AR par « Entrer en AR » (haute) | Session WebGPU ouverte puis fermée, par le bouton et par le système, cinq fois de suite ; échecs signalés (caméra refusée, réglage WebGPU absent) | 12 nov. : entrée en AR, terrain visible et sortie sur deux téléphones Android avec Chrome (Samsung Galaxy S récent, TECNO POVA 6 Pro 5G), en WebGL à l'époque. 14 nov. : AR rendue en WebGPU réussie sur le TECNO POVA 6 Pro 5G ; mode test WebGL réussi sur le Galaxy S10e | **Validé** sur téléphone (versions du 12 et du 14 novembre) ; version finale vérifiée en émulation |
+| BF1 | Démarrer une session AR par « Entrer en AR » (haute) | Session WebGPU ouverte puis fermée, par le bouton et par le système, cinq fois de suite ; échecs signalés (caméra refusée, réglage WebGPU absent) | 12 nov. : entrée en AR, terrain visible et sortie sur deux téléphones Android avec Chrome (Samsung Galaxy S récent, TECNO POVA 6 Pro 5G), en WebGL à l'époque. 14 nov. : AR rendue en WebGPU réussie sur le TECNO POVA 6 Pro 5G ; mode test WebGL réussi sur le Galaxy S10e | Validé sur des versions des 12 et 14 novembre ; essais natifs de cette version à faire |
 | BF2 | Réticule sur la surface détectée (haute) | Réticule sur la table virtuelle ; aucun réticule hors de la table | 14 nov. : AR réussie sur le TECNO POVA 6 Pro 5G et sur le Galaxy S10e (mode test), sans détail des étapes consigné | Validé en émulation ; à confirmer sur téléphone |
 | BF3 | Poser le terrain d'un toucher (haute) | Terrain posé sur la table, puis ancré ; reposé ailleurs, tourné de 25° | Comme BF2 | Validé en émulation ; à confirmer sur téléphone |
 | BF4 | Choisir la formation de chaque équipe (haute) | 4-4-2, 4-3-3, 3-5-2 et 4-2-3-1 par les boutons, pour les deux équipes, au millimètre ; en vue 3D et en AR sur le terrain posé | Aucun essai consigné | **Validé** (automatisé, émulé) |
@@ -51,7 +53,7 @@ Trois niveaux de validation sont distingués. Seul le premier vaut pour un crit�
 | Accessibilité : simple URL, sans installation obligatoire | GitHub Pages ; installation possible (PWA) | Validé |
 | Disponibilité : hors-ligne après le premier chargement | Voir le critère « hors-ligne » | Validé (automatisé) |
 | Sécurité : HTTPS exclusivement | GitHub Pages en HTTPS ; WebXR et le Service Worker exigent un contexte sécurisé | Validé |
-| Rendu WebGPU sans repli WebGL | Aucun contexte WebGL créé ; WebGPU retiré : message, pas de repli ; `?webgl` réservé aux tests | Validé (automatisé) ; AR WebGPU réussie sur le TECNO POVA 6 Pro 5G |
+| Rendu WebGPU uniquement | Audit strict du paquet Pages ; tests Chrome en 3D et en AR émulée avec création WebGL interdite ; absence d’effet de `?webgl` | Résultats sur PC dans le dossier d’évaluation. Le résultat TECNO du 14 novembre concerne une version antérieure. |
 | Hors périmètre respecté (§2.5) | Ni simulation de match, ni multijoueur, ni compte, ni serveur | Validé |
 
 ## 4. Ce qui reste à faire sur téléphone
@@ -67,8 +69,8 @@ Chaque essai donne un résultat simple, réussi ou non, avec sa mesure. **Ne not
 ### P0. Préparation (10 minutes)
 
 1. Téléphone Android compatible ARCore, sous Android 12 ou plus. Chrome et les « Services Google Play pour la RA » sont à jour (Play Store).
-2. Dans Chrome, ouvrir `chrome://flags/#webxr-webgpu-binding`, choisir « Enabled », puis toucher « Relaunch ».
-3. Avec le réseau, ouvrir `https://bilelkhlif.github.io/footballsimulator/?diagnostics`. Attendre les badges « Rendu WebGPU » et « AR disponible (WebGPU) ». Si l'avis « Nouvelle version installée » apparaît, toucher « Recharger ».
+2. Si Chrome expose `chrome://flags/#webxr-webgpu-binding`, relever le réglage utilisé. Après modification, toucher « Relaunch ».
+3. Avec le réseau, ouvrir l'adresse sûre du [paquet de soutenance](../../README.md#déploiement) avec `?diagnostics`. Relever l'adresse et le commit servis. Attendre les badges « Rendu WebGPU » et « AR disponible (WebGPU) ». Si l'avis « Nouvelle version installée » apparaît, toucher « Recharger ».
 4. Noter le modèle du téléphone, la version d'Android et celle de Chrome (`chrome://version`).
 5. Préparer une table bien éclairée, avec un peu de texture, une pièce de monnaie et un chronomètre.
 
@@ -166,9 +168,9 @@ Terrain posé, ballon au pied du n° 9 des Bleus (outil « Déplacer »).
 
 ### P10. Passage d'une installation existante à la nouvelle version
 
-À faire une seule fois, sur un téléphone où l'application était installée **avant** la fusion de cette version dans `main`.
+Utiliser une installation de la version précédente et servir le candidat sur **la même origine sûre et la même portée**. Le test sur le site public dépend de la publication autorisée du candidat.
 
-1. Ouvrir l'application installée, avec le réseau, une fois la nouvelle version publiée. Attendu : l'application se recharge seule, ou après « Recharger », et montre la nouvelle barre d'outils à icônes.
+1. Ouvrir l'application installée une fois le candidat servi sur cette origine. Attendu : l'avis de mise à jour apparaît, puis « Recharger » ouvre la version de soutenance. Vérifier la version servie et consigner le résultat.
 2. Fermer l'application, activer le mode avion, la rouvrir. Attendu : la nouvelle version se lance hors-ligne.
 
 **Réussi si** les deux étapes donnent le résultat attendu. Noter « non applicable » si aucun téléphone n'avait l'ancienne version installée.
@@ -220,4 +222,29 @@ Installation ancienne avant fusion : oui / non · Ancienne version connue : ____
 
 Les résultats se reportent dans ce tableau, et les statuts des parties 1 et 2 ne passent à « Validé » qu'avec leur mesure.
 
-Pour chaque échec, noter l’étape, l’orientation, le message exact, la fréquence (sur 10 essais si applicable) et la preuve. Ne pas lancer P8–P10 sur l’ancien site : attendre la publication de la branche après fusion autorisée. La vidéo finale reste à réaliser par l’équipe.
+Pour chaque échec, noter l’étape, l’orientation, le message exact, la fréquence (sur 10 essais si applicable) et la preuve. Exécuter P8 et P9 sur le candidat et utiliser la même origine pour les deux versions de P10. La vidéo finale reste à réaliser par l’équipe.
+
+## 6. Liste courte pour le TECNO POVA 6 Pro 5G
+
+À faire sur le **paquet de soutenance**, depuis une origine sûre et sans `?iwer`. Vérifier que Chrome
+et les Services Google Play pour la RA sont prêts avant le test. **Aucun point n’a été vérifié sur
+cette version.** Pour valider un point, garder le résultat observé, la mesure disponible et une
+capture ou un enregistrement. Un échec indique une observation à noter, jamais un résultat déduit
+des tests sur PC.
+
+| N° | Point | Geste | Attendu | État |
+| --- | --- | --- | --- | --- |
+| T1 | WebGPU natif | Ouvrir avec `?diagnostics`. Relever Android, Chrome, `chrome://gpu` et le badge. | Badge « Rendu WebGPU » et panneau « WebGPU ». L’ajout de l’ancien paramètre `?webgl` ne modifie pas le moteur. | **NON VÉRIFIÉ** |
+| T2 | Liaison WebXR/WebGPU native | Vérifier la présence du badge d’AR WebGPU. Depuis le débogage USB, si disponible, relever `navigator.xr.isSessionSupported('immersive-ar')` et l’exposition de `XRGPUBinding`. Tester le réglage WebXR/WebGPU de Chrome s’il est présent. | Le navigateur prend en charge la session et affiche l’AR disponible. Consigner la configuration effective. | **NON VÉRIFIÉ** |
+| T3 | Entrée et tracking natifs (P1) | « Entrer en AR », autoriser la caméra, bouger lentement le téléphone. | Image de la caméra, suivi des mouvements, commandes visibles. | **NON VÉRIFIÉ** |
+| T4 | Hit test (P1) | Viser une table détectable, puis un point dépourvu de surface détectée. | Cercle doré sur la table. Il disparaît lorsque le hit test ne renvoie aucun résultat. | **NON VÉRIFIÉ** |
+| T5 | Ancre et stabilité (P2) | Poser sur la table, relever l’état « ancré » dans `?diagnostics`, placer une pièce sous un coin, tourner 60 s. | Ancre créée, coin à moins de 1 cm de la pièce, aucun saut. Signaler séparément un placement stable sans ancre. | **NON VÉRIFIÉ** |
+| T6 | Sélection et déplacement (P3) | Dix essais à 60 cm, puis dix à 1 m sur le terrain posé. | Au moins neuf réussites sur dix à chaque distance. | **NON VÉRIFIÉ** |
+| T7 | Interaction (P5, P6, P8) | Tracer une passe, une course et un tir. Tenter un tracé interdit. Actionner Annuler, Rétablir et lire une séquence. | Aperçu précis, tracé invalide refusé, état retrouvé et terrain toujours posé. | **NON VÉRIFIÉ** |
+| T8 | Perte et reprise du suivi | Couvrir la caméra 5 s, puis la découvrir. Refaire en visant le plafond, puis la table. Noter si une perte a été observée. | Le suivi reprend, le terrain retrouve sa pose sans nouvelle pose et la tactique est conservée. | **NON VÉRIFIÉ** |
+| T9 | Fluidité (P4) | Manipuler pendant 60 s ; relever six fois les images/s et le temps CPU dans le panneau diagnostic. | Les six relevés sont d’au moins 30 images/s. | **NON VÉRIFIÉ** |
+| T10 | Entrées et sorties répétées | Entrer, poser et quitter cinq fois. Faire une sortie supplémentaire par le bouton retour. | Vue 3D et tactique restaurées à chaque sortie, sans dégradation visible. Relever l’indicateur de mémoire s’il est fourni. | **NON VÉRIFIÉ** |
+| T11 | Hors-ligne et mise à jour (P7, P10) | Sur une installation existante, mettre à jour en ligne puis ouvrir le tableau en mode avion. Tester séparément l’ouverture de l’AR native après préparation d’ARCore. | Tableau utilisable hors ligne, version attendue. Le résultat natif hors ligne est consigné séparément. | **NON VÉRIFIÉ** |
+
+Appareil : __________ · Android : __________ · Chrome : __________ · ARCore : __________
+Date : __________ · Testeur : __________ · Commit : __________ · Preuves : __________

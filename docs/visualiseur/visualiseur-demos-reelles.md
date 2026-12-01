@@ -1,5 +1,7 @@
 # Démonstrations sur de vraies vidéos
 
+**Archive d’essais sur vidéos réelles.** Les six clips et leurs licences restent dans le dépôt source. Le paquet de soutenance utilise uniquement la démonstration synthétique ; les mesures ci-dessous décrivent des essais antérieurs.
+
 ## État au 26 novembre 2026 : galerie de sept matchs, équipes contrôlées
 
 La galerie propose six vidéos réelles de Wikimedia Commons et le match synthétique. Trois vidéos ont été

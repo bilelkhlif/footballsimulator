@@ -86,7 +86,9 @@ test('la page charge src/main.mjs comme module, et la carte d\'import ne vise qu
   assert.deepEqual(scripts.map(({ src }) => src), ['src/main.mjs']);
   assert.match(scripts[0].tag, /type="module"/);
   const imports = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-  assert.ok(Object.values(imports).every((target) => target.startsWith('./src/vendor/')));
+  assert.ok(Object.values(imports).every((target) => target.startsWith('./vendor/three-r187-webgpu/')));
+  const visualizer = readFileSync(path.join(ROOT, 'visualizer.html'), 'utf8');
+  assert.deepEqual(JSON.parse(visualizer.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports, imports);
 });
 
 test('le Service Worker s\'enregistre en module à l\'adresse sw.mjs', async () => {

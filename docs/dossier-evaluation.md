@@ -2,12 +2,12 @@
 
 Point d'entrée pour l'évaluation du projet du module « WebXR : réalité augmentée et calcul spatial »
 (SUP'COM, INDP3-SIA, 2026–2027). Équipe : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji. Encadrant :
-Dr. Ing. Mohamed-Bécha Kaâniche. Version décrite : `main` après la réorganisation du dépôt du
-29 novembre 2026 (code rangé par responsabilité d'après le croquis de l'enseignant, contrôles de navigation
-et d'attribution).
+Dr. Ing. Mohamed-Bécha Kaâniche. Ce dossier accompagne `release/professor-final`. La version
+associe les fonctionnalités intégrées dans `main`, la réorganisation de la PR #42 et la migration
+WebGPU. Les PR de recherche #43–#45 restent sur leurs branches.
 
-- **Application** : https://bilelkhlif.github.io/footballsimulator/ (QR code : [images/qr-code.png](images/qr-code.png))
-- **Visualiseur de match (Bêta)** : https://bilelkhlif.github.io/footballsimulator/visualizer.html
+- **Version à évaluer** : servir le [paquet préparé depuis le dépôt](../README.md#déploiement).
+- **Site public** : https://bilelkhlif.github.io/footballsimulator/ (publication antérieure à ce candidat).
 - **Code** : https://github.com/bilelkhlif/footballsimulator
 
 ## 1. Ordre de lecture
@@ -34,11 +34,26 @@ et d'attribution).
 | Documentation technique | README, [architecture.md](architecture.md), [guide-du-code.md](guide-du-code.md), [explications-techniques.md](architecture/explications-techniques.md) | Livré |
 | Manuel utilisateur illustré | [manuel-utilisateur.md](guides/manuel-utilisateur.md) | Livré |
 | Vidéo de 5 minutes au plus | [storyboard et voix off](guides/video-demonstration.md) | **À tourner par l'équipe** |
-| Déploiement GitHub Pages | site publié | Livré |
+| Paquet GitHub Pages | préparation locale du site | Candidat non publié ; le lien public ouvre la version précédente |
 
 ## 3. Résultats vérifiables
 
-### Tests automatisés (29 novembre 2026, PC Windows, Chrome, après la réorganisation)
+### Candidat du 1er décembre 2026
+
+| Vérification | Résultat | Commande |
+|---|---|---|
+| Tests unitaires JavaScript et navigation | 451 réussis, aucun échec ni cas ignoré | `npm run test:unit` |
+| Chrome sur PC | 235 vérifications réussies, dont coaching, visualiseur, AR émulée, hors-ligne, migration `sw.js` et réponses vidéo 206 | `npm run test:e2e` |
+| Python | 151 tests réussis. Les 150 tests de `main` sont conservés, avec un contrôle ajouté pour les modules WebGPU du serveur local | `python -m unittest discover -s tests` dans `analysis/` |
+| Paquet Pages sous `/footballsimulator/` | 92 fichiers JavaScript, six modules fournisseurs vérifiés, aucun chemin WebGL signalé par l’audit strict | `node tools/three-webgpu/audit-pages.mjs _site` |
+| Rendu du paquet et cinq sessions IWER | Rendu WebGPU, ancres et déplacements vérifiés. Ressources GPU stables après les sorties. Aucune tentative de contexte WebGL, de couche XR WebGL ou de requête CDN | `node tests/three-webgpu-distribution.mjs _site` |
+| Installation et mise à jour PWA | 94 réponses du cache vérifiées octet par octet. Ancien cache `af317fb3b1567c60` remplacé par `ceb9199a2c482994`. Première ouverture IWER réussie hors ligne dans les deux cas | `node tests/pages-webgpu-upgrade.mjs _site` |
+
+Préparer `_site` avec `node tests/prepare-pages.mjs _site`. Les deux [distributions](../README.md#déploiement) sont reproductibles et vérifiées avec `--check`. La suite du candidat écarte les 21 tests Python expérimentaux des PR #43–#45. Les résultats de cette version sur téléphone restent à mesurer. [Recette native TECNO](validation/recette.md#6-liste-courte-pour-le-tecno-pova-6-pro-5g)
+
+### Référence historique du 29 novembre 2026
+
+Ces chiffres décrivent la réorganisation avant la migration WebGPU du paquet de soutenance.
 
 | Suite | Résultat | Commande |
 |---|---|---|
@@ -56,7 +71,7 @@ Les tests vérifient aussi que les erreurs sont détectées : erreurs introduite
 et 6, toutes détectées. Les vérifications « AR » sont émulées (session WebXR de Chrome, IWER) : **elles ne
 remplacent pas un essai sur téléphone.**
 
-### Mesures
+### Mesures historiques
 
 | Mesure | Valeur | Conditions |
 |---|---|---|
@@ -68,7 +83,7 @@ remplacent pas un essai sur téléphone.**
 | Vidéos de démonstration | 4,4 à 10,6 Mo pour les six vidéos réelles (45,4 Mo au total) ; 1,3 Mo pour la synthétique | H.264 720p, sans audio, jamais mises en cache par le Service Worker |
 | Analyse GPU d'un clip de 15 à 30 s | 129 à 208 s (5,4 à 9,0 fois la durée) | RTX 2050 4 Gio, PyTorch 2.14.1+cu126 ; pic PyTorch 627 Mio ; six analyses du 26 novembre |
 
-### Analyse vidéo : la correction mesurée
+### Analyse vidéo : la correction mesurée sur les jeux historiques
 
 | Vidéo | Déplacements > 12 m/s, avant → après stabilisation | Calibration (contrôle visuel) |
 |---|---|---|
@@ -80,7 +95,7 @@ Mêmes détections avant et après ; méthode et limites : [stabilisation-homogr
 Les trois vidéos ajoutées le 26 novembre ont aussi une calibration fausse, masquée ; aucun rejeu sans
 stabilisation n'y a été fait.
 
-### Analyse vidéo : le classement des équipes (26 novembre)
+### Analyse vidéo : le classement historique des équipes (26 novembre)
 
 Contrôle visuel d'une planche par vidéo : une vignette par trajectoire de joueur suivie au moins
 8 images, rangée selon l'équipe attribuée, et cinq images le long de chaque trajectoire douteuse. Ce
@@ -106,7 +121,7 @@ Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes,
 | Vidéo de démonstration | Livrable du cahier (§5.4) | Équipe |
 | Accord de licence de l'application académique | Œuvre collective : un seul coauteur ne peut pas la licencier ([LICENSING.md](../LICENSING.md)) | Iyed Rachdi, Ghassen Dalleji, Bilel Khlif |
 | Déclarations d'Iyed Rachdi et de Ghassen Dalleji dans ATTRIBUTION.md | Huit entrées préparées d'après Git pour leurs PR (#26 à #41) ; l'usage d'un assistant, les consignes et les vérifications restent à déclarer par chacun | Iyed Rachdi, Ghassen Dalleji |
-| Calibration de référence des deux démonstrations rejetées | L'outil existe et est testé ; l'annotation de ces vues basses reste à faire | Volontaire |
+
 
 ## 5. Risques pour l'évaluation, dits franchement
 
@@ -120,12 +135,12 @@ Audit interne sur huit vidéos de la DFL (suivis figés) inchangé : 444 justes,
   travail ([matrice des contributions](matrice-contributions-academiques.md)). Leurs déclarations d'usage
   d'un assistant sont préparées dans ATTRIBUTION.md mais **pas encore confirmées par eux** : tant qu'elles
   ne le sont pas, l'attribution n'est pas définitive.
-- **Visualiseur** : extension hors cahier (§2.5 exclut l'IA des joueurs du tableau, que l'application
-  respecte). Ses vitesses et distances ne sont pas validées physiquement ; cinq des six vidéos réelles ont
-  une calibration fausse, masquée. Les équipes de la démonstration ouverte par défaut (Altınordu) sont
-  fausses, et c'est affiché ; les contrôles visuels ont été faits par l'assistant IA.
-- **Dépendance** : PyTorch 2.14.1 reste concerné par l'avis GHSA-v32g (checkpoint hostile) ; les poids non
-  approuvés sont refusés par empreinte avant chargement. Le correctif demande CUDA 13 et un pilote récent.
+- **Visualiseur** : extension hors cahier. La démo publique utilise un suivi synthétique ; elle montre
+  la lecture et la synchronisation de l’interface. L’analyse des vidéos personnelles s’exécute sur
+  le PC de l’utilisateur. Les six extraits réels et leurs mesures restent des références historiques
+  exploratoires, sans validation de précision sportive. Aucun résultat des PR #43–#45 n’est promu
+  comme fonctionnalité de cette version.
+- **Dépendance Python** : le serveur local vérifie les empreintes des poids approuvés avant chargement. L'inventaire de sécurité documente la version utilisée et ses limites. [Sécurité du serveur](../analysis/README.md#sécurité)
 
 ## 6. Contributions et IA en bref
 

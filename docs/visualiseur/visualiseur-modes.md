@@ -8,14 +8,9 @@ interruption et reprise. Les deux modes passent par le même moteur : `PagedTrac
 synchronisation `requestVideoFrameCallback`, les annotations, le terrain 3D en WebGPU dans la vidéo,
 le placement automatique et la sélection. Seule la source des données change.
 
-**Mise à jour du 25 novembre :** le catalogue propose maintenant un extrait réel France–Allemagne
-2018, crédité sous CC BY-SA 4.0, puis la démonstration synthétique de 36 s. Les anciens résultats
-et scénarios synthétiques ci-dessous restent datés ; le [rapport de la vidéo réelle](visualiseur-demos-reelles.md)
-décrit la nouvelle entrée, ses droits, l'analyse réellement exécutée et ses limites de vitesse.
+**Candidat de soutenance :** le catalogue public contient le match synthétique de 36 s, généré avec ses annotations. L'analyse des vidéos personnelles reste accessible sur le serveur local. Les extraits réels exploratoires et leurs crédits sont conservés dans le dépôt pour la recette. [Résultats historiques et limites](visualiseur-demos-reelles.md)
 
-**Statut :** branche `feature/visualiseur-match` (PR #15), hors de la version évaluée. La démonstration
-est **prête pour GitHub Pages, mais pas publiée** : Pages publie `main`, et la PR #15 n'est pas fusionnée.
-L'application AR n'est pas modifiée.
+Le visualiseur et le tableau tactique partagent la distribution WebGPU locale. Les rapports datés ci-dessous retracent les essais des versions antérieures.
 
 Architecture du visualiseur : [visualiseur-match.md](visualiseur-match.md). Analyse par segments et
 reprise : [analyse-incrementale.md](analyse-incrementale.md). Installation : [analysis/README.md](../../analysis/README.md).
@@ -194,13 +189,13 @@ Versions installées et licences déclarées (métadonnées des paquets, 24 nove
 | Élément | Version | Licence | Publié avec la démonstration ? |
 | --- | --- | --- | --- |
 | ultralytics | 8.4.215 | AGPL-3.0 | Non : serveur local seulement |
-| Poids YOLOv8 de Roboflow Sports (3 fichiers) | `setup.sh`, commit 42c80c0 | AGPL-3.0 selon Ultralytics ; aucune licence propre lue | Non : téléchargés à l'installation, jamais versionnés |
-| torch / torchvision | 2.5.1 / 0.20.1 | BSD | Non |
+| Poids YOLOv8 de Roboflow Sports (3 fichiers) | [Verrou de modèles](../../analysis/models.lock.json), commit 42c80c0 | Licence propre des poids non confirmée | Installés séparément par l'utilisateur |
+| torch / torchvision | 2.14.1 / 0.29.1 | BSD-3-Clause | Non |
 | transformers, SigLIP `google/siglip-base-patch16-224` | 5.13.0 | Apache-2.0 | Non |
 | supervision, trackers, scenedetect | 0.31.7, 2.7.0, 0.7.3 | MIT, Apache-2.0, BSD-3-Clause | Non |
 | umap-learn, scikit-learn, opencv-python, numpy | 0.6.0, 1.6.1, 4.14.0.94, 2.4.6 | BSD, BSD-3-Clause, Apache-2.0, BSD-3-Clause et autres | Non |
 | sports (Roboflow), gdown, sentencepiece | 0.1.0, 5.2.0, 0.2.3 | MIT, MIT, Apache-2.0 | Non |
-| three.js (copie `src/vendor/three-r187`) | r187 | MIT | Oui, déjà publié par l'application AR |
+| [Three.js WebGPU](../../vendor/three-r187-webgpu/README.md) | r187 | MIT, ISC pour Earcut | Oui, partagé avec l'application AR |
 | Vidéo et annotations de démonstration | générées | créées pour ce dépôt | Oui |
 
 - **Vidéos réelles** : les cinq exemples de Roboflow Sports viennent du concours Kaggle « DFL – Bundesliga
