@@ -101,6 +101,7 @@ test('pions : le joueur n\'apparaît que dans le maillage de sa coupe, avec sa c
     };
     assert.deepEqual(hair.map((mesh) => scaleAt(mesh, index) > 0), [false, false, true, false]);
     assert.deepEqual(hair.map((mesh) => scaleAt(mesh, index === 0 ? 1 : 0) > 0), [true, false, false, false], 'les autres gardent la coupe classique');
+    assert.deepEqual(hair.map((mesh) => mesh.visible), [true, false, true, false], 'seules les coupes portées sont dessinées');
     const color = new THREE.Color();
     hair[2].getColorAt(index, color);
     assert.equal(color.getHex(), 0xff0000);

@@ -8,8 +8,8 @@
  * Sprint 6 : le pion visible est dessiné par instanciation (TeamMeshes) : une instance par joueur
  * dans quelques maillages par équipe, au lieu d'un maillage par joueur (cahier §6.3).
  * Depuis la phase 5, le pion en forme de gélule est remplacé par un footballeur complet
- * (src/renderer/player-model.mjs) : maillot et short à la couleur de l'équipe, peau, cheveux et chaussures
- * identiques pour tous. Le socle coloré et la flèche d'orientation restent à ses pieds. Six
+ * (src/renderer/player-model.mjs) : maillot, short et chaussettes à la couleur de l'équipe, peau, cheveux
+ * et chaussures. Le socle coloré et la flèche d'orientation restent à ses pieds. Six
  * maillages instanciés par équipe : 12 appels de dessin pour les 22 joueurs.
  * Le groupe de chaque joueur garde son identité (équipe, numéro, poste), son numéro et sa zone de
  * sélection : le raycasting, l'animation et la sélection ne changent pas.
@@ -183,7 +183,7 @@ export class PlayerFactory {
 
     // Footballeur (phase 5) : quatre géométries partagées par les 22 joueurs, debout sur y = 0.
     const footballer = createFootballerGeometries(height);
-    this.bodyGeometry = footballer.kit; // maillot et short, à la couleur de l'équipe
+    this.bodyGeometry = footballer.kit; // maillot, short et chaussettes, à la couleur de l'équipe
     this.skinGeometry = footballer.skin;
     footballer.hair.dispose(); // remplacée par les quatre coupes ci-dessous
     // Quatre coupes partagées (personnalisation) ; la couleur des cheveux vient de chaque instance.
@@ -192,7 +192,7 @@ export class PlayerFactory {
     // Teint de chaque joueur porté par sa couleur d'instance (personnalisation) : matériau blanc partagé.
     this.skinMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, metalness: 0 });
     this.hairMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, metalness: 0 });
-    this.bootsMaterial = new THREE.MeshStandardMaterial({ color: FOOTBALLER_COLORS.boots, roughness: 0.5, metalness: 0.05 });
+    this.bootsMaterial = new THREE.MeshStandardMaterial({ color: FOOTBALLER_COLORS.boots, roughness: 0.5, metalness: 0.05, vertexColors: true });
 
     this.baseGeometry = new THREE.CylinderGeometry(radius * 1.3, radius * 1.4, 0.0015, 20);
     this.baseGeometry.translate(0, 0.00075, 0);
@@ -278,7 +278,7 @@ export class PlayerFactory {
     if (!this.bodyMaterials.has(team.id)) {
       // Blanc : la couleur du maillot est celle de chaque instance (TeamMeshes.setKitColors), ce qui
       // donne au gardien un maillot distinct dans le même appel de dessin.
-      this.bodyMaterials.set(team.id, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.05 }));
+      this.bodyMaterials.set(team.id, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0, vertexColors: true }));
     }
     return this.bodyMaterials.get(team.id);
   }
@@ -446,6 +446,7 @@ export class TeamMeshes {
     for (const { number } of players.map((player) => player.userData)) {
       this.setAppearance(number, DEFAULT_APPEARANCE);
     }
+    this.#showWornHair();
     this.update();
   }
 
@@ -498,8 +499,22 @@ export class TeamMeshes {
     if (this.#hairStyles[index] !== hair) {
       this.#hairStyles[index] = hair;
       this.#written[index * 4] = Number.NaN; // pose à réécrire : la coupe visible a changé
+      this.#showWornHair();
     }
     return true;
+  }
+
+  /**
+   * Ne dessine que les coupes portées par au moins un joueur : une instance cachée (échelle nulle)
+   * coûte sinon autant de triangles qu'une visible.
+   * @responsable Iyed Rachdi
+   * @date 2026-12-01
+   * @role Scène 3D — joueurs (instanciation)
+   */
+  #showWornHair() {
+    for (const { mesh, style } of this.#hairMeshes) {
+      mesh.visible = this.#hairStyles.includes(style);
+    }
   }
 
   /**
