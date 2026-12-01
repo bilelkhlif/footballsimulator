@@ -1,6 +1,10 @@
 # Fins de ligne LF pour tous les fichiers texte, quel que soit le système.
 * text=auto eol=lf
 
+# Conserver les marqueurs de contexte du patch et les octets de la sortie esbuild.
+tools/three-webgpu/three-webgpu.patch -whitespace
+vendor/three-r187-webgpu/**/*.mjs -whitespace
+
 # Fichiers binaires : jamais de conversion.
 *.png binary
 *.jpg binary

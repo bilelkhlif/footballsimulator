@@ -5,10 +5,34 @@
 <p align="center">
   <b>Tableau tactique de football en réalité augmentée, ouvert depuis un simple lien.</b><br>
   Application web progressive · WebXR · WebGPU · three.js r187 · SUP'COM, module Réalité Étendue, 2026–2027<br>
-  <a href="https://bilelkhlif.github.io/footballsimulator/"><b>Ouvrir l'application</b></a> (en AR avec Chrome sur Android)
+  <a href="#déploiement"><b>Préparer le candidat de soutenance</b></a> · <a href="https://bilelkhlif.github.io/footballsimulator/">Publication antérieure</a>
 </p>
 
 ---
+
+## Commencer ici — Guide pour l'enseignant
+
+Chaque question renvoie directement au code ou au document qui y répond. Chaque module est à deux clics
+d'ici : ce README → le [guide du code](docs/guide-du-code.md) → le module ; un contrôle automatique
+([`tests/navigation-check.mjs`](tests/navigation-check.mjs)) refuse un lien cassé ou un module oublié.
+
+| Question | Réponse | Où regarder |
+| --- | --- | --- |
+| 1. Que fait le projet ? | Tableau tactique de football en réalité augmentée, ouvert depuis un lien ; PWA, WebGPU, WebXR | [En deux minutes](#en-deux-minutes) · [préparer le candidat](#déploiement) |
+| 2. Où est le code source ? | `src/`, rangé par responsabilité ; point d'entrée `src/main.mjs` | [Code source](src/README.md) · [guide du code](docs/guide-du-code.md) · [architecture](docs/architecture.md) |
+| 3. Où est WebGPU ? | moteur **sans repli WebGL**, scène, boucle de rendu | [`src/renderer/webgpu.mjs`](src/renderer/webgpu.mjs) · [dossier `renderer/`](src/renderer/README.md) |
+| 4. Où est WebXR ? | session `immersive-ar`, hit test, ancre, saisie en AR | [`src/ar/xr-session.mjs`](src/ar/xr-session.mjs) · [`src/ar/ar-surface.mjs`](src/ar/ar-surface.mjs) · [dossier `ar/`](src/ar/README.md) |
+| 5. Où sont les formations et les flèches ? | formations (patron Strategy), règles des flèches, commandes annulables (patron Command), flèches 3D | [`formations.mjs`](src/tactics/formations.mjs) · [`arrow-rules.mjs`](src/tactics/arrow-rules.mjs) · [`commands.mjs`](src/tactics/commands.mjs) · [`tactical-arrows.mjs`](src/renderer/tactical-arrows.mjs) |
+| 6. Où est le visualiseur IA ? | Extension distincte du projet avec vidéo et terrain 3D synchronisés et serveur d'analyse Python optionnel | [`src/visualizer/`](src/visualizer/README.md) · [`analysis/`](analysis/README.md) · [publication antérieure](https://bilelkhlif.github.io/footballsimulator/visualizer.html) |
+| 7. Quels modèles, et pourquoi ? | Roboflow Sports (joueurs, ballon, 32 points du terrain), ByteTrack, SigLIP pour les équipes, homographie OpenCV ; choisis pour leur licence et leur taille (GPU de 4 Go) | [modèles verrouillés](analysis/models.lock.json) · [recherche et comparaison](docs/visualiseur/opensource-research.md) · [limites mesurées](docs/visualiseur/visualiseur-demos-reelles.md) |
+| 8. Où sont les tests ? | tests unitaires, vérifications dans Chrome (AR émulée), tests Python | [Tests](tests/README.md) · [`analysis/tests/`](analysis/tests/) |
+| 9. Quelles exigences sont satisfaites ? | 54 exigences tracées, avec leur preuve | [Conformité au cahier des charges](docs/conformite-cahier-des-charges.md) |
+| 10. Qui a fait quoi ? | contributions d'après Git et les PR | [Matrice des contributions](docs/matrice-contributions-academiques.md) · [ATTRIBUTION.md](ATTRIBUTION.md) |
+| 11. Comment l'IA a-t-elle été utilisée ? | déclaration par composant, déclarations des coauteurs à confirmer | [ATTRIBUTION.md, §4](ATTRIBUTION.md#4-déclaration-de-lusage-des-assistants-ia-copilot-chatgpt-claude) |
+| 12. Comment reproduire la démonstration ? | parcours de soutenance, protocole sur téléphone | [Guide de démonstration](docs/guide-demonstration-soutenance.md) · [recette](docs/validation/recette.md) · [manuel](docs/guides/manuel-utilisateur.md) |
+
+Pour une lecture d'ensemble : le [dossier d'évaluation](docs/dossier-evaluation.md) (résultats, preuves,
+limites) et l'[index de la documentation](docs/README.md).
 
 ## En deux minutes
 
@@ -21,35 +45,25 @@ ballon, trace passes et courses, annule, et anime une action pas à pas. Rendu *
 preuves, résultats et limites. Puis la [matrice de conformité au cahier des charges](docs/conformite-cahier-des-charges.md),
 le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 [matrice des contributions](docs/matrice-contributions-academiques.md). Pour le code : la
-[documentation technique](docs/technique.md), point d'entrée unique avec les améliorations à prévoir.
+[documentation technique](docs/architecture/technique.md), point d'entrée unique avec les améliorations à prévoir.
 
-| Point | État au 25 novembre 2026 |
+| Point | État du candidat au 1er décembre 2026 |
 |---|---|
 | Besoins BF1 à BF9 du cahier | Tous implémentés ; AR vérifiée en émulation, et sur téléphone pour des versions antérieures |
-| Exigences du cahier (54 tracées) | 44 vérifiées, 8 partielles (mesures sur téléphone), 1 non faite (vidéo), 1 sans objet |
-| Tests automatisés (26 novembre) | 393 unitaires et 150 tests Python réussis ; 234 vérifications dans Chrome sur 234 |
-| Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P10 de [recette.md](docs/recette.md)) |
-| Vidéo de démonstration | **À tourner** ([storyboard](docs/video-demonstration.md)) |
+| Exigences du cahier (54 tracées) | 42 vérifiées, 10 partielles (7 mesures sur téléphone, triangles des footballeurs 3D, 2 confirmations des coauteurs), 1 non faite (vidéo), 1 sans objet |
+| Tests automatisés | 451 tests unitaires, 235 vérifications dans Chrome et 151 tests Python réussis. [Résultats et périmètre](docs/dossier-evaluation.md#3-résultats-vérifiables) |
+| Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
+| Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
 
-**Nouveautés du 25 novembre.** Interface « verre » originale, thèmes clair, sombre et automatique, sans perte
-de fonctionnalité ([captures avant / après](docs/images/glass/)). Visualiseur de match (Bêta) : galerie de
-trois vraies vidéos aux droits vérifiés et d'un match synthétique ; calibration stabilisée (déplacements
-invraisemblables ramenés de 70,6 % à 11,2 % sur France–Allemagne, de 29,2 % à 5,0 % sur Samsunspor–Altınordu) ;
-calibrations fausses détectées par contrôle visuel et masquées plutôt qu'affichées
-([explication](docs/stabilisation-homographie.md)).
-
-**Nouveautés du 26 novembre.** Trois vidéos de plus, choisies pour leur classement des joueurs en deux
-équipes (Samsunspor contre Trabzonspor, Rizespor et Fenerbahçe) : 93 à 96 % des observations de joueurs
-ont une équipe ; au contrôle visuel, affiché sur chaque carte de la galerie, 1 à 3 erreurs nettes par
-vidéo, plus 1 à 4 trajectoires qui passent d'un joueur à l'autre.
-Défaut corrigé : sur un clip plus court que l'amorçage (30 s), les joueurs apparus après les
-64 premières trajectoires restaient sans équipe. Les arbitres et stadiers isolés forment désormais un
-groupe « autres », sans équipe. Les équipes de Samsunspor–Altınordu restent fausses, et c'est affiché
-([détails](docs/visualiseur-demos-reelles.md)).
+**Version de soutenance.** Le tableau de coaching et l’AR utilisent WebGPU. La galerie publique contient la
+démonstration synthétique de 36 s. L’analyse de vidéos reste disponible par le serveur local. Les
+préparatifs de calibration, les modèles de rôles et les bancs de recherche des PR #43–#45 restent
+sur leurs branches de recherche. Les six vidéos réelles restent des exemples historiques de validation,
+avec leurs crédits, dans le dépôt source.
 
 **Équipe.** Iyed Rachdi, Bilel Khlif, Ghassen Dalleji ; encadrant : Dr. Ing. Mohamed-Bécha Kaâniche. Le code
 a été réalisé avec des assistants d'IA (Claude Code, Codex) sur les consignes de Bilel Khlif, qui a relu,
-testé sur téléphone et fusionné : tout est déclaré dans [ATTRIBUTION.md](ATTRIBUTION.md).
+testé des versions antérieures sur téléphone et assuré leur intégration. [Attribution](ATTRIBUTION.md)
 
 ## En bref
 
@@ -59,18 +73,20 @@ testé sur téléphone et fusionné : tout est déclaré dans [ATTRIBUTION.md](A
   - terrain et 22 joueurs en 3D ;
   - session AR immersive ;
   - terrain posé sur la table par hit test, réticule et toucher, puis ancré ;
-  - formation de chaque équipe choisie par des boutons (4-4-2, 4-3-3, 3-5-2, 4-2-3-1), les joueurs rejoignant leurs places ;
+  - huit formations proposées à chaque équipe, les joueurs rejoignant leurs places ;
   - joueurs et ballon sélectionnés puis déplacés par raycasting, à la souris, au doigt et en AR ; flèches de passe et de course ; annuler, rétablir et réinitialiser (patron Command) ;
   - bonus BF9 : une action animée pas à pas, par images clés, avec lecture, pause et vitesse ;
-  - rendu **WebGPU sans repli WebGL**, optimisé pour le mobile : joueurs instanciés, 115 → 55 appels de dessin ;
+  - rendu **WebGPU uniquement**, avec des footballeurs 3D instanciés ;
   - application installable, utilisable hors-ligne, mise à jour d'un bloc.
-- **Après l'évaluation.** Flèches vérifiées avant toute action : une passe part du ballon, une course d'un joueur, l'arrivée reste entre les lignes ([règles](docs/regles-des-fleches.md)). Interface refondue : outils à icônes, aperçu rouge des actions impossibles, visée au doigt, aide au premier lancement, raccourcis clavier ([ergonomie](docs/ergonomie.md)). Modules JavaScript en `.mjs`, Service Worker en module ([migration](docs/migration-mjs.md)).
-- **Espaces de coaching.** Rail sombre compact et sept espaces fonctionnels : Accueil, Équipes et formations, Outils tactiques, Animation et séquences, Réalité augmentée, Plus d'outils, Réglages et aide. Une seule scène, un seul tableau et un seul historique sont conservés entre les espaces. Navigation basse en portrait, panneaux défilants et contrôles de vue persistants. L'[inventaire, l'architecture, les correspondances et les captures avant / après](docs/espaces-coaching.md) détaillent cette évolution.
-- **Testé.** 369 tests automatisés sur PC le 24 novembre 2026 : 229 unitaires et 140 de bout en bout, dont le parcours complet d'un entraîneur de la 3D vers l'AR émulée, tous réussis sans cas ignoré ([revue critique, mesures et limites](docs/archives/revue-finale-pr17.md)). Les anciens essais physiques du 12 et du 14 novembre concernent des versions précédentes : AR WebGPU sur TECNO POVA 6 Pro 5G, mode test WebGL sur Galaxy S10e. Cette nouvelle interface n'a pas été testée sur téléphone réel. Restent à mesurer : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde ([recette](docs/recette.md)).
+- **Après l'évaluation.** Flèches vérifiées avant toute action : une passe part du ballon, une course d'un joueur, l'arrivée reste entre les lignes ([règles](docs/architecture/regles-des-fleches.md)). Interface refondue : outils à icônes, aperçu rouge des actions impossibles, visée au doigt, aide au premier lancement, raccourcis clavier ([ergonomie](docs/architecture/ergonomie.md)). Modules JavaScript en `.mjs`, Service Worker en module ([migration](docs/architecture/migration-mjs.md)).
+- **Espaces de coaching.** Rail sombre compact et sept espaces fonctionnels : Accueil, Équipes et formations, Outils tactiques, Animation et séquences, Réalité augmentée, Plus d'outils, Réglages et aide. Une seule scène, un seul tableau et un seul historique sont conservés entre les espaces. Navigation basse en portrait, panneaux défilants et contrôles de vue persistants. L'[inventaire, l'architecture, les correspondances et les captures avant / après](docs/architecture/espaces-coaching.md) détaillent cette évolution.
+- **Validation.** Les vérifications automatisées, les mesures historiques et le protocole natif sont distingués dans le [dossier d'évaluation](docs/dossier-evaluation.md). Le TECNO POVA 6 Pro 5G a exécuté l’AR WebGPU le 14 novembre 2026 sur une version antérieure. Les mesures natives de la version de soutenance restent à faire sur téléphone ([liste courte](docs/validation/recette.md#6-liste-courte-pour-le-tecno-pova-6-pro-5g)).
 
-- **Analyse de match intégrée.** Le visualiseur Bêta s'ouvre depuis le rail principal ou Plus d'outils, dans un nouvel onglet : la tactique en cours reste intacte. Sa galerie propose [six vraies vidéos](docs/visualiseur-demos-reelles.md) de Wikimedia Commons, créditées sous CC BY-SA 4.0, et la démo synthétique de 36 s ; Samsunspor–Altınordu s'ouvre par défaut, seule calibration qui passe le contrôle visuel. Sur les cinq autres, la calibration automatique est fausse : positions, vitesses et distances y sont masquées, mais détections, suivi et équipes restent visibles sur la vidéo. Chaque carte indique aussi le contrôle visuel des équipes. Les deux se lisent sans Python ni calcul IA hébergé. Vos propres vidéos utilisent le serveur local, ses poids vérifiés et votre matériel. Vérification indépendante du matin du 25 novembre : 277 unitaires, 224 contrôles Chrome, 129 tests Python, 50 contrôles de perte GPU et 12 étapes CUDA ; le soir, après l'interface verre et les nouvelles démos : **285 unitaires, 226 contrôles Chrome, 144 tests Python**, tous réussis sans cas ignoré. Les limites de précision, le risque résiduel de PyTorch et les décisions de licence sont détaillés dans le [rapport de livraison](docs/visualiseur-livraison-2026-11-25.md). L'application académique attend toujours l'accord de licence des coauteurs ([LICENSING.md](LICENSING.md)).
+- **Analyse de match intégrée.** L'espace Analyse de match ouvre le visualiseur bêta sans perdre la tactique en cours. La démonstration synthétique se lit sur l’hébergement statique. L’analyse des vidéos de l’utilisateur se fait sur son PC avec le [serveur local](analysis/README.md) et ses poids vérifiés. Les mesures des six clips réels appartiennent à la [validation historique](docs/visualiseur/visualiseur-demos-reelles.md).
 
 ## Aperçu
+
+Captures réalisées pendant les étapes précédentes du projet. Les profils mobiles montrés sur PC sont émulés.
 
 <table>
   <tr>
@@ -142,31 +158,31 @@ Les captures suivantes datent des sprints, avant les retours de l'évaluation.
 | S2 | Session `immersive-ar`, espace de référence `local-floor` | Fait : AR testée sur deux téléphones Android, vue 3D sur iPhone et PC |
 | S3 | Hit testing, réticule, pose du terrain par un tap, ancre ; rendu WebGPU sans repli WebGL ; PWA complétée | Fait et testé sur PC ; AR WebGPU testée sur le TECNO POVA 6 Pro 5G |
 | S4 | Changement de formation (Strategy), deux équipes, ballon, boutons HTML | Fait et testé sur PC, en 3D et en AR émulée |
-| S5 | Sélection et déplacement des joueurs (raycasting), flèches, annulation (Command) | Fait et testé sur PC, en 3D et en AR émulée ; test sur téléphone à faire ([protocole](docs/sprint-5.md#11-protocole-de-validation-sur-téléphone)) |
-| S6 | Service Worker finalisé, optimisation mobile, tests finaux, documentation et vidéo ; bonus : animation d'une action | Fait et testé sur PC, en 3D et en AR émulée ; validation sur téléphone à faire ([recette](docs/recette.md)) |
+| S5 | Sélection et déplacement des joueurs (raycasting), flèches, annulation (Command) | Fait et testé sur PC, en 3D et en AR émulée ; test sur téléphone à faire ([protocole](docs/academic/sprint-5.md#11-protocole-de-validation-sur-téléphone)) |
+| S6 | Service Worker finalisé, optimisation mobile, tests finaux, documentation et vidéo ; bonus : animation d'une action | Fait et testé sur PC, en 3D et en AR émulée ; validation sur téléphone à faire ([recette](docs/validation/recette.md)) |
 
-Les comptes rendus sont dans [docs/sprint-1.md](docs/sprint-1.md) à [docs/sprint-6.md](docs/sprint-6.md). Le code est expliqué fichier par fichier, avec les questions probables du jury, dans [docs/guide-du-code.md](docs/guide-du-code.md) et dans les comptes rendus des sprints 2 à 6.
+Les comptes rendus sont dans [docs/academic/sprint-1.md](docs/academic/sprint-1.md) à [docs/academic/sprint-6.md](docs/academic/sprint-6.md). Le code est expliqué fichier par fichier, avec les questions probables du jury, dans [docs/guide-du-code.md](docs/guide-du-code.md) et dans les comptes rendus des sprints 2 à 6.
 
 Livrables de fin de projet (cahier §5.2 et §5.4) :
 
-- [rapport final](docs/rapport-final.md) ;
-- [matrice de conformité au cahier des charges](docs/conformite.md) ;
-- [recette finale](docs/recette.md), avec le protocole à suivre sur téléphone ;
-- [manuel utilisateur](docs/manuel-utilisateur.md) ;
-- [diagrammes UML](docs/uml.md) : cas d'utilisation, séquence, déploiement, classes ;
-- [présentation de soutenance](docs/presentation/) ;
-- [storyboard et voix off de la vidéo de démonstration](docs/video-demonstration.md).
+- [rapport final](docs/academic/rapport-final.md) ;
+- [matrice de conformité au cahier des charges](docs/academic/conformite.md) ;
+- [recette finale](docs/validation/recette.md), avec le protocole à suivre sur téléphone ;
+- [manuel utilisateur](docs/guides/manuel-utilisateur.md) ;
+- [diagrammes UML](docs/architecture/uml.md) : cas d'utilisation, séquence, déploiement, classes ;
+- [présentation de soutenance](docs/academic/presentation/) ;
+- [storyboard et voix off de la vidéo de démonstration](docs/guides/video-demonstration.md).
 
 ## Rendu WebGPU
 
 L'application dessine sa scène avec **WebGPU**, l'API graphique moderne du web, par three.js r187. **Il n'y a aucun repli sur WebGL.**
 
-- `WebGPURenderer` de three.js bascule tout seul sur WebGL 2 quand WebGPU manque. Notre moteur de rendu (`src/webgpu.mjs`) est construit sans cette bascule : la classe de base `Renderer`, le seul backend `WebGPUBackend`, et `getFallback: null`.
+- Le paquet local [three.js r187 adapté](vendor/three-r187-webgpu/README.md) inclut le moteur WebGPU, les modules TSL et les contrôles de vue. Le paquet [IWER adapté](src/vendor/iwer-webgpu/README.md) est servi par la même origine et intégré à la coquille hors ligne.
 - Sans WebGPU, un message remplace le terrain : « Football Simulator a besoin de WebGPU… ». Le badge du rendu passe à « WebGPU indisponible ».
 - Les matériaux de la scène sont traduits en WGSL, le langage de shaders de WebGPU. Le réticule de l'AR est écrit en TSL : il pulse grâce à un calcul fait sur le processeur graphique.
 - En AR, la session est rendue en WebGPU elle aussi, par la liaison WebXR/WebGPU (`XRGPUBinding`). Chrome la propose encore derrière un réglage. Sur Android : `chrome://flags/#webxr-webgpu-binding` → « Enabled ». Sans ce réglage, l'application l'explique et propose de copier l'adresse.
 - Preuves automatiques : un test vérifie qu'aucun contexte WebGL n'est créé, un autre retire WebGPU et vérifie le message.
-- **Mode test WebGL (`?webgl` dans l'adresse), réservé aux tests.** Il fait tourner la même scène en WebGL 2, pour tester l'application, AR comprise, sur un téléphone dont le navigateur bloque WebGPU, comme le Galaxy S10e sous Android 9. **Ce n'est pas un repli.** L'application ne passe jamais en WebGL d'elle-même, l'écran d'erreur ne le propose pas, et le badge affiche « Rendu WebGL (mode test) ». Détails dans [docs/sprint-3.md](docs/sprint-3.md#16-mode-test-webgl-webgl-réservé-aux-tests).
+- L’ancien paramètre `?webgl` est ignoré. Le site préparé est contrôlé par un audit strict du JavaScript livré.
 
 | Où | Vue 3D | AR |
 | --- | --- | --- |
@@ -174,11 +190,11 @@ L'application dessine sa scène avec **WebGPU**, l'API graphique moderne du web,
 | Chrome ou Edge sur ordinateur | WebGPU | Émulée, avec `?iwer` |
 | Safari sur iPhone | WebGPU avec iOS 26 ; message avant | Pas de WebXR sur iPhone |
 
-Le détail est dans [docs/sprint-3.md](docs/sprint-3.md#3-rendu-webgpu-sans-repli-webgl), avec l'état de la liaison WebXR/WebGPU dans les navigateurs et ses sources.
+Le détail est dans [docs/academic/sprint-3.md](docs/academic/sprint-3.md#3-rendu-webgpu-sans-repli-webgl), avec l'état de la liaison WebXR/WebGPU dans les navigateurs et ses sources.
 
 ## La boucle de rendu
 
-Chaque image affichée sort d'une même fonction, la **boucle de rendu** (`src/render-loop.mjs`), que `main.mjs` confie à three.js par `renderer.setAnimationLoop`. Ce qui change entre la vue 3D et l'AR, c'est **qui la cadence** :
+Chaque image affichée sort d'une même fonction, la **boucle de rendu** (`src/renderer/render-loop.mjs`), que `main.mjs` confie à three.js par `renderer.setAnimationLoop`. Ce qui change entre la vue 3D et l'AR, c'est **qui la cadence** :
 
 - **Hors AR**, l'écran : three.js l'appelle par `window.requestAnimationFrame`, environ 60 fois par seconde.
 - **En AR**, la session WebXR : à l'entrée en AR, three.js arrête sa propre horloge et passe à `XRSession.requestAnimationFrame`. Chaque appel reçoit alors un `XRFrame` : la pose du téléphone, les surfaces détectées et les ancres, valables pendant cet appel seulement.
@@ -234,7 +250,7 @@ Une image en AR, pas à pas :
 | --- | --- | --- |
 | 1 | Navigateur | La session appelle three.js avec l'image WebXR (`XRFrame`) |
 | 2 | three.js | Pose du téléphone (`getViewerPose`), caméra XR, texture WebGPU de la vue (`getViewSubImage`) |
-| 3 | `render-loop.mjs` | La cible de rendu de three.js passe à une couche, car un téléphone n'a qu'une vue (correctif expliqué dans [sprint-3.md](docs/sprint-3.md#5-une-vue-ou-deux--la-cible-de-rendu-xr-de-threejs-r187)) |
+| 3 | `render-loop.mjs` | La cible de rendu de three.js passe à une couche, car un téléphone n'a qu'une vue (correctif expliqué dans [sprint-3.md](docs/academic/sprint-3.md#5-une-vue-ou-deux--la-cible-de-rendu-xr-de-threejs-r187)) |
 | 4 | `ar-surface.mjs` | Hit test : le réticule suit la surface visée ; après un toucher, le terrain y est posé et une ancre est créée ; ensuite, le terrain suit son ancre |
 | 4 bis | `formation-transition.mjs` | Après un changement de formation ou un déplacement à la main, chaque joueur avance d'un pas vers sa nouvelle place, sur le terrain posé |
 | 4 ter | `xr-input.mjs`, `tactical-view.mjs` | Pendant le tracé d'une flèche, l'aperçu suit le rayon de la source d'entrée (`targetRaySpace`) ; l'anneau suit le joueur sélectionné |
@@ -242,7 +258,7 @@ Une image en AR, pas à pas :
 | 5 | three.js | `renderer.render` : une passe de rendu de la scène et une passe de conversion des couleurs, soumises par `device.queue.submit` |
 | 6 | Système | La couche de projection est superposée à l'image de la caméra et affichée |
 
-Deux règles en découlent. Rien de WebXR ne s'utilise hors de la boucle : c'est pourquoi un toucher pose le terrain à l'image suivante. Seule exception, l'événement `select` d'un toucher porte sa propre image WebXR, valable pendant l'événement : c'est là que le rayon du toucher est lu (sprint 5). Et les contrôles d'orbite se taisent en AR, sinon ils écraseraient la pose de la caméra : un test le vérifie à chaque `npm test`. Le détail est dans [docs/sprint-3.md](docs/sprint-3.md#6-la-boucle-de-rendu) et [docs/sprint-5.md](docs/sprint-5.md#7-intégration-dans-la-boucle-de-rendu).
+Deux règles en découlent. Rien de WebXR ne s'utilise hors de la boucle : c'est pourquoi un toucher pose le terrain à l'image suivante. Seule exception, l'événement `select` d'un toucher porte sa propre image WebXR, valable pendant l'événement : c'est là que le rayon du toucher est lu (sprint 5). Et les contrôles d'orbite se taisent en AR, sinon ils écraseraient la pose de la caméra : un test le vérifie à chaque `npm test`. Le détail est dans [docs/academic/sprint-3.md](docs/academic/sprint-3.md#6-la-boucle-de-rendu) et [docs/academic/sprint-5.md](docs/academic/sprint-5.md#7-intégration-dans-la-boucle-de-rendu).
 
 ## Interaction tactique (sprint 5)
 
@@ -261,17 +277,17 @@ La barre d'outils, sous le terrain, réunit trois outils et l'historique :
 | Réinitialiser | Deux touchers : « Confirmer ? » | Formations de départ, joueurs à leurs places, ballon au centre, sans flèche ; « Annuler » le rétablit |
 | Abandonner (Échap) | — | Abandonne la sélection ou le tracé en cours |
 
-**Règles des flèches.** Elles sont vérifiées avant toute action : une passe part du ballon, de son porteur ou de la fin d'une passe déjà tracée ; une course part d'un joueur ; l'arrivée reste entre les lignes ; ni flèche trop courte, ni doublon, ni passe vers un adversaire du porteur. Un aperçu doré ou blanc devient **rouge** quand le toucher serait refusé, et le bandeau d'aide dit pourquoi. Rien de refusé n'entre dans l'historique. Passes longues, en retrait, centres et courses croisées restent possibles : aucune règle du football n'est inventée ([docs/regles-des-fleches.md](docs/regles-des-fleches.md)).
+**Règles des flèches.** Elles sont vérifiées avant toute action : une passe part du ballon, de son porteur ou de la fin d'une passe déjà tracée ; une course part d'un joueur ; l'arrivée reste entre les lignes ; ni flèche trop courte, ni doublon, ni passe vers un adversaire du porteur. Un aperçu doré ou blanc devient **rouge** quand le toucher serait refusé, et le bandeau d'aide dit pourquoi. Rien de refusé n'entre dans l'historique. Passes longues, en retrait, centres et courses croisées restent possibles : aucune règle du football n'est inventée ([docs/architecture/regles-des-fleches.md](docs/architecture/regles-des-fleches.md)).
 
-**Au doigt**, quand une destination est attendue, le doigt posé montre l'aperçu, le glisser le déplace, le relâcher valide ; la vue tourne alors à deux doigts. C'est le même geste qu'en AR ([docs/ergonomie.md](docs/ergonomie.md)).
+**Au doigt**, quand une destination est attendue, le doigt posé montre l'aperçu, le glisser le déplace, le relâcher valide ; la vue tourne alors à deux doigts. C'est le même geste qu'en AR ([docs/architecture/ergonomie.md](docs/architecture/ergonomie.md)).
 
 Un même calcul sert partout. Le toucher devient un **rayon** : depuis la caméra et à travers le point touché hors AR, depuis le `targetRaySpace` de la source d'entrée WebXR en AR. Ce rayon est confronté aux zones de sélection des joueurs, puis au plan du gazon. Le point trouvé est ramené dans le repère du terrain : le résultat ne dépend ni de la place ni de l'orientation de l'ancre. Chaque action est une **commande** annulable (patron Command), et la scène suit le tableau tactique (patron Observer). Une place hors du terrain est refusée, avec un message dans le bandeau d'aide.
 
-**Sauvegarde automatique.** La tactique en cours (formations, places des joueurs et du ballon, flèches, images clés de la séquence) est enregistrée dans le navigateur (IndexedDB) 0,4 s après chaque changement, et aussitôt quand la page passe en arrière-plan, puis rétablie au lancement suivant, avec le message « Tactique précédente rétablie ». Une donnée enregistrée est vérifiée avant d'être rétablie : invalide, elle est ignorée. Le rétablissement n'entre pas dans l'historique, et « Réinitialiser » repart toujours des formations de départ. Sans stockage (navigation privée), l'application fonctionne sans sauvegarde (`src/tactic-storage.mjs`).
+**Sauvegarde automatique.** La tactique en cours (formations, places des joueurs et du ballon, flèches, images clés de la séquence) est enregistrée dans le navigateur (IndexedDB) 0,4 s après chaque changement, et aussitôt quand la page passe en arrière-plan, puis rétablie au lancement suivant, avec le message « Tactique précédente rétablie ». Une donnée enregistrée est vérifiée avant d'être rétablie : invalide, elle est ignorée. Le rétablissement n'entre pas dans l'historique, et « Réinitialiser » repart toujours des formations de départ. Sans stockage (navigation privée), l'application fonctionne sans sauvegarde (`src/tactics/tactic-storage.mjs`).
 
 **Mode diagnostic** : ajouter `?diagnostics` à l'adresse affiche les images par seconde, la durée d'une image, le temps CPU par image, le moteur de rendu, l'état de la session XR, les appels de dessin, les triangles et la mémoire GPU estimée, aussi en AR. Il sert à vérifier l'objectif du cahier, au moins 30 images par seconde sur un téléphone de milieu de gamme.
 
-Mathématiques, machine à états, patron Command, tests et protocole sur téléphone : [docs/sprint-5.md](docs/sprint-5.md).
+Mathématiques, machine à états, patron Command, tests et protocole sur téléphone : [docs/academic/sprint-5.md](docs/academic/sprint-5.md).
 
 ## Séquence animée et performance (sprint 6)
 
@@ -285,7 +301,7 @@ Mathématiques, machine à états, patron Command, tests et protocole sur télé
 | Vue 3D, changements de formation | 46,3 → 76,9 | 18,2 → 9,8 ms | 115 → 55 |
 | AR émulée, terrain posé | 47,2 → 62,5 | 13,7 → 9,1 ms | 114 → 54 |
 
-Cette mesure compare deux versions dans les mêmes conditions ; elle ne remplace pas la mesure sur téléphone, à faire avec le mode diagnostic. Méthode, résultats complets, fiabilité de l'AR (cinq entrées et sorties de suite, suivi interrompu puis rétabli) et versions de la PWA : [docs/sprint-6.md](docs/sprint-6.md).
+Cette mesure compare deux versions dans les mêmes conditions ; elle ne remplace pas la mesure sur téléphone, à faire avec le mode diagnostic. Méthode, résultats complets, fiabilité de l'AR (cinq entrées et sorties de suite, suivi interrompu puis rétabli) et versions de la PWA : [docs/academic/sprint-6.md](docs/academic/sprint-6.md).
 
 ## Visualiseur de match (prototype)
 
@@ -303,17 +319,20 @@ La vidéo d'origine s'affiche annotée. Le terrain 3D de l'application, en WebGP
 
 L'analyse réutilise des composants libres (Roboflow Sports, Ultralytics, ByteTrack, PySceneDetect, OpenCV). Elle tourne sur un serveur Python local ([analysis/](analysis/README.md)), avec un GPU NVIDIA de préférence. L'application AR n'en dépend pas : elle n'y ajoute qu'un lien, masqué pendant une session AR. Le visualiseur n'est pas dans la coquille hors ligne de l'application.
 
-Deux modes, une seule interface : **Explorer la démo** lit les exports statiques de `demo/` (trois vrais extraits de 26 à 30 s sous CC BY-SA 4.0, analysés sur PC, et un match synthétique de 36 s, sans Python ni serveur d'analyse, compatibles GitHub Pages ; chaque carte de la galerie affiche le verdict du contrôle visuel de sa calibration et ses indicateurs de qualité) ; **Analyser ma vidéo** utilise le serveur local (téléversement, progression, résultats partiels, interruption et reprise).
+Deux modes, une seule interface. **Explorer la démo** lit la vidéo synthétique de 36 s et son suivi
+fourni, sans calcul d’analyse. **Analyser ma vidéo** utilise le serveur local pour le téléversement,
+la progression, les résultats partiels, l’interruption et la reprise. Les annotations et les positions
+projetées restent des estimations.
 
 Pour essayer la démonstration, ouvrez [visualizer.html sur le site publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) ou sur un serveur statique local : aucun serveur Python n'est nécessaire. Pour analyser vos vidéos, installez le serveur local sur un PC avec GPU NVIDIA ([analysis/README.md](analysis/README.md) : environnement, vérification des modèles, sécurité), lancez `python -m football_analysis serve`, puis ouvrez l'adresse affichée.
 
-- Démonstration, export statique, analyse locale, sécurité et licences de redistribution : [docs/visualiseur-modes.md](docs/visualiseur-modes.md)
-- Licences, composants livrés et décisions réservées au propriétaire : [docs/licences-et-distribution.md](docs/licences-et-distribution.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- Qui a fait quoi, avec quelles preuves : [docs/attribution-visualiseur.md](docs/attribution-visualiseur.md)
-- Recherche des composants, licences et choix : [docs/opensource-research.md](docs/opensource-research.md)
-- Fiabilité des équipes sous soleil et ombre : [recherche et comparaison des variantes](docs/equipes-lumiere-recherche.md)
-- Architecture, format des données et validation sur de vraies vidéos : [docs/visualiseur-match.md](docs/visualiseur-match.md)
-- Stabilisation de la calibration, contrôle visuel et calibration de référence : [docs/stabilisation-homographie.md](docs/stabilisation-homographie.md)
+- Démonstration, export statique, analyse locale, sécurité et licences de redistribution : [docs/visualiseur/visualiseur-modes.md](docs/visualiseur/visualiseur-modes.md)
+- Licences, composants livrés et décisions réservées au propriétaire : [docs/academic/licences-et-distribution.md](docs/academic/licences-et-distribution.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Qui a fait quoi, avec quelles preuves : [docs/academic/attribution-visualiseur.md](docs/academic/attribution-visualiseur.md)
+- Recherche des composants, licences et choix : [docs/visualiseur/opensource-research.md](docs/visualiseur/opensource-research.md)
+- Fiabilité des équipes sous soleil et ombre : [recherche et comparaison des variantes](docs/visualiseur/equipes-lumiere-recherche.md)
+- Architecture, format des données et validation sur de vraies vidéos : [docs/visualiseur/visualiseur-match.md](docs/visualiseur/visualiseur-match.md)
+- Stabilisation de la calibration, contrôle visuel et calibration de référence : [docs/visualiseur/stabilisation-homographie.md](docs/visualiseur/stabilisation-homographie.md)
 
 ## Application installable (PWA)
 
@@ -321,7 +340,7 @@ Pour essayer la démonstration, ouvrez [visualizer.html sur le site publié](htt
 | --- | --- |
 | `manifest.json` | Nom, icônes (dont une « maskable » pour Android), affichage sans barre d'adresse, identifiant stable et deux captures pour la fenêtre d'installation |
 | `sw.mjs` | Service Worker, enregistré en module : met en cache les 55 entrées de l'application (`APP_SHELL`), pour un lancement hors-ligne après une première visite |
-| `sw.js` | Script de migration : fait passer une installation antérieure à `sw.mjs` ([docs/migration-mjs.md](docs/migration-mjs.md)) |
+| `sw.js` | Script de migration : fait passer une installation antérieure à `sw.mjs` ([docs/architecture/migration-mjs.md](docs/architecture/migration-mjs.md)) |
 | Bouton « Installer l'application » | Apparaît quand le navigateur propose l'installation ; disparaît une fois l'application installée |
 | Avis « Nouvelle version installée » | Propose de recharger quand une nouvelle version du Service Worker prend le relais |
 | Badge « Hors-ligne » | S'affiche quand le réseau est coupé |
@@ -333,7 +352,7 @@ Depuis le sprint 6, la page ne mélange jamais deux versions :
 - **Cache d'abord** pour ces fichiers : l'application se lance aussitôt, même sur un réseau lent ou coupé, et toujours en une seule version. La nouvelle version s'applique par « Recharger ».
 - Les autres requêtes (module de l'émulateur) passent par le réseau d'abord, avec repli sur le cache après 3 secondes.
 
-Un test unitaire vérifie que tout fichier chargé par l'application est dans `APP_SHELL`, et que `SHELL_VERSION` correspond au contenu. Depuis la migration en `.mjs`, `sw.js` reste à son adresse comme script de migration : une application installée avant la migration ne vérifie que cette adresse ; elle passe ainsi à `sw.mjs` sans rester bloquée sur l'ancienne version. Un test de bout en bout rejoue ce passage depuis la version évaluée. Le détail, avec le test qui faisait échouer l'ancien Service Worker : [docs/sprint-6.md](docs/sprint-6.md#6-pwa--une-seule-version-à-la-fois).
+Un test unitaire vérifie que tout fichier chargé par l'application est dans `APP_SHELL`, et que `SHELL_VERSION` correspond au contenu. Depuis la migration en `.mjs`, `sw.js` reste à son adresse comme script de migration : une application installée avant la migration ne vérifie que cette adresse ; elle passe ainsi à `sw.mjs` sans rester bloquée sur l'ancienne version. Un test de bout en bout rejoue ce passage depuis la version évaluée. Le détail, avec le test qui faisait échouer l'ancien Service Worker : [docs/academic/sprint-6.md](docs/academic/sprint-6.md#6-pwa--une-seule-version-à-la-fois).
 
 Pour installer l'application :
 
@@ -379,11 +398,11 @@ Pour installer l'application :
 | Format d'étapes (soccer-tactics-board) et interpolation `easeInOutQuad` (boardx) | Idée seulement | BF9 | S6 : idée des étapes retenue, sous forme d'images clés ; aucun code repris. Interpolation par la courbe `easeInOutCubic` des transitions du sprint 4 |
 | Extrait de match SkillCorner | MIT | BF9 (bonus) | Non retenu au S6 : l'action est construite sur le terrain par l'utilisateur ; aucune donnée importée |
 
-Le rapport complet, rédigé en LaTeX, est dans [docs/etat-de-l-art/etat_de_l_art.pdf](docs/etat-de-l-art/etat_de_l_art.pdf) : 12 pages, 9 tableaux, 3 figures et 29 références, avec sa source dans le même dossier.
+Le rapport complet, rédigé en LaTeX, est dans [docs/academic/etat-de-l-art/etat_de_l_art.pdf](docs/academic/etat-de-l-art/etat_de_l_art.pdf) : 12 pages, 9 tableaux, 3 figures et 29 références, avec sa source dans le même dossier.
 
 ## Lancer l'application en local
 
-Les modules JavaScript et le Service Worker exigent un serveur HTTP : ouvrir `index.html` directement depuis le disque ne fonctionne pas. Aucune installation ni compilation n'est nécessaire, three.js est copié dans `src/vendor/three-r187/`.
+Les modules JavaScript et le Service Worker exigent un serveur HTTP : ouvrir `index.html` directement depuis le disque ne fonctionne pas. Aucune installation ni compilation n’est nécessaire pour servir les distributions déjà construites.
 
 ```bash
 npm start                      # avec Node.js 18 ou plus, puis ouvrir http://127.0.0.1:8080
@@ -395,7 +414,7 @@ python -m http.server 8080     # ou bien, puis ouvrir http://localhost:8080
 
 ### Tester l'AR sur PC
 
-Ajouter `?iwer` à l'adresse, par exemple `http://127.0.0.1:8080/?iwer`. L'émulateur IWER simule l'appareil, et le badge affiche « AR émulée (IWER) ». Le module `src/dev-xr-emulation.mjs` lui ajoute ce qu'IWER n'émule pas : la liaison WebXR/WebGPU, et une table virtuelle pour le hit test.
+Ajouter `?iwer` à l'adresse, par exemple `http://127.0.0.1:8080/?iwer`. L'émulateur IWER simule l'appareil, et le badge affiche « AR émulée (IWER) ». Le module `src/ar/dev-xr-emulation.mjs` lui ajoute ce qu'IWER n'émule pas : la liaison WebXR/WebGPU, et une table virtuelle pour le hit test.
 
 - « Entrer en AR » ouvre une session `immersive-ar` rendue en WebGPU : le réticule doré apparaît sur la table virtuelle.
 - Un clic sur la scène simule le toucher : le terrain se pose sur la table et s'ancre. « Déplacer le terrain » le retire, « Quitter l'AR » ramène la vue 3D.
@@ -412,15 +431,15 @@ Il faut un téléphone compatible ARCore, avec les Services Google Play pour la 
    - ou par **redirection de port USB** : brancher le téléphone, ouvrir `chrome://inspect/#devices` sur le PC et rediriger le port du serveur local. Sur le téléphone, `http://localhost:<port>` est alors un contexte sécurisé.
 3. **Entrer en AR**, viser une table, toucher l'écran quand le cercle doré apparaît.
 
-Sur un téléphone dont Chrome bloque WebGPU (Android 11 ou plus ancien), l'application affiche un message. Pour tester quand même, ajouter `?webgl` à l'adresse : c'est le mode test WebGL, réservé aux tests, sans le réglage de l'étape 1.
+Sur un téléphone sans adaptateur WebGPU utilisable, l’application indique ce qui manque. Pour valider l’AR native, suivre la recette sur le TECNO sans ajouter `?iwer`.
 
-Le protocole de validation finale, avec le tableau des résultats à remplir, est dans [docs/recette.md](docs/recette.md#5-protocole-de-validation-physique) ; le mode d'emploi complet, dans le [manuel utilisateur](docs/manuel-utilisateur.md).
+Le protocole de validation finale, avec le tableau des résultats à remplir, est dans [docs/validation/recette.md](docs/validation/recette.md#5-protocole-de-validation-physique) ; le mode d'emploi complet, dans le [manuel utilisateur](docs/guides/manuel-utilisateur.md).
 
 ## Dépannage
 
 | Symptôme | Cause probable et solution |
 | --- | --- |
-| « Football Simulator a besoin de WebGPU » | Navigateur sans WebGPU : ouvrir Chrome ou Edge à jour, sur ordinateur ou sur Android. Safari 26 et Firefox ne sont pas testés. L'application n'a pas de repli WebGL ; le mode test `?webgl` sert seulement aux essais |
+| « Football Simulator a besoin de WebGPU » | Navigateur sans WebGPU : ouvrir Chrome ou Edge à jour, sur ordinateur ou sur Android. Safari 26 et Firefox ne sont pas testés. La version de soutenance requiert WebGPU |
 | Pas de bouton « Entrer en AR » | L'AR WebXR demande Chrome sur Android, avec les Services Google Play pour la RA, en HTTPS. Si l'application affiche l'aide d'un drapeau de Chrome, l'AR existe mais ne sait pas encore afficher du WebGPU : suivre cette aide. Sur PC, `?iwer` émule l'AR |
 | Visualiseur : « Serveur local injoignable » depuis le site publié | Chrome demande l'autorisation « Accès au réseau local » pour joindre `127.0.0.1` : l'accepter. À défaut, ouvrir `http://127.0.0.1:8765/visualizer.html`, servie par le serveur lui-même |
 | « Modèles non vérifiés » ou « Poids absent » | Lancer `python -m football_analysis models --download` dans `analysis/`. Si un poids est refusé, le supprimer, puis relancer : une empreinte différente n'est jamais acceptée |
@@ -431,19 +450,20 @@ Le protocole de validation finale, avec le tableau des résultats à remplir, es
 
 ## Déploiement
 
-L'application est un site statique, sans compilation ni dépendance de production. GitHub Pages le publie depuis la branche `main`, à la racine du dépôt (Settings → Pages : « Deploy from a branch », `main`, `/`). Il le sert en HTTPS, exigé par WebXR et par le Service Worker, à l'adresse https://bilelkhlif.github.io/footballsimulator/.
+Le paquet de soutenance se prépare localement et se sert en HTTPS sous `/footballsimulator/`. Il
+contient les pages, la démonstration synthétique, les distributions Three.js et IWER verrouillées et
+les notices associées. Le serveur Python et les poids de modèles sont installés séparément sur le
+PC de l’utilisateur. L’adresse GitHub Pages publique correspond à une publication antérieure.
 
-Pour publier une nouvelle version :
+```bash
+npm ci
+npm run shell-version -- --check
+npm run pages:prepare -- _site
+node tools/three-webgpu/audit-pages.mjs _site
+```
 
-1. sur une branche, faire la modification, puis lancer `npm run shell-version` si un fichier de l'application a changé ;
-2. lancer `npm test` ;
-3. ouvrir une pull request, la relire, puis la fusionner dans `main` ;
-4. GitHub Pages republie le site en une à deux minutes (onglet Actions, « pages build and deployment ») ;
-5. vérifier le site publié. Il affiche « Rendu WebGPU ». Les appareils qui avaient l'ancienne version reçoivent l'avis « Nouvelle version installée ».
-
-Pour un autre hébergeur, servir le dossier préparé en HTTPS, avec le type MIME `text/javascript` pour les fichiers `.js` et `.mjs`. `npm run pages:prepare` copie dans un nouveau dossier la seule partie publique : application, visualiseur, démonstrations relues, licences et avis. Il vérifie les crédits et les empreintes des médias réels et exclut le serveur, les tests, les bases, les poids et les clips non déclarés.
-
-Le visualiseur et les deux démonstrations sont prévus pour cet hébergement statique. Le serveur d'analyse, en Python, ne peut pas tourner sur GitHub Pages : chacun l'installe sur son propre PC, et aucun serveur IA public n'est déployé.
+La recette de mise à jour contrôle une installation neuve, le remplacement de la coquille depuis
+la version publiée, l’élimination du cache précédent et le fonctionnement d’IWER hors ligne.
 
 ## Tests
 
@@ -452,8 +472,8 @@ Les vérifications faites sur PC sont automatisées. Prérequis : Node.js 18 ou 
 ```bash
 npm install         # une seule fois : installe playwright-core 1.64.1
 npm test            # tests unitaires, puis tests de bout en bout
-npm run test:unit   # 277 tests unitaires, sans navigateur (doublures de WebXR et WebGPU)
-npm run test:e2e    # 224 vérifications dans Chrome, sans interface
+npm run test:unit   # tests unitaires, sans navigateur
+npm run test:e2e    # vérifications dans Chrome, sans interface
 npm run bench       # mesure des performances (sprint 6), hors de npm test : 1 à 2 minutes
 npm run shell-version  # recalcule SHELL_VERSION dans sw.mjs après une modification de l'application
 npm run pages:prepare  # prépare le site statique dans un nouveau dossier temporaire, sans rien publier
@@ -468,22 +488,22 @@ Les tests de bout en bout couvrent :
 - le rendu WebGPU sans aucun contexte WebGL, et le message quand WebGPU manque ;
 - le manifeste, le Service Worker, le rechargement hors-ligne et le lancement sur un réseau très lent ; depuis le sprint 6, un nouveau déploiement sur réseau lent, l'installation d'un bloc de la nouvelle version, et le hors-ligne après la mise à jour ;
 - le parcours AR complet avec l'émulateur : session WebGPU, réticule, toucher et pose du terrain, ancre, déplacement, sorties, et messages d'échec ;
-- le mode test WebGL (`?webgl`) : seulement sur demande, jamais en repli, et le même parcours AR rejoué dans ce mode ;
+- le refus de création d’un contexte WebGL et l’absence d’effet de l’ancien paramètre `?webgl` ;
 - l'interaction tactique (sprint 5) : sélection et déplacement d'un joueur et du ballon au millimètre, en vue 3D, au doigt sur un téléphone de 360 px et en AR sur un terrain tourné de 25° ; flèches avec aperçu ; annuler, rétablir et réinitialiser ; toucher refusé hors du terrain ; toucher sur la barre d'outils arrêté avant la scène ; mode diagnostic ;
 - la séquence animée (sprint 6) : images clés, lecture exacte, pause, vitesse 2×, arrêt sur un changement du tableau, annulation ; en AR sur le terrain tourné, terrain toujours ancré ; et cinq entrées et sorties de l'AR de suite, sans fuite de ressources ;
 - le visualiseur de match (prototype) : WebGPU sans WebGL, synchronisation de la vidéo et des annotations à l'arrêt et en lecture, coupure de plan, calibration absente, sélection sur la vidéo et en 3D, rotation et zoom du terrain 3D, panneau déplacé, redimensionné, verrouillé, réduit et placé automatiquement ;
 - l'intégration du visualiseur : ouverture depuis Plus d'outils et retour au tableau, tactique conservée, démonstration de 36 s lue et déplacée sous le contrôle du Service Worker (vraies réponses 206, aucune vidéo en cache).
 
-Le serveur d'analyse a ses propres tests, 129 en Python (`python -m unittest discover -s tests` dans `analysis/`, voir [analysis/README.md](analysis/README.md)), dont les requêtes hostiles, le refus d'un checkpoint piégé, les médias approuvés et la signature de reprise des plongements. Le vrai pipeline sur GPU se vérifie avec `node tests/visualizer-local-ai.mjs <vidéo>`.
+Le serveur d'analyse a ses propres tests en Python (`python -m unittest discover -s tests` dans `analysis/`, voir [analysis/README.md](analysis/README.md)), dont les requêtes hostiles, le refus d'un checkpoint piégé, les médias approuvés et la signature de reprise des plongements. Le vrai pipeline sur GPU se vérifie avec `node tests/visualizer-local-ai.mjs <vidéo>`.
 
-Les tests unitaires vérifient aussi la documentation du code : chaque fonction, classe et membre de classe porte un en-tête avec son responsable, sa date et son rôle, et chaque fichier renvoie à ATTRIBUTION.md ([convention](docs/convention-de-documentation.md)).
+Les tests unitaires vérifient aussi la documentation du code : chaque fonction, classe et membre de classe porte un en-tête avec son responsable, sa date et son rôle, et chaque fichier renvoie à ATTRIBUTION.md ([convention](docs/architecture/convention-de-documentation.md)).
 
 Les résultats du lot Espaces de coaching du 24 novembre sont dans le
-[compte rendu de validation](docs/espaces-coaching.md#vérification-et-limites).
+[compte rendu de validation](docs/architecture/espaces-coaching.md#vérification-et-limites).
 Parcours ciblés : `node tests/workspace-tests.mjs`. Captures comparables :
 `node tests/capture-workspaces.mjs`. Les profils mobiles et l'AR IWER restent des émulations sur PC.
 
-Résultat le 23 novembre 2026, après les retours de l'évaluation : 226 tests unitaires et 104 vérifications de bout en bout, tous réussis, aucun cas ignoré. Les nouveaux tests couvrent les règles des flèches (sans moteur de rendu, puis dans la page), le terrain tourné et incliné, le double toucher, l'annulation pendant un tracé, le clavier, la visée au doigt avec de vrais gestes tactiles, sept mises en page de 320 × 568 à 1280 × 800, dont trois en paysage court, les modules `.mjs` et le passage d'une installation `sw.js` à `sw.mjs`, hors-ligne compris. Résultat du 16 novembre 2026 : 182 et 79, tous réussis. Les erreurs introduites volontairement à chaque sprint ont été détectées. Pour utiliser Microsoft Edge : `BROWSER_CHANNEL=msedge npm test` (sous PowerShell : `$env:BROWSER_CHANNEL='msedge'; npm test`). Le détail est dans [docs/sprint-6.md](docs/sprint-6.md#7-tests), [docs/sprint-5.md](docs/sprint-5.md#10-tests), [docs/sprint-4.md](docs/sprint-4.md#8-tests), [docs/sprint-3.md](docs/sprint-3.md#12-tests) et le [guide du code](docs/guide-du-code.md#6-tests).
+Résultat le 23 novembre 2026, après les retours de l'évaluation : 226 tests unitaires et 104 vérifications de bout en bout, tous réussis, aucun cas ignoré. Les nouveaux tests couvrent les règles des flèches (sans moteur de rendu, puis dans la page), le terrain tourné et incliné, le double toucher, l'annulation pendant un tracé, le clavier, la visée au doigt avec de vrais gestes tactiles, sept mises en page de 320 × 568 à 1280 × 800, dont trois en paysage court, les modules `.mjs` et le passage d'une installation `sw.js` à `sw.mjs`, hors-ligne compris. Résultat du 16 novembre 2026 : 182 et 79, tous réussis. Les erreurs introduites volontairement à chaque sprint ont été détectées. Pour utiliser Microsoft Edge : `BROWSER_CHANNEL=msedge npm test` (sous PowerShell : `$env:BROWSER_CHANNEL='msedge'; npm test`). Le détail est dans [docs/academic/sprint-6.md](docs/academic/sprint-6.md#7-tests), [docs/academic/sprint-5.md](docs/academic/sprint-5.md#10-tests), [docs/academic/sprint-4.md](docs/academic/sprint-4.md#8-tests), [docs/academic/sprint-3.md](docs/academic/sprint-3.md#12-tests) et le [guide du code](docs/guide-du-code.md#6-tests).
 
 ## Arborescence
 
@@ -501,7 +521,7 @@ Résultat le 23 novembre 2026, après les retours de l'évaluation : 226 tests u
 │   ├── workspace-controller.mjs Espace actif et disponibilité des panneaux, sans état tactique
 │   ├── workspace-navigation.mjs Rail, panneaux, clavier, Retour, résumés et états AR/PWA
 │   ├── webgpu.mjs               Moteur de rendu WebGPU, sans repli WebGL (sprint 3)
-│   ├── webgl-test-mode.mjs      Mode test WebGL, avec ?webgl seulement : pas un repli
+
 │   ├── config.mjs               Dimensions, échelle, équipes et couleurs
 │   ├── scene.mjs                Moteur de rendu, caméra, lumières, contrôles, pitchGroup
 │   ├── pitch.mjs                Terrain : plateau, gazon, lignes et buts
@@ -540,13 +560,14 @@ Résultat le 23 novembre 2026, après les retours de l'évaluation : 226 tests u
 │   ├── sequence-panel.mjs       Panneau de la séquence
 │   ├── tactic-storage.mjs       Sauvegarde automatique de la tactique dans IndexedDB, vérifiée avant rétablissement
 │   ├── theme.mjs                Thèmes clair, sombre et automatique de l'interface « verre »
-│   ├── styles.css               Styles de l'interface
 │   ├── visualizer/              Visualiseur de match (page visualizer.html) : sources démo et locale,
 │   │                            suivi par fenêtres, annotations, terrain 3D dans la vidéo, schémas JSON
-│   └── vendor/three-r187/       three.js r187, build WebGPU (licence MIT)
+│   └── vendor/iwer-webgpu/     Distribution IWER WebGPU locale (MIT)
+├── styles/                      Feuilles de l'application et du visualiseur (app.css, visualizer.css)
 ├── analysis/                    Serveur d'analyse du visualiseur (Python, local) : détection, suivi,
 │                                équipes, identités, calibration, analyse par segments, export ; tests
-├── demo/                        Vidéo réelle créditée et démonstration synthétique (exports statiques)
+├── vendor/three-r187-webgpu/    Distribution Three.js r187 WebGPU (MIT, ISC pour Earcut)
+├── demo/                        Démonstration synthétique et jeux historiques de validation
 ├── tests/
 │   ├── serve.mjs          Serveur local (npm start), aussi utilisé par les tests
 │   ├── run-tests.mjs      Tests de bout en bout dans Chrome (npm run test:e2e)
@@ -606,11 +627,11 @@ L'architecture est détaillée dans [docs/architecture.md](docs/architecture.md)
 
 Issues du cahier des charges (§7) :
 
-- un commentaire d'en-tête pour chaque fonction JavaScript et chaque bloc HTML ou CSS ; celui d'une fonction indique son responsable, sa date de création et son rôle technique ([convention](docs/convention-de-documentation.md), vérifiée par `npm test`) ;
+- un commentaire d'en-tête pour chaque fonction JavaScript et chaque bloc HTML ou CSS ; celui d'une fonction indique son responsable, sa date de création et son rôle technique ([convention](docs/architecture/convention-de-documentation.md), vérifiée par `npm test`) ;
 - des noms explicites : `pitchGroup`, `currentFormation`, `hitTestSource`, `selectedPlayer` ;
 - une branche par fonctionnalité, fusionnée dans `main` après relecture ;
 - des commits fréquents, et chaque push laisse l'application fonctionnelle ;
-- les modules JavaScript du projet portent l'extension `.mjs` ([migration](docs/migration-mjs.md)) ;
+- les modules JavaScript du projet portent l'extension `.mjs` ([migration](docs/architecture/migration-mjs.md)) ;
 - tout nouveau fichier de l'application est ajouté à `APP_SHELL` dans `sw.mjs`, et toute modification de l'application est suivie de `npm run shell-version` ; `npm test` vérifie les deux.
 
 ## Équipe
@@ -627,12 +648,12 @@ Encadrant : Dr. Ing. Mohamed-Bécha Kaâniche.
 
 ## Crédits
 
-- [three.js](https://github.com/mrdoob/three.js) r187, licence MIT (`src/vendor/three-r187/LICENSE`).
-- [IWER](https://github.com/meta-quest/immersive-web-emulation-runtime) 2.7.0, Meta, licence MIT, chargé depuis jsDelivr en développement seulement.
+- [Three.js r187 WebGPU](vendor/three-r187-webgpu/README.md), preuves du graphe et licences MIT et ISC.
+- [IWER WebGPU local](src/vendor/iwer-webgpu/README.md), adapté d’IWER 2.7.0 (Meta, licence MIT).
 - [Playwright](https://github.com/microsoft/playwright) (`playwright-core` 1.64.1), Microsoft, licence Apache 2.0, pour les tests seulement.
 
 L'origine de chaque ressource et l'usage de l'IA sont déclarés dans [ATTRIBUTION.md](ATTRIBUTION.md). Les composants tiers du site et du serveur facultatif sont inventoriés dans [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Licence
 
-Le visualiseur de match et le serveur d'analyse (`analysis/`, `src/visualizer/`, `visualizer.html`, `demo/`) sont un logiciel libre sous [GNU AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt), © 2026 Bilel Khlif. C'est la voie libre qu'exige Ultralytics. L'application académique et les documents de l'équipe sont publiés pour consultation, sans licence pour l'instant. Ils attendent l'accord écrit des trois coauteurs ([demande](docs/demande-accord-licence.md)). three.js garde sa licence MIT. La correspondance de chaque fichier est dans [REUSE.toml](REUSE.toml), vérifiée par `reuse lint` ; les raisons sont dans [LICENSING.md](LICENSING.md).
+Le visualiseur de match et le serveur d'analyse (`analysis/`, `src/visualizer/`, `visualizer.html`, `demo/`) sont un logiciel libre sous [GNU AGPL-3.0-only](LICENSES/AGPL-3.0-only.txt), © 2026 Bilel Khlif. C'est la voie libre qu'exige Ultralytics. L'application académique et les documents de l'équipe sont publiés pour consultation, sans licence pour l'instant. Ils attendent l'accord écrit des trois coauteurs ([demande](docs/academic/demande-accord-licence.md)). three.js garde sa licence MIT. La correspondance de chaque fichier est dans [REUSE.toml](REUSE.toml), vérifiée par `reuse lint` ; les raisons sont dans [LICENSING.md](LICENSING.md).

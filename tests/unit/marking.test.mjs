@@ -1,19 +1,19 @@
 /**
  * Tests unitaires du marquage individuel : TacticsBoard (setMarking, removeMarking, instantanés),
  * MarkPlayerCommand (création, remplacement, retrait, annulation), le mode « marquage » de
- * l'interaction tactique, la sauvegarde, et les traits en 3D (src/marking-layer.mjs).
+ * l'interaction tactique, la sauvegarde, et les traits en 3D (src/renderer/marking-layer.mjs).
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { CommandHistory, MarkPlayerCommand } from '../../src/commands.mjs';
-import { INTERACTION_MODES, INTERACTION_STATES } from '../../src/tactical-interaction.mjs';
-import { MarkingLayer } from '../../src/marking-layer.mjs';
-import { captureTactic, isValidTactic } from '../../src/tactic-storage.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { CommandHistory, MarkPlayerCommand } from '../../src/tactics/commands.mjs';
+import { INTERACTION_MODES, INTERACTION_STATES } from '../../src/tactics/tactical-interaction.mjs';
+import { MarkingLayer } from '../../src/renderer/marking-layer.mjs';
+import { captureTactic, isValidTactic } from '../../src/tactics/tactic-storage.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 import { aimRay, createTacticalFixture, pitchPointToWorld, playerObject } from './tactical-fixtures.mjs';
 

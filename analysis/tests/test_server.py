@@ -174,6 +174,31 @@ class ServerTest(unittest.TestCase):
         for path in ("/index.html", "/sw.js", "/ATTRIBUTION.md", "/src/../ATTRIBUTION.md", "/jobs/x", "/api/analyses/../x"):
             self.assertEqual(self.request(path)[0], 404, path)
 
+    def test_static_webgpu_distribution_is_available_only_for_runtime_modules(self):
+        """Sert les modules Three.js épinglés avec le MIME JavaScript et garde les autres fichiers privés.
+
+        @responsable Bilel Khlif
+        @date 2026-12-01
+        @role Tests de l'analyse vidéo — distribution WebGPU locale
+        """
+        public = (
+            "three-r187-webgpu/three.mjs", "three-r187-webgpu/three.tsl.mjs",
+            "three-r187-webgpu/addons/controls/OrbitControls.mjs", "three-r187-webgpu/chunks/chunk-5XHTZJXH.mjs",
+        )
+        private = ("private.mjs", "three-r187-webgpu/README.md", "three-r187-webgpu/chunks/private.mjs")
+        content = b"export {};\n"
+        for file in (*public, *private):
+            target = self.server.static_root / "vendor" / file
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        for file in public:
+            with self.subTest(file=file):
+                status, headers, body = self.request(f"/vendor/{file}")
+                self.assertEqual((status, headers["Content-Type"], body), (200, "text/javascript; charset=utf-8", content))
+        for file in private:
+            with self.subTest(file=file):
+                self.assertEqual(self.request(f"/vendor/{file}")[0], 404)
+
     def test_unknown_analysis(self):
         """Identifiant inconnu ou mal formé : 404.
 

@@ -1,0 +1,819 @@
+diff --git a/lib/device/XRDevice.js b/lib/device/XRDevice.js
+--- a/lib/device/XRDevice.js
++++ b/lib/device/XRDevice.js
+@@ -11,34 +11,19 @@
+ import { Quaternion, Vector3 } from '../utils/Math.js';
+ import { RemoteControlInterface } from '../remote/RemoteControlInterface.js';
+ import { XRController } from './XRController.js';
+-import { XRSession, } from '../session/XRSession.js';
+-import { XREye, XRView } from '../views/XRView.js';
++import { XREye } from '../views/XRView.js';
+ import { XRHandInput, oculusHandConfig } from './XRHandInput.js';
+-import { XRHandedness, XRInputSource, XRInputSourceArray, } from '../input/XRInputSource.js';
+-import { XRLayer, XRWebGLLayer } from '../layers/XRWebGLLayer.js';
++import { XRHandedness } from '../input/XRInputSource.js';
+ import { XRReferenceSpace, XRReferenceSpaceType, } from '../spaces/XRReferenceSpace.js';
+ import { mat4, vec3 } from 'gl-matrix';
+ import { ActionPlayer, } from '../action/ActionPlayer.js';
+ import { VERSION } from '../version.js';
+-import { XRFrame } from '../frameloop/XRFrame.js';
+-import { XRHand } from '../input/XRHand.js';
+-import { XRInputSourceEvent } from '../events/XRInputSourceEvent.js';
+-import { XRInputSourcesChangeEvent } from '../events/XRInputSourcesChangeEvent.js';
+-import { XRJointPose } from '../pose/XRJointPose.js';
+-import { XRJointSpace } from '../spaces/XRJointSpace.js';
+-import { XRPose } from '../pose/XRPose.js';
+ import { XRReferenceSpaceEvent } from '../events/XRReferenceSpaceEvent.js';
+-import { XRRenderState } from '../session/XRRenderState.js';
+-import { XRRigidTransform } from '../primitives/XRRigidTransform.js';
+ import { XRSessionEvent } from '../events/XRSessionEvent.js';
+ import { XRSystem } from '../initialization/XRSystem.js';
+ import { XRGazeInput, supportsGazeTracking } from './XRGazeInput.js';
+-import { XRViewerPose } from '../pose/XRViewerPose.js';
+-import { XRViewport } from '../views/XRViewport.js';
+-import { XRWebGLBinding } from '../depth/XRWebGLBinding.js';
+ import { calculateVisibilityMaskBounds, } from './XRVisibilityMask.js';
+ // @ts-ignore
+-import WebXRLayerPolyfill from 'webxr-layers-polyfill';
+ const DEFAULTS = {
+     ipd: 0.063,
+     fovy: Math.PI / 2,
+@@ -48,11 +33,7 @@
+ };
+ /** Longest frame delta remote control advances by in one frame. */
+ export const MAX_REMOTE_FRAME_MS = 100;
+-const Z_INDEX_SEM_CANVAS = 1;
+-const Z_INDEX_APP_CANVAS = 2;
+-const Z_INDEX_DEVUI_CANVAS = 3;
+ const Z_INDEX_VISIBILITY_MASK = 4;
+-const Z_INDEX_DEVUI_CONTAINER = 5;
+ // scratch buffers for per-frame view offset updates (consumed synchronously
+ // within updateViews via mat4.fromTranslation, never returned to callers)
+ const leftViewOffsetScratch = vec3.create();
+@@ -142,61 +123,11 @@
+             visibilityState: 'visible',
+             pendingVisibilityState: null,
+             xrSystem: null,
+-            installedGlobalObject: null,
+-            previousNavigatorXRDescriptor: null,
+-            previousUserAgentDescriptor: null,
+-            previousGlobals: null,
+-            previousMakeXRCompatible: null,
+             matrix: mat4.create(),
+             globalSpace,
+             viewerSpace,
+             viewSpaces,
+             canvasContainer,
+-            getViewport: (layer, view) => {
+-                const canvas = layer.context.canvas;
+-                const { width, height } = canvas;
+-                const stereoEnabled = this[P_DEVICE].stereoEnabled;
+-                const eye = view.eye;
+-                let x;
+-                let y;
+-                let vpWidth;
+-                let vpHeight;
+-                switch (eye) {
+-                    case XREye.None:
+-                        x = 0;
+-                        y = 0;
+-                        vpWidth = width;
+-                        vpHeight = height;
+-                        break;
+-                    case XREye.Left:
+-                        x = 0;
+-                        y = 0;
+-                        vpWidth = stereoEnabled ? width / 2 : width;
+-                        vpHeight = height;
+-                        break;
+-                    case XREye.Right:
+-                        x = width / 2;
+-                        y = 0;
+-                        // zero-width right viewport in mono is deliberate
+-                        vpWidth = stereoEnabled ? width / 2 : 0;
+-                        vpHeight = height;
+-                        break;
+-                }
+-                // cache per (eye, width, height, stereoEnabled): return the cached
+-                // instance unless one of those changed
+-                const cached = this[P_DEVICE].viewportCache[eye];
+-                if (cached &&
+-                    cached.x === x &&
+-                    cached.y === y &&
+-                    cached.width === vpWidth &&
+-                    cached.height === vpHeight) {
+-                    return cached;
+-                }
+-                const viewport = new XRViewport(x, y, vpWidth, vpHeight);
+-                this[P_DEVICE].viewportCache[eye] = viewport;
+-                return viewport;
+-            },
+-            viewportCache: {},
+             updateViews: () => {
+                 // update viewerSpace
+                 const viewerSpace = this[P_DEVICE].viewerSpace;
+@@ -206,42 +137,6 @@
+                 mat4.fromTranslation(this[P_DEVICE].viewSpaces[XREye.Left][P_SPACE].offsetMatrix, leftViewOffsetScratch);
+                 vec3.set(rightViewOffsetScratch, this[P_DEVICE].ipd / 2, 0, 0);
+                 mat4.fromTranslation(this[P_DEVICE].viewSpaces[XREye.Right][P_SPACE].offsetMatrix, rightViewOffsetScratch);
+-            },
+-            onBaseLayerSet: (baseLayer) => {
+-                if (!baseLayer)
+-                    return;
+-                // backup canvas data
+-                const canvas = baseLayer.context.canvas;
+-                if (canvas.parentElement !== this[P_DEVICE].canvasContainer) {
+-                    const devui = this[P_DEVICE].devui;
+-                    if (devui) {
+-                        const { devUICanvas, devUIContainer } = devui;
+-                        devUICanvas.style.zIndex = Z_INDEX_DEVUI_CANVAS.toString();
+-                        devUIContainer.style.zIndex = Z_INDEX_DEVUI_CONTAINER.toString();
+-                        this[P_DEVICE].canvasContainer.appendChild(devui.devUICanvas);
+-                        this[P_DEVICE].canvasContainer.appendChild(devui.devUIContainer);
+-                    }
+-                    const sem = this[P_DEVICE].sem;
+-                    if (sem) {
+-                        sem.environmentCanvas.style.zIndex = Z_INDEX_SEM_CANVAS.toString();
+-                        this[P_DEVICE].canvasContainer.appendChild(sem.environmentCanvas);
+-                    }
+-                    this[P_DEVICE].canvasData = {
+-                        canvas,
+-                        parent: canvas.parentElement,
+-                        width: canvas.width,
+-                        height: canvas.height,
+-                        zIndex: canvas.style.zIndex,
+-                    };
+-                    canvas.style.zIndex = Z_INDEX_APP_CANVAS.toString();
+-                    this[P_DEVICE].canvasContainer.appendChild(canvas);
+-                    if (this[P_DEVICE].visibilityMaskCanvas) {
+-                        this[P_DEVICE].canvasContainer.appendChild(this[P_DEVICE].visibilityMaskCanvas);
+-                    }
+-                    document.body.appendChild(this[P_DEVICE].canvasContainer);
+-                }
+-                canvas.width = window.innerWidth;
+-                canvas.height = window.innerHeight;
+             },
+             onSessionEnd: () => {
+                 var _a, _b, _c, _d, _e;
+@@ -258,35 +153,6 @@
+                             resetButton(button);
+                         }
+                     }
+-                }
+-                if (this[P_DEVICE].canvasData) {
+-                    const { canvas, parent, width, height, zIndex } = this[P_DEVICE].canvasData;
+-                    canvas.width = width;
+-                    canvas.height = height;
+-                    canvas.style.zIndex = zIndex;
+-                    if (parent) {
+-                        parent.appendChild(canvas);
+-                    }
+-                    else {
+-                        this[P_DEVICE].canvasContainer.removeChild(canvas);
+-                    }
+-                    const devui = this[P_DEVICE].devui;
+-                    if (devui) {
+-                        this[P_DEVICE].canvasContainer.removeChild(devui.devUICanvas);
+-                        this[P_DEVICE].canvasContainer.removeChild(devui.devUIContainer);
+-                    }
+-                    const sem = this[P_DEVICE].sem;
+-                    if (sem) {
+-                        this[P_DEVICE].canvasContainer.removeChild(sem.environmentCanvas);
+-                    }
+-                    const visibilityMaskCanvas = this[P_DEVICE].visibilityMaskCanvas;
+-                    if ((visibilityMaskCanvas === null || visibilityMaskCanvas === void 0 ? void 0 : visibilityMaskCanvas.parentElement) ===
+-                        this[P_DEVICE].canvasContainer) {
+-                        this[P_DEVICE].canvasContainer.removeChild(visibilityMaskCanvas);
+-                    }
+-                    document.body.removeChild(this[P_DEVICE].canvasContainer);
+-                    this[P_DEVICE].canvasData = undefined;
+-                    window.dispatchEvent(new Event('resize'));
+                 }
+             },
+             onFrameStart: (frame) => {
+@@ -422,152 +288,6 @@
+         // else present is treated as a native runtime.
+         return Boolean(nativeXR) && !(nativeXR instanceof XRSystem);
+     }
+-    installRuntime(options) {
+-        var _a, _b, _c, _d;
+-        if (this[P_DEVICE].runtime.kind === 'native') {
+-            throw new DOMException('Cannot install the emulated runtime while a native override is installed.', 'InvalidStateError');
+-        }
+-        const globalObject = ((_a = options === null || options === void 0 ? void 0 : options.globalObject) !== null && _a !== void 0 ? _a : globalThis);
+-        const polyfillLayers = options === null || options === void 0 ? void 0 : options.polyfillLayers;
+-        // Skip clobbering a real WebXR runtime unless the caller forces it.
+-        if (this.isNativeXRAvailable() && !(options === null || options === void 0 ? void 0 : options.forceInstall)) {
+-            console.warn('IWER: a native WebXR runtime is already available on navigator.xr; ' +
+-                'skipping installRuntime. Pass { forceInstall: true } to override.');
+-            return;
+-        }
+-        // Track which globals/descriptors we overwrite so uninstallRuntime can
+-        // best-effort restore them later.
+-        const previousGlobals = new Map();
+-        const previousMakeXRCompatible = new Map();
+-        this[P_DEVICE].installedGlobalObject = globalObject;
+-        this[P_DEVICE].previousGlobals = previousGlobals;
+-        this[P_DEVICE].previousMakeXRCompatible = previousMakeXRCompatible;
+-        const defineMakeXRCompatible = (proto) => {
+-            if (!proto)
+-                return;
+-            previousMakeXRCompatible.set(proto, {
+-                existed: 'makeXRCompatible' in proto,
+-                descriptor: Object.getOwnPropertyDescriptor(proto, 'makeXRCompatible'),
+-            });
+-            Object.defineProperty(proto, 'makeXRCompatible', {
+-                value: function () {
+-                    return new Promise((resolve, _reject) => {
+-                        resolve(true);
+-                    });
+-                },
+-                configurable: true,
+-            });
+-        };
+-        defineMakeXRCompatible(WebGL2RenderingContext.prototype);
+-        // Also patch WebGL1 contexts, which can request XR compatibility too.
+-        defineMakeXRCompatible((_b = globalThis
+-            .WebGLRenderingContext) === null || _b === void 0 ? void 0 : _b.prototype);
+-        this[P_DEVICE].xrSystem = new XRSystem(this);
+-        // Capture the previous navigator.xr / userAgent descriptors before
+-        // overwriting so uninstallRuntime can restore them.
+-        this[P_DEVICE].previousNavigatorXRDescriptor =
+-            (_c = Object.getOwnPropertyDescriptor(globalThis.navigator, 'xr')) !== null && _c !== void 0 ? _c : null;
+-        this[P_DEVICE].previousUserAgentDescriptor =
+-            (_d = Object.getOwnPropertyDescriptor(navigator, 'userAgent')) !== null && _d !== void 0 ? _d : null;
+-        Object.defineProperty(globalThis.navigator, 'xr', {
+-            value: this[P_DEVICE].xrSystem,
+-            configurable: true,
+-        });
+-        // userAgent is configurable so uninstallRuntime can restore the original.
+-        Object.defineProperty(navigator, 'userAgent', {
+-            value: this[P_DEVICE].userAgent,
+-            writable: false,
+-            configurable: true,
+-            enumerable: true,
+-        });
+-        const setGlobal = (name, value) => {
+-            previousGlobals.set(name, {
+-                existed: name in globalObject,
+-                value: globalObject[name],
+-            });
+-            globalObject[name] = value;
+-        };
+-        setGlobal('XRSystem', XRSystem);
+-        setGlobal('XRSession', XRSession);
+-        setGlobal('XRRenderState', XRRenderState);
+-        setGlobal('XRFrame', XRFrame);
+-        setGlobal('XRSpace', XRSpace);
+-        setGlobal('XRReferenceSpace', XRReferenceSpace);
+-        setGlobal('XRJointSpace', XRJointSpace);
+-        setGlobal('XRView', XRView);
+-        setGlobal('XRViewport', XRViewport);
+-        setGlobal('XRRigidTransform', XRRigidTransform);
+-        setGlobal('XRPose', XRPose);
+-        setGlobal('XRViewerPose', XRViewerPose);
+-        setGlobal('XRJointPose', XRJointPose);
+-        setGlobal('XRInputSource', XRInputSource);
+-        setGlobal('XRInputSourceArray', XRInputSourceArray);
+-        setGlobal('XRHand', XRHand);
+-        setGlobal('XRLayer', XRLayer);
+-        setGlobal('XRWebGLLayer', XRWebGLLayer);
+-        setGlobal('XRSessionEvent', XRSessionEvent);
+-        setGlobal('XRInputSourceEvent', XRInputSourceEvent);
+-        setGlobal('XRInputSourcesChangeEvent', XRInputSourcesChangeEvent);
+-        setGlobal('XRReferenceSpaceEvent', XRReferenceSpaceEvent);
+-        if (polyfillLayers) {
+-            new WebXRLayerPolyfill();
+-        }
+-        else {
+-            setGlobal('XRMediaBinding', undefined);
+-        }
+-        setGlobal('XRWebGLBinding', XRWebGLBinding);
+-    }
+-    /**
+-     * Best-effort reversal of installRuntime: restores the previous
+-     * navigator.xr / navigator.userAgent descriptors, the WebGL makeXRCompatible
+-     * methods, and the overwritten global constructors. Safe to call even if
+-     * installRuntime was never invoked (no-op in that case).
+-     */
+-    uninstallRuntime() {
+-        var _a, _b, _c;
+-        const previousGlobals = this[P_DEVICE].previousGlobals;
+-        const globalObject = this[P_DEVICE].installedGlobalObject;
+-        // Restore overwritten global constructors.
+-        if (previousGlobals && globalObject) {
+-            previousGlobals.forEach(({ existed, value }, name) => {
+-                if (existed) {
+-                    globalObject[name] = value;
+-                }
+-                else {
+-                    delete globalObject[name];
+-                }
+-            });
+-        }
+-        // Restore navigator.xr.
+-        const navXrDescriptor = this[P_DEVICE].previousNavigatorXRDescriptor;
+-        if (navXrDescriptor) {
+-            Object.defineProperty(globalThis.navigator, 'xr', navXrDescriptor);
+-        }
+-        else if ((_a = Object.getOwnPropertyDescriptor(globalThis.navigator, 'xr')) === null || _a === void 0 ? void 0 : _a.configurable) {
+-            delete globalThis.navigator.xr;
+-        }
+-        // Restore navigator.userAgent (now configurable, so this can succeed).
+-        const userAgentDescriptor = this[P_DEVICE].previousUserAgentDescriptor;
+-        if (userAgentDescriptor &&
+-            ((_b = Object.getOwnPropertyDescriptor(navigator, 'userAgent')) === null || _b === void 0 ? void 0 : _b.configurable)) {
+-            Object.defineProperty(navigator, 'userAgent', userAgentDescriptor);
+-        }
+-        // Restore makeXRCompatible on the WebGL prototypes.
+-        (_c = this[P_DEVICE].previousMakeXRCompatible) === null || _c === void 0 ? void 0 : _c.forEach(({ existed, descriptor }, proto) => {
+-            if (existed && descriptor) {
+-                Object.defineProperty(proto, 'makeXRCompatible', descriptor);
+-            }
+-            else {
+-                delete proto.makeXRCompatible;
+-            }
+-        });
+-        this[P_DEVICE].xrSystem = null;
+-        this[P_DEVICE].installedGlobalObject = null;
+-        this[P_DEVICE].previousGlobals = null;
+-        this[P_DEVICE].previousMakeXRCompatible = null;
+-        this[P_DEVICE].previousNavigatorXRDescriptor = null;
+-        this[P_DEVICE].previousUserAgentDescriptor = null;
+-    }
+     installDevUI(devUIConstructor) {
+         this[P_DEVICE].devui = new devUIConstructor(this);
+     }
+diff --git a/lib/initialization/XRSystem.js b/lib/initialization/XRSystem.js
+--- a/lib/initialization/XRSystem.js
++++ b/lib/initialization/XRSystem.js
+@@ -20,6 +20,10 @@
+                 }
+                 // Handle required and optional features
+                 const { requiredFeatures = [], optionalFeatures = [] } = options;
++                if (mode !== 'immersive-ar' || !requiredFeatures.includes('webgpu')) {
++                    reject(new DOMException('This runtime requires immersive-ar with WebGPU.', 'NotSupportedError'));
++                    return;
++                }
+                 const { supportedFeatures } = this[P_SYSTEM].device;
+                 const isFeatureSupported = (feature) => isGazeTrackingFeature(feature)
+                     ? supportsGazeTracking(supportedFeatures)
+@@ -40,7 +44,7 @@
+                     'local',
+                 ]));
+                 // Proceed with session creation
+-                const session = new XRSession(this[P_SYSTEM].device, mode, enabledFeatures, options.depthSensing);
++                const session = new XRSession(this[P_SYSTEM].device, mode, enabledFeatures);
+                 this[P_SYSTEM].activeSession = session;
+                 // Listen for session end to clear the active session
+                 session.addEventListener('end', () => {
+@@ -52,15 +56,7 @@
+         // Initialize device change monitoring here if applicable
+     }
+     isSessionSupported(mode) {
+-        return new Promise((resolve, _reject) => {
+-            if (mode === 'inline') {
+-                resolve(true);
+-            }
+-            else {
+-                // Check for spatial tracking permission if necessary
+-                resolve(this[P_SYSTEM].device.supportedSessionModes.includes(mode));
+-            }
+-        });
++        return Promise.resolve(mode === 'immersive-ar' && this[P_SYSTEM].device.supportedSessionModes.includes(mode));
+     }
+     requestSession(mode, options = {}) {
+         return new Promise((resolve, reject) => {
+diff --git a/lib/session/XRRenderState.js b/lib/session/XRRenderState.js
+--- a/lib/session/XRRenderState.js
++++ b/lib/session/XRRenderState.js
+@@ -7,14 +7,10 @@
+ import { P_RENDER_STATE } from '../private.js';
+ export class XRRenderState {
+     constructor(init = {}, oldState) {
+-        var _a, _b, _c, _d, _e, _f, _g, _h;
+         this[P_RENDER_STATE] = {
+-            // Use nullish coalescing so a legitimate 0 (e.g.
+-            // inlineVerticalFieldOfView=0) is not replaced by the default.
+-            depthNear: (_b = (_a = init.depthNear) !== null && _a !== void 0 ? _a : oldState === null || oldState === void 0 ? void 0 : oldState.depthNear) !== null && _b !== void 0 ? _b : 0.1,
+-            depthFar: (_d = (_c = init.depthFar) !== null && _c !== void 0 ? _c : oldState === null || oldState === void 0 ? void 0 : oldState.depthFar) !== null && _d !== void 0 ? _d : 1000.0,
+-            inlineVerticalFieldOfView: (_f = (_e = init.inlineVerticalFieldOfView) !== null && _e !== void 0 ? _e : oldState === null || oldState === void 0 ? void 0 : oldState.inlineVerticalFieldOfView) !== null && _f !== void 0 ? _f : null,
+-            baseLayer: (_h = (_g = init.baseLayer) !== null && _g !== void 0 ? _g : oldState === null || oldState === void 0 ? void 0 : oldState.baseLayer) !== null && _h !== void 0 ? _h : null,
++            depthNear: init.depthNear ?? oldState?.depthNear ?? 0.1,
++            depthFar: init.depthFar ?? oldState?.depthFar ?? 1000.0,
++            layers: init.layers == null ? oldState?.layers ?? Object.freeze([]) : Object.freeze([...init.layers]),
+         };
+     }
+     get depthNear() {
+@@ -23,11 +19,8 @@
+     get depthFar() {
+         return this[P_RENDER_STATE].depthFar;
+     }
+-    get inlineVerticalFieldOfView() {
+-        return this[P_RENDER_STATE].inlineVerticalFieldOfView;
+-    }
+-    get baseLayer() {
+-        return this[P_RENDER_STATE].baseLayer;
++    get layers() {
++        return this[P_RENDER_STATE].layers;
+     }
+ }
+ //# sourceMappingURL=XRRenderState.js.map
+\ No newline at end of file
+diff --git a/lib/session/XRSession.js b/lib/session/XRSession.js
+--- a/lib/session/XRSession.js
++++ b/lib/session/XRSession.js
+@@ -6,9 +6,7 @@
+  */
+ import { XRMesh } from '../meshes/XRMesh.js';
+ import { XRPlane, planeOrientation } from '../planes/XRPlane.js';
+-import { P_ANCHOR, P_DEVICE, P_FRAME, P_GAMEPAD, P_HIT_TEST, P_MESH, P_PLANE, P_SESSION, P_SPACE, P_WEBGL_LAYER, } from '../private.js';
+-import { XRCPUDepthInformation, } from '../depth/XRDepthInformation.js';
+-import { XRWebGLDepthInformation } from '../depth/XRWebGLBinding.js';
++import { P_ANCHOR, P_DEVICE, P_FRAME, P_GAMEPAD, P_HIT_TEST, P_MESH, P_PLANE, P_SESSION, P_SPACE } from '../private.js';
+ import { XRAnchorSet, XRAnchorUtils } from '../anchors/XRAnchor.js';
+ import { XRHitTestResult, XRHitTestSource, } from '../hittest/XRHitTest.js';
+ import { XRInputSourcesChangeEvent, } from '../events/XRInputSourcesChangeEvent.js';
+@@ -17,7 +15,6 @@
+ import { XRSessionEvent, } from '../events/XRSessionEvent.js';
+ import { XRSpace, XRSpaceUtils } from '../spaces/XRSpace.js';
+ import { XREye } from '../views/XRView.js';
+-import { XRRigidTransform } from '../primitives/XRRigidTransform.js';
+ import { XRFrame } from '../frameloop/XRFrame.js';
+ import { XRInputSourceEvent, } from '../events/XRInputSourceEvent.js';
+ import { edgeEventTypes, resetButton } from '../gamepad/button-edges.js';
+@@ -35,8 +32,7 @@
+     XRInteractionMode["WorldSpace"] = "world-space";
+ })(XRInteractionMode || (XRInteractionMode = {}));
+ export class XRSession extends EventTarget {
+-    constructor(device, mode, enabledFeatures, _depthSensing) {
+-        var _a, _b;
++    constructor(device, mode, enabledFeatures) {
+         super();
+         this[P_SESSION] = {
+             device,
+@@ -47,7 +43,6 @@
+             hasAnchors: enabledFeatures.includes('anchors'),
+             hasPlanes: enabledFeatures.includes('plane-detection'),
+             hasMeshes: enabledFeatures.includes('mesh-detection'),
+-            hasDepth: enabledFeatures.includes('depth-sensing'),
+             hasHitTest: enabledFeatures.includes('hit-test'),
+             hasGazeTracking: enabledFeatures.includes('gaze-tracking') ||
+                 enabledFeatures.includes('eye-tracking'),
+@@ -79,133 +74,58 @@
+             frameHandle: 0,
+             frameCallbacks: [],
+             currentFrameCallbacks: null,
+-            onDeviceFrame: () => {
+-                if (this[P_SESSION].ended) {
++            onDeviceFrame: (time) => {
++                const state = this[P_SESSION];
++                if (state.ended) {
+                     return;
+                 }
+-                this[P_SESSION].deviceFrameHandle = globalThis.requestAnimationFrame(this[P_SESSION].onDeviceFrame);
+-                if (this[P_SESSION].pendingRenderState != null) {
+-                    this[P_SESSION].renderState = this[P_SESSION].pendingRenderState;
+-                    this[P_SESSION].pendingRenderState = null;
+-                    this[P_SESSION].device[P_DEVICE].onBaseLayerSet(this[P_SESSION].renderState.baseLayer);
+-                }
+-                const baseLayer = this[P_SESSION].renderState.baseLayer;
+-                if (baseLayer === null) {
++                state.deviceFrameHandle = globalThis.requestAnimationFrame(state.onDeviceFrame);
++                if (state.pendingRenderState) {
++                    state.renderState = state.pendingRenderState;
++                    state.pendingRenderState = null;
++                }
++                const [layer] = state.renderState.layers;
++                if (!layer) {
+                     return;
+                 }
+-                const context = baseLayer.context;
+-                const canvas = context.canvas;
+-                /**
+-                 * This code snippet is designed to clear the buffers attached to an opaque framebuffer
+-                 * at the beginning of each XR animation frame, but it only applies to immersive XR sessions.
+-                 * The process is as follows:
+-                 *
+-                 * 1. Check if the session is immersive: It verifies if `session.immersive` is true.
+-                 *    This ensures that the buffer clearing operations are only performed for immersive
+-                 *    sessions, which have exclusive access to the XR device's display.
+-                 *
+-                 * 2. Save current clear values: The current clear values for the color, depth, and
+-                 *    stencil buffers are stored. These values need to be restored after clearing the
+-                 *    buffers to maintain the application's rendering state as expected.
+-                 *
+-                 * 3. Set clear values to defaults: The clear color is set to transparent black, the
+-                 *    clear depth to the maximum depth value (1.0), and the clear stencil to 0. This
+-                 *    ensures that the buffers are reset to a known state, free from any residual data.
+-                 *
+-                 * 4. Clear the buffers: The depth, color, and stencil buffers are cleared, removing
+-                 *    any content from previous frames and preparing them for new rendering operations.
+-                 *
+-                 * 5. Restore previous clear values: The original clear values are reinstated to return
+-                 *    the WebGL context to its state prior to this operation, allowing subsequent rendering
+-                 *    to proceed without interference.
+-                 *
+-                 * This clearing process is crucial for some XR devices to function correctly and to
+-                 * prevent rendering artifacts from past frames. It ensures that each new frame starts
+-                 * with a clean slate.
+-                 */
+-                if (this[P_SESSION].mode != 'inline') {
+-                    const currentClearColor = context.getParameter(context.COLOR_CLEAR_VALUE);
+-                    const currentClearDepth = context.getParameter(context.DEPTH_CLEAR_VALUE);
+-                    const currentClearStencil = context.getParameter(context.STENCIL_CLEAR_VALUE);
+-                    context.clearColor(0.0, 0.0, 0.0, 0.0);
+-                    context.clearDepth(1);
+-                    context.clearStencil(0.0);
+-                    context.clear(context.DEPTH_BUFFER_BIT |
+-                        context.COLOR_BUFFER_BIT |
+-                        context.STENCIL_BUFFER_BIT);
+-                    context.clearColor(currentClearColor[0], currentClearColor[1], currentClearColor[2], currentClearColor[3]);
+-                    context.clearDepth(currentClearDepth);
+-                    context.clearStencil(currentClearStencil);
+-                }
+-                // Calculate projection matrices
+-                const { depthNear, depthFar } = this[P_SESSION].renderState;
+-                const { width, height } = canvas;
+-                if (this[P_SESSION].mode !== 'inline') {
+-                    const aspect = (width * (this[P_SESSION].device.stereoEnabled ? 0.5 : 1.0)) /
+-                        height;
+-                    mat4.perspective(this[P_SESSION].projectionMatrices[XREye.Left], this[P_SESSION].device.fovy, aspect, depthNear, depthFar);
+-                    mat4.copy(this[P_SESSION].projectionMatrices[XREye.Right], this[P_SESSION].projectionMatrices[XREye.Left]);
+-                }
+-                else {
+-                    const aspect = width / height;
+-                    mat4.perspective(this[P_SESSION].projectionMatrices[XREye.None], this[P_SESSION].renderState.inlineVerticalFieldOfView, aspect, depthNear, depthFar);
+-                }
+-                const now = performance.now();
+-                const frame = new XRFrame(this, this[P_SESSION].frameHandle, true, true, now);
+-                const devui = this[P_SESSION].device[P_DEVICE].devui;
+-                if (devui) {
+-                    devui.render(now);
+-                }
+-                if (this[P_SESSION].mode === 'immersive-ar') {
+-                    const sem = this[P_SESSION].device[P_DEVICE].sem;
+-                    if (sem) {
+-                        sem.render(now);
+-                    }
+-                }
+-                if (this[P_SESSION].hasAnchors) {
+-                    this[P_SESSION].updateTrackedAnchors();
+-                }
+-                if (this[P_SESSION].hasPlanes) {
+-                    this[P_SESSION].updateTrackedPlanes(frame);
+-                }
+-                if (this[P_SESSION].hasMeshes) {
+-                    this[P_SESSION].updateTrackedMeshes(frame);
+-                }
+-                if (this[P_SESSION].hasDepth) {
+-                    this[P_SESSION].computeDepthSensing(frame);
+-                }
+-                if (this[P_SESSION].hasHitTest) {
+-                    this[P_SESSION].computeHitTestResults(frame);
+-                }
+-                this[P_SESSION].activeFrame = frame;
+-                this[P_SESSION].device[P_DEVICE].onFrameStart(frame);
+-                this[P_SESSION].updateActiveInputSources();
+-                /*
+-                 * For each entry in callbacks, in order:
+-                 * - If the entry’s cancelled boolean is true, continue to the next entry.
+-                 * - Invoke the Web IDL callback function, passing now and frame as the arguments.
+-                 * - If an exception is thrown, report the exception.
+-                 */
+-                // - Let callbacks be a list of the entries in session’s list of animation frame
+-                //   callback, in the order in which they were added to the list.
+-                const callbacks = (this[P_SESSION].currentFrameCallbacks =
+-                    this[P_SESSION].frameCallbacks);
+-                // - Set session’s list of animation frame callbacks to the empty list.
+-                this[P_SESSION].frameCallbacks = [];
+-                for (let i = 0; i < callbacks.length; i++) {
+-                    try {
+-                        if (!callbacks[i].cancelled) {
+-                            callbacks[i].callback(now, frame);
++
++                // Resize the application's GPU target before computing the current view.
++                layer.prepareFrame();
++                const { depthNear, depthFar } = state.renderState;
++                const aspect = layer.textureWidth / layer.textureHeight;
++                mat4.perspectiveZO(state.projectionMatrices[XREye.Left], device.fovy, aspect, depthNear, depthFar);
++                mat4.copy(state.projectionMatrices[XREye.Right], state.projectionMatrices[XREye.Left]);
++
++                const frame = new XRFrame(this, state.frameHandle, true, true, time);
++                try {
++                    device[P_DEVICE].devui?.render(time);
++                    device[P_DEVICE].sem?.render(time);
++                    if (state.hasAnchors) state.updateTrackedAnchors();
++                    if (state.hasPlanes) state.updateTrackedPlanes(frame);
++                    if (state.hasMeshes) state.updateTrackedMeshes(frame);
++                    if (state.hasHitTest) state.computeHitTestResults(frame);
++                    state.activeFrame = frame;
++                    device[P_DEVICE].onFrameStart(frame);
++                    state.updateActiveInputSources();
++
++                    const callbacks = state.frameCallbacks;
++                    state.currentFrameCallbacks = callbacks;
++                    state.frameCallbacks = [];
++                    for (const entry of callbacks) {
++                        if (state.ended || entry.cancelled) continue;
++                        try {
++                            entry.callback(time, frame);
+                         }
+-                    }
+-                    catch (err) {
+-                        console.error(err);
+-                    }
+-                }
+-                this[P_SESSION].currentFrameCallbacks = null;
+-                // - Set frame’s active boolean to false.
+-                frame[P_FRAME].active = false;
+-                this[P_SESSION].activeFrame = null;
++                        catch (error) {
++                            console.error(error);
++                        }
++                    }
++                }
++                finally {
++                    state.currentFrameCallbacks = null;
++                    state.activeFrame = null;
++                    frame[P_FRAME].active = false;
++                }
+             },
+             nominalFrameRate: device.internalNominalFrameRate,
+             referenceSpaces: [],
+@@ -341,96 +261,7 @@
+                     frame[P_FRAME].detectedMeshes.add(xrMesh);
+                 });
+             },
+-            depthSensingUsage: ((_b = (_a = _depthSensing === null || _depthSensing === void 0 ? void 0 : _depthSensing.usagePreference) === null || _a === void 0 ? void 0 : _a[0]) !== null && _b !== void 0 ? _b : 'cpu-optimized'),
+-            depthSensingDataFormat: 'float32',
+-            depthTexture: null,
+-            depthTextureWidth: 0,
+-            depthTextureHeight: 0,
+-            depthFlipScratch: null,
+-            depthFlipScratchSize: 0,
+             activeFrame: null,
+-            computeDepthSensing: (frame) => {
+-                const sem = this[P_SESSION].device[P_DEVICE].sem;
+-                if (!sem)
+-                    return;
+-                const { depthNear, depthFar } = this[P_SESSION].renderState;
+-                const baseLayer = this[P_SESSION].renderState.baseLayer;
+-                if (!baseLayer)
+-                    return;
+-                const canvas = baseLayer.context.canvas;
+-                const depthWidth = Math.max(1, Math.floor(canvas.width / 4));
+-                const depthHeight = Math.max(1, Math.floor(canvas.height / 4));
+-                const eyes = this[P_SESSION].mode === 'inline'
+-                    ? [XREye.None]
+-                    : [XREye.Left, XREye.Right];
+-                const isGpuOptimized = this[P_SESSION].depthSensingUsage === 'gpu-optimized';
+-                for (const eye of eyes) {
+-                    const projectionMatrix = this[P_SESSION].getProjectionMatrix(eye);
+-                    const viewSpace = this[P_SESSION].device.viewSpaces[eye];
+-                    const viewGlobalMatrix = XRSpaceUtils.calculateGlobalOffsetMatrix(viewSpace);
+-                    const viewMatrix = mat4.create();
+-                    mat4.invert(viewMatrix, viewGlobalMatrix);
+-                    const result = sem.computeDepthBuffer(viewMatrix, projectionMatrix, depthWidth, depthHeight, depthNear, depthFar);
+-                    if (result) {
+-                        if (isGpuOptimized) {
+-                            // Provide GPU depth data (inverse depth in texture)
+-                            const gl = baseLayer.context;
+-                            const { width: dw, height: dh } = result;
+-                            const numLayers = 2;
+-                            if (!this[P_SESSION].depthTexture ||
+-                                this[P_SESSION].depthTextureWidth !== dw ||
+-                                this[P_SESSION].depthTextureHeight !== dh) {
+-                                if (this[P_SESSION].depthTexture) {
+-                                    gl.deleteTexture(this[P_SESSION].depthTexture);
+-                                }
+-                                this[P_SESSION].depthTexture = gl.createTexture();
+-                                gl.bindTexture(gl.TEXTURE_2D_ARRAY, this[P_SESSION].depthTexture);
+-                                gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.R32F, dw, dh, numLayers);
+-                                gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+-                                gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+-                                gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+-                                gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+-                                this[P_SESSION].depthTextureWidth = dw;
+-                                this[P_SESSION].depthTextureHeight = dh;
+-                            }
+-                            else {
+-                                gl.bindTexture(gl.TEXTURE_2D_ARRAY, this[P_SESSION].depthTexture);
+-                            }
+-                            const srcData = new Float32Array(result.data);
+-                            const flipSize = dw * dh;
+-                            if (!this[P_SESSION].depthFlipScratch ||
+-                                this[P_SESSION].depthFlipScratchSize !== flipSize) {
+-                                this[P_SESSION].depthFlipScratch = new Float32Array(flipSize);
+-                                this[P_SESSION].depthFlipScratchSize = flipSize;
+-                            }
+-                            const flippedData = this[P_SESSION].depthFlipScratch;
+-                            for (let row = 0; row < dh; row++) {
+-                                const srcRow = dh - 1 - row;
+-                                for (let col = 0; col < dw; col++) {
+-                                    const depthM = srcData[srcRow * dw + col];
+-                                    flippedData[row * dw + col] =
+-                                        depthM > 0 ? 1 - depthNear / depthM : 0;
+-                                }
+-                            }
+-                            const prevFlipY = gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);
+-                            const prevPremultiply = gl.getParameter(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL);
+-                            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+-                            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+-                            const layerIndex = eye === XREye.Right ? 1 : 0;
+-                            gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, layerIndex, dw, dh, 1, gl.RED, gl.FLOAT, flippedData);
+-                            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, prevFlipY);
+-                            gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, prevPremultiply);
+-                            const gpuDepthInfo = new XRWebGLDepthInformation(this[P_SESSION].depthTexture, dw, dh, new XRRigidTransform(), result.rawValueToMeters, depthNear, depthFar, 'texture-array', layerIndex);
+-                            frame[P_FRAME].gpuDepthDataMap.set(eye, gpuDepthInfo);
+-                        }
+-                        else {
+-                            // Provide CPU depth data.
+-                            const cpuDepthInfo = new XRCPUDepthInformation(result.data, result.width, result.height, new XRRigidTransform(), result.rawValueToMeters, this[P_SESSION].depthSensingDataFormat);
+-                            frame[P_FRAME].depthDataMap.set(eye, cpuDepthInfo);
+-                        }
+-                    }
+-                }
+-            },
+             hitTestSources: new Set(),
+             computeHitTestResults: (frame) => {
+                 const sem = this[P_SESSION].device[P_DEVICE].sem;
+@@ -500,33 +331,22 @@
+     get interactionMode() {
+         return this[P_SESSION].device[P_DEVICE].interactionMode;
+     }
+-    get depthUsage() {
+-        return this[P_SESSION].depthSensingUsage;
+-    }
+-    get depthDataFormat() {
+-        return this[P_SESSION].depthSensingDataFormat;
+-    }
+     updateRenderState(state = {}) {
+-        var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
+-        if (this[P_SESSION].ended) {
++        const session = this[P_SESSION];
++        if (session.ended) {
+             throw new DOMException('XRSession has already ended.', 'InvalidStateError');
+         }
+-        if (state.baseLayer && state.baseLayer[P_WEBGL_LAYER].session !== this) {
+-            throw new DOMException('Base layer was created by a different XRSession', 'InvalidStateError');
+-        }
+-        if (state.inlineVerticalFieldOfView != null &&
+-            this[P_SESSION].mode !== 'inline') {
++        if ('baseLayer' in state) {
++            throw new DOMException('A WebGPU session uses projection layers.', 'NotSupportedError');
++        }
++        if (state.inlineVerticalFieldOfView != null) {
+             throw new DOMException('InlineVerticalFieldOfView must not be set for an immersive session', 'InvalidStateError');
+         }
+-        const compoundStateInit = {
+-            // Use nullish coalescing so legitimate 0 values (e.g.
+-            // inlineVerticalFieldOfView=0) are preserved instead of being dropped.
+-            baseLayer: (_c = (_a = state.baseLayer) !== null && _a !== void 0 ? _a : (_b = this[P_SESSION].pendingRenderState) === null || _b === void 0 ? void 0 : _b.baseLayer) !== null && _c !== void 0 ? _c : undefined,
+-            depthFar: (_f = (_d = state.depthFar) !== null && _d !== void 0 ? _d : (_e = this[P_SESSION].pendingRenderState) === null || _e === void 0 ? void 0 : _e.depthFar) !== null && _f !== void 0 ? _f : undefined,
+-            depthNear: (_j = (_g = state.depthNear) !== null && _g !== void 0 ? _g : (_h = this[P_SESSION].pendingRenderState) === null || _h === void 0 ? void 0 : _h.depthNear) !== null && _j !== void 0 ? _j : undefined,
+-            inlineVerticalFieldOfView: (_m = (_k = state.inlineVerticalFieldOfView) !== null && _k !== void 0 ? _k : (_l = this[P_SESSION].pendingRenderState) === null || _l === void 0 ? void 0 : _l.inlineVerticalFieldOfView) !== null && _m !== void 0 ? _m : undefined,
+-        };
+-        this[P_SESSION].pendingRenderState = new XRRenderState(compoundStateInit, this[P_SESSION].renderState);
++        if (state.layers && (state.layers.length > 1 ||
++            state.layers.some((layer) => layer?.session !== this || typeof layer.prepareFrame !== 'function'))) {
++            throw new DOMException('Expected a projection layer from this XRSession.', 'InvalidStateError');
++        }
++        session.pendingRenderState = new XRRenderState(state, session.pendingRenderState ?? session.renderState);
+     }
+     // the nominal frame rate updates are emulated, no actual update to the
+     // display frame rate of the device will be executed
+@@ -611,7 +431,6 @@
+     }
+     async end() {
+         return new Promise((resolve, reject) => {
+-            var _a;
+             if (this[P_SESSION].ended) {
+                 reject(new DOMException('XRSession has already ended.', 'InvalidStateError'));
+             }
+@@ -637,12 +456,8 @@
+                     rejectAnchor(new DOMException('XRSession has ended before the anchor was resolved.', 'InvalidStateError'));
+                 });
+                 this[P_SESSION].newAnchors.clear();
+-                // Release the depth texture via the base layer context, if any.
+-                if (this[P_SESSION].depthTexture) {
+-                    const depthContext = (_a = this[P_SESSION].renderState.baseLayer) === null || _a === void 0 ? void 0 : _a.context;
+-                    depthContext === null || depthContext === void 0 ? void 0 : depthContext.deleteTexture(this[P_SESSION].depthTexture);
+-                    this[P_SESSION].depthTexture = null;
+-                }
++                this[P_SESSION].renderState = new XRRenderState();
++                this[P_SESSION].pendingRenderState = null;
+                 this.dispatchEvent(new XRSessionEvent('end', { session: this }));
+                 resolve();
+             }
+diff --git a/lib/private.js b/lib/private.js
+--- a/lib/private.js
++++ b/lib/private.js
+@@ -15,7 +15,6 @@
+ export const P_GAMEPAD = Symbol('@iwer/gamepad');
+ export const P_SYSTEM = Symbol('@iwer/xr-system');
+ export const P_INPUT_SOURCE = Symbol('@iwer/xr-input-source');
+-export const P_WEBGL_LAYER = Symbol('@iwer/xr-webgl-layer');
+ export const P_MESH = Symbol('@iwer/xr-mesh');
+ export const P_PLANE = Symbol('@iwer/xr-plane');
+ export const P_JOINT_POSE = Symbol('@iwer/xr-joint-pose');

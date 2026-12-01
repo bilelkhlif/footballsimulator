@@ -1,5 +1,5 @@
 /**
- * Tests unitaires des actions du joueur sélectionné (src/selected-player-actions.mjs) : aide du
+ * Tests unitaires des actions du joueur sélectionné (src/ui/selected-player-actions.mjs) : aide du
  * point de vue selon le curseur, et libellé d'un joueur (équipe, numéro, poste dans la formation).
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
@@ -7,11 +7,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { followTeamNames } from '../../src/team-identity.mjs';
-import { ChangeFormationCommand, ChangeTeamIdentityCommand, CommandHistory } from '../../src/commands.mjs';
-import { postOfNumber } from '../../src/formations.mjs';
-import { describeLook, playerLabel } from '../../src/selected-player-actions.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { followTeamNames } from '../../src/tactics/team-identity.mjs';
+import { ChangeFormationCommand, ChangeTeamIdentityCommand, CommandHistory } from '../../src/tactics/commands.mjs';
+import { postOfNumber } from '../../src/tactics/formations.mjs';
+import { describeLook, playerLabel } from '../../src/ui/selected-player-actions.mjs';
 
 test('aide du point de vue : curseur libre ou verrouillé', () => {
   assert.match(describeLook(false), /^Cliquez sur le terrain/);

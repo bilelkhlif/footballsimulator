@@ -2,7 +2,7 @@
  * Tests unitaires de la documentation du code (cahier §7.1, un en-tête par fonction) : chaque
  * fonction et chaque classe de premier niveau, chaque membre de classe et chaque gestionnaire
  * d'événement de premier niveau porte un en-tête JSDoc avec @responsable, @date et @role, et
- * chaque fichier renvoie à ATTRIBUTION.md. Convention : docs/convention-de-documentation.md.
+ * chaque fichier renvoie à ATTRIBUTION.md. Convention : docs/architecture/convention-de-documentation.md.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
@@ -15,13 +15,19 @@ const ROOT = new URL('../../', import.meta.url);
 
 /**
  * Dossiers contrôlés et fichiers retenus ; src/vendor (bibliothèques tierces) n'en fait pas partie.
- * À la racine : sw.mjs, le Service Worker, et sw.js, son script de migration (docs/migration-mjs.md).
- * src/visualizer : visualiseur de match, aux mêmes règles que l'application.
+ * À la racine : sw.mjs, le Service Worker, et sw.js, son script de migration (docs/architecture/migration-mjs.md).
+ * src/ est parcouru avec ses sous-dossiers (ar, renderer, tactics, animation, scenarios, ui, visualizer) :
+ * un module rangé dans un nouveau dossier reste contrôlé sans changer cette liste. tools/ contient les
+ * recettes de reconstruction et les audits de three.js et d'IWER.
  */
-const SCOPE = [['', /^sw\.m?js$/], ['src/', /\.mjs$/], ['src/visualizer/', /\.mjs$/], ['tests/', /\.mjs$/], ['tests/unit/', /\.mjs$/]];
+const SCOPE = [['', /^sw\.m?js$/, false], ['src/', /\.mjs$/, true], ['tests/', /\.mjs$/, false], ['tests/unit/', /\.mjs$/, false],
+  ['tools/', /\.mjs$/, true]];
+
+/** Bibliothèques tierces, jamais contrôlées ni modifiées. */
+const VENDOR = 'src/vendor/';
 
 /** Fichiers sans fonction, dont l'en-tête renvoie aussi à ATTRIBUTION.md. */
-const OTHER_SOURCES = ['index.html', 'src/styles.css', 'visualizer.html', 'src/visualizer/visualizer.css', 'visualiseur-hors-ligne.html'];
+const OTHER_SOURCES = ['index.html', 'styles/app.css', 'visualizer.html', 'styles/visualizer.css', 'visualiseur-hors-ligne.html'];
 
 /** Déclaration de premier niveau : fonction, classe, fonction fléchée nommée ou gestionnaire. */
 const TOP_LEVEL = new RegExp('^(?:export\\s+)?(?:default\\s+)?(?:'
@@ -41,9 +47,9 @@ const CLASS_MEMBER = /^ {2}(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?(#?[\w$]
  * @role Tests unitaires (documentation) — outil de vérification
  */
 function listProjectFiles() {
-  return SCOPE.flatMap(([directory, pattern]) => readdirSync(new URL(directory || '.', ROOT))
-    .filter((name) => pattern.test(name))
-    .map((name) => `${directory}${name}`));
+  return SCOPE.flatMap(([directory, pattern, recursive]) => readdirSync(new URL(directory || '.', ROOT), { recursive })
+    .map((name) => `${directory}${String(name).replaceAll('\\', '/')}`)
+    .filter((file) => pattern.test(file) && !file.startsWith(VENDOR)));
 }
 
 /**
@@ -181,8 +187,9 @@ test('chaque fonction, classe, membre de classe et gestionnaire porte @responsab
 
   // Le contrôle voit bien les unités du projet (premier niveau, membre de classe, gestionnaire).
   const names = units.map(({ where }) => where.replace(/:\d+ /, ' '));
-  for (const expected of ['src/render-loop.mjs createRenderLoop', 'src/tactics-board.mjs TacticsBoard.setFormation',
-    "sw.mjs addEventListener('fetch')", 'tests/unit/documentation.test.mjs findUnits']) {
+  for (const expected of ['src/renderer/render-loop.mjs createRenderLoop', 'src/tactics/tactics-board.mjs TacticsBoard.setFormation',
+    "sw.mjs addEventListener('fetch')", 'tests/unit/documentation.test.mjs findUnits',
+    'tools/three-webgpu/audit-pages.mjs auditPages']) {
     assert.ok(names.includes(expected), `unité non trouvée : ${expected}`);
   }
   assert.deepEqual(units.filter((unit) => unit.missing.length > 0)

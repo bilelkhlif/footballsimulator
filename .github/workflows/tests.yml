@@ -1,8 +1,9 @@
 # Intégration continue : tests unitaires à chaque push et pull request, sur Node.js 20, 22 et 24.
 # Node 18 n'est pas testé : la carte d'import des tests (tests/unit/import-map.mjs) exige
 # module.register, apparu dans Node 20.6.
-# Les tests de bout en bout (npm run test:e2e) exigent un GPU compatible WebGPU et restent
-# lancés à la main sur un PC (docs/technique.md, §9).
+# Les tests de bout en bout (npm run test:e2e) exigent un GPU compatible WebGPU : l'application n'a pas de
+# repli WebGL, et les machines de GitHub n'ont pas de GPU. Ils restent lancés à la main sur un PC
+# (docs/architecture/technique.md, §9) et leurs résultats datés sont dans docs/dossier-evaluation.md.
 # Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 name: Tests
 
@@ -52,3 +53,15 @@ jobs:
       - name: En-têtes des modules Python du serveur d'analyse
         working-directory: analysis
         run: python -m unittest tests.test_documentation
+      # Ajouts du 29 novembre 2026 (organisation du dépôt pour l'évaluation) : chaque contrôle a son étape,
+      # pour qu'un échec dise sa cause sans lire les journaux des tests unitaires.
+      - name: Navigation du dépôt (liens, chemins cités, anciens noms .js, trois clics depuis le README)
+        run: node tests/navigation-check.mjs
+      - name: Attribution (chaque module cité dans ATTRIBUTION.md)
+        run: node --import ./tests/unit/import-map.mjs --test tests/unit/attribution.test.mjs
+      - name: Licences des fichiers (REUSE 3.3)
+        run: |
+          python -m pip install --quiet reuse==6.3.0
+          reuse lint
+      - name: Site public préparé (pages:prepare, droits des vidéos compris)
+        run: node tests/prepare-pages.mjs _site

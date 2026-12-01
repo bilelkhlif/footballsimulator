@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de src/xr-session.mjs, sans casque ni téléphone : le navigateur (navigator.xr),
+ * Tests unitaires de src/ar/xr-session.mjs, sans casque ni téléphone : le navigateur (navigator.xr),
  * la session WebXR et le gestionnaire XR de three.js sont remplacés par des doublures qui
  * reproduisent leur comportement documenté. Depuis le sprint 3, la session est rendue en WebGPU.
  *
@@ -7,7 +7,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ArSession, AR_ERROR_REASONS, RENDERING_APIS } from '../../src/xr-session.mjs';
+import { ArSession, AR_ERROR_REASONS } from '../../src/ar/xr-session.mjs';
 
 /** Fonctionnalités accordées par un téléphone Android avec la liaison WebXR/WebGPU. */
 const GRANTED_FEATURES = ['local-floor', 'webgpu', 'hit-test', 'anchors', 'viewer', 'local'];
@@ -17,7 +17,7 @@ const GRANTED_FEATURES = ['local-floor', 'webgpu', 'hit-test', 'anchors', 'viewe
  * @param {{failReferenceSpace?: boolean}} [options]
  * @responsable Bilel Khlif
  * @date 2026-11-10
- * @role Tests unitaires (src/xr-session.mjs) — doublure
+ * @role Tests unitaires (src/ar/xr-session.mjs) — doublure
  */
 function createFakeSession({ failReferenceSpace = false } = {}) {
   const endListeners = [];
@@ -43,12 +43,12 @@ function createFakeSession({ failReferenceSpace = false } = {}) {
 /**
  * Doublure du moteur de rendu : reproduit ce que fait renderer.xr dans three.js r187 avec WebGPU
  * (écoute de la fin de session, couche de projection, événements sessionstart et sessionend).
- * @param {{failSetSession?: boolean, webgl?: boolean}} [options] webgl : backend WebGL (mode test)
+ * @param {{failSetSession?: boolean}} [options]
  * @responsable Bilel Khlif
  * @date 2026-11-10
- * @role Tests unitaires (src/xr-session.mjs) — doublure
+ * @role Tests unitaires (src/ar/xr-session.mjs) — doublure
  */
-function createFakeRenderer({ failSetSession = false, webgl = false } = {}) {
+function createFakeRenderer({ failSetSession = false } = {}) {
   const listeners = new Map();
   const xr = {
     calls: [],
@@ -65,13 +65,8 @@ function createFakeRenderer({ failSetSession = false, webgl = false } = {}) {
         this.dispatch('sessionend');
       });
       if (failSetSession) throw new Error('Création de la couche de projection WebGPU impossible');
-      if (webgl) {
-        // Backend WebGL (mode test) : une couche XRWebGLLayer, couche de base de la session.
-        session.renderState.baseLayer = { framebufferWidth: 1080 };
-      } else {
-        // Comme three.js r187 avec XRGPUBinding : une couche de projection, dans renderState.layers.
-        session.renderState.layers = [{ textureWidth: 1080, textureHeight: 2340 }];
-      }
+      // Comme three.js r187 avec XRGPUBinding : une couche de projection, dans renderState.layers.
+      session.renderState.layers = [{ textureWidth: 1080, textureHeight: 2340 }];
       this.isPresenting = true;
       this.dispatch('sessionstart');
     },
@@ -102,7 +97,7 @@ function createFakeRenderer({ failSetSession = false, webgl = false } = {}) {
  * @param {{supported?: boolean, rejectWith?: Error}} [options]
  * @responsable Bilel Khlif
  * @date 2026-11-10
- * @role Tests unitaires (src/xr-session.mjs) — doublure
+ * @role Tests unitaires (src/ar/xr-session.mjs) — doublure
  */
 function createFakeXr(session, { supported = true, rejectWith = null } = {}) {
   return {
@@ -123,7 +118,7 @@ function createFakeXr(session, { supported = true, rejectWith = null } = {}) {
  * @param {object} options options d'ArSession
  * @responsable Bilel Khlif
  * @date 2026-11-14
- * @role Tests unitaires (src/xr-session.mjs) — montage du test
+ * @role Tests unitaires (src/ar/xr-session.mjs) — montage du test
  */
 function createArSession(options) {
   return new ArSession({ hasGpuBinding: () => true, ...options });
@@ -134,7 +129,7 @@ function createArSession(options) {
  * @param {ArSession} arSession
  * @responsable Bilel Khlif
  * @date 2026-11-10
- * @role Tests unitaires (src/xr-session.mjs) — outil de vérification
+ * @role Tests unitaires (src/ar/xr-session.mjs) — outil de vérification
  */
 function recordEvents(arSession) {
   const events = [];
@@ -351,36 +346,37 @@ test('après une sortie, une nouvelle session peut être ouverte', async () => {
   assert.equal(arSession.isActive, true);
 });
 
-test('mode test WebGL : ni fonctionnalité webgpu ni XRGPUBinding exigées, session rendue par une couche WebGL', async () => {
-  const session = createFakeSession();
-  session.enabledFeatures = ['local-floor', 'hit-test', 'anchors', 'viewer', 'local'];
-  const xr = createFakeXr(session);
-  const arSession = new ArSession({
-    renderer: createFakeRenderer({ webgl: true }),
-    xr,
-    hasGpuBinding: () => false, // comme Chrome 138 sur Android 9 : pas de liaison WebXR/WebGPU
-    renderingApi: RENDERING_APIS.WEBGL,
-  });
-  const events = recordEvents(arSession);
+test('aucune option ne retire webgpu : un ancien renderingApi « webgl » est ignoré, liaison et fonctionnalité restent exigées', async () => {
+  const options = { renderer: createFakeRenderer(), renderingApi: 'webgl' };
 
-  assert.equal(await arSession.start(), session);
+  // Sans XRGPUBinding, la session échoue avant toute demande : elle ne bascule pas sur une couche WebGL.
+  const refused = createFakeXr(createFakeSession());
+  const withoutBinding = new ArSession({ ...options, xr: refused, hasGpuBinding: () => false });
+  const events = recordEvents(withoutBinding);
+  assert.equal(await withoutBinding.start(), null);
+  assert.equal(events[0].detail.reason, AR_ERROR_REASONS.WEBGPU_BINDING);
+  assert.equal(refused.requests.length, 0);
 
-  assert.deepEqual(xr.requests[0].init, {
-    requiredFeatures: ['local-floor'],
-    optionalFeatures: ['hit-test', 'anchors'],
-  });
-  assert.equal(events[0].type, 'sessionstart');
-  assert.equal(events[0].detail.rendering, RENDERING_APIS.WEBGL);
-  assert.equal(events[0].detail.layer, 'XRWebGLLayer');
+  // Avec XRGPUBinding, la même session WebGPU est demandée que sans cette option.
+  const accepted = createFakeXr(createFakeSession());
+  await createArSession({ ...options, xr: accepted }).start();
+  assert.deepEqual(accepted.requests[0].init.requiredFeatures, ['local-floor', 'webgpu']);
 });
 
-test('par défaut, la session est rendue en WebGPU : le mode test WebGL n\'est jamais choisi seul', async () => {
-  const xr = createFakeXr(createFakeSession());
-  const arSession = new ArSession({ renderer: createFakeRenderer(), xr, hasGpuBinding: () => false });
+test('une couche de base WebGL n\'est jamais annoncée comme couche de rendu de la session', async () => {
+  const session = createFakeSession();
+  session.enabledFeatures = ['local-floor', 'viewer', 'local'];
+  const renderer = createFakeRenderer();
+  const setSession = renderer.xr.setSession;
+  renderer.xr.setSession = async function setSessionWithBaseLayer(target) {
+    await setSession.call(this, target);
+    target.renderState = { baseLayer: { framebufferWidth: 1080 } };
+  };
+  const arSession = createArSession({ renderer, xr: createFakeXr(session) });
   const events = recordEvents(arSession);
 
-  // Sans XRGPUBinding, la session WebGPU échoue : elle ne bascule pas sur une couche WebGL.
-  assert.equal(await arSession.start(), null);
-  assert.equal(events[0].detail.reason, AR_ERROR_REASONS.WEBGPU_BINDING);
-  assert.equal(xr.requests.length, 0);
+  await arSession.start();
+
+  assert.equal(events[0].detail.layer, null);
+  assert.equal(events[0].detail.rendering, null);
 });

@@ -1,6 +1,6 @@
 /**
- * Tests unitaires des mesures tactiques (src/tactical-metrics.mjs) et de leur affichage
- * (src/analysis-panel.mjs) : largeur, profondeur, distance entre les lignes et surface occupée, en
+ * Tests unitaires des mesures tactiques (src/tactics/tactical-metrics.mjs) et de leur affichage
+ * (src/ui/analysis-panel.mjs) : largeur, profondeur, distance entre les lignes et surface occupée, en
  * mètres réels sur un terrain de 105 × 68 m.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
@@ -9,10 +9,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   convexHullArea, lineCountsOf, measureShape, measureTeam, toRealMeters,
-} from '../../src/tactical-metrics.mjs';
-import { formatMetric } from '../../src/analysis-panel.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { PHASES } from '../../src/formations.mjs';
+} from '../../src/tactics/tactical-metrics.mjs';
+import { formatMetric } from '../../src/ui/analysis-panel.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { PHASES } from '../../src/tactics/formations.mjs';
 import { PITCH_LENGTH, PITCH_SCALE, REAL_PITCH } from '../../src/config.mjs';
 
 test('toRealMeters : la longueur de la maquette vaut 105 m', () => {

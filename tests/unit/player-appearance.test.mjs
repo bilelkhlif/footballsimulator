@@ -1,6 +1,6 @@
 /**
  * Tests unitaires de la personnalisation des joueurs (coupe, couleur des cheveux, teint) :
- * src/player-appearance.mjs, l'apparence dans
+ * src/tactics/player-appearance.mjs, l'apparence dans
  * le tableau tactique, ChangePlayerAppearanceCommand, la persistance (sauvegarde et fichier JSON)
  * et les coupes dans les pions instanciés.
  *
@@ -9,18 +9,18 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
-import { ChangeFormationCommand, ChangePlayerAppearanceCommand, CommandHistory } from '../../src/commands.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
+import { ChangeFormationCommand, ChangePlayerAppearanceCommand, CommandHistory } from '../../src/tactics/commands.mjs';
 import { DEFAULT_FORMATIONS, TEAMS } from '../../src/config.mjs';
-import { captureTactic, isValidTactic, restoreTactic } from '../../src/tactic-storage.mjs';
-import { createTacticFile, parseTacticFile, serializeTacticFile } from '../../src/tactic-file.mjs';
+import { captureTactic, isValidTactic, restoreTactic } from '../../src/tactics/tactic-storage.mjs';
+import { createTacticFile, parseTacticFile, serializeTacticFile } from '../../src/tactics/tactic-file.mjs';
 import {
   DEFAULT_APPEARANCE, HAIR_STYLE_IDS, isValidAppearance, SKIN_TONE_IDS, SKIN_TONES,
-} from '../../src/player-appearance.mjs';
-import { PlayerFactory } from '../../src/players.mjs';
-import { createTeam } from '../../src/team.mjs';
-import { createHairGeometries } from '../../src/player-model.mjs';
+} from '../../src/tactics/player-appearance.mjs';
+import { PlayerFactory } from '../../src/renderer/players.mjs';
+import { createTeam } from '../../src/renderer/team.mjs';
+import { createHairGeometries } from '../../src/renderer/player-model.mjs';
 import { installFakeDocument } from './tactical-fixtures.mjs';
 
 test('quatre coupes, géométries réellement différentes', () => {

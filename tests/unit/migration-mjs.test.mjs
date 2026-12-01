@@ -1,5 +1,5 @@
 /**
- * Tests unitaires de la migration des modules en .mjs (docs/migration-mjs.md) : plus aucun fichier
+ * Tests unitaires de la migration des modules en .mjs (docs/architecture/migration-mjs.md) : plus aucun fichier
  * JavaScript du projet en .js, hors bibliothèques tierces et script de migration sw.js ; chaque
  * import relatif pointe vers un fichier existant ; la page charge src/main.mjs ; le Service Worker
  * s'enregistre en module ; sw.js fait passer une ancienne installation à sw.mjs.
@@ -86,7 +86,9 @@ test('la page charge src/main.mjs comme module, et la carte d\'import ne vise qu
   assert.deepEqual(scripts.map(({ src }) => src), ['src/main.mjs']);
   assert.match(scripts[0].tag, /type="module"/);
   const imports = JSON.parse(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-  assert.ok(Object.values(imports).every((target) => target.startsWith('./src/vendor/')));
+  assert.ok(Object.values(imports).every((target) => target.startsWith('./vendor/three-r187-webgpu/')));
+  const visualizer = readFileSync(path.join(ROOT, 'visualizer.html'), 'utf8');
+  assert.deepEqual(JSON.parse(visualizer.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports, imports);
 });
 
 test('le Service Worker s\'enregistre en module à l\'adresse sw.mjs', async () => {

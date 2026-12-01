@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du dribble, du centre et du tir (src/arrow-rules.mjs, version 0.4). Chaque
+ * Tests unitaires du dribble, du centre et du tir (src/tactics/arrow-rules.mjs, version 0.4). Chaque
  * situation est décrite sur le terrain réel de 105 × 68 m, puis ramenée à la maquette : les Bleus
  * attaquent le but situé en +X (x réel = +52,5 m), les Rouges celui situé en −X.
  *
@@ -9,8 +9,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ARROW_REASONS, attackSign, BALL_ARROW_KINDS, isInPenaltyArea, passOrigins, resolveArrowEnd, resolveArrowStart, validateArrow,
-} from '../../src/arrow-rules.mjs';
-import { ARROW_KINDS } from '../../src/tactics-board.mjs';
+} from '../../src/tactics/arrow-rules.mjs';
+import { ARROW_KINDS } from '../../src/tactics/tactics-board.mjs';
 import { PITCH_SCALE } from '../../src/config.mjs';
 
 const { DRIBBLE, CROSS, SHOT, PASS } = ARROW_KINDS;

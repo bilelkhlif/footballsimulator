@@ -1,7 +1,7 @@
 /**
- * Tests unitaires de la bibliothèque de situations (src/scenarios.mjs) : vérification du format,
+ * Tests unitaires de la bibliothèque de situations (src/scenarios/scenarios.mjs) : vérification du format,
  * construction de l'état du tableau et des images clés, chargement annulable (LoadScenarioCommand),
- * chargement de la bibliothèque, et validité de chaque situation livrée dans scenarios/.
+ * chargement de la bibliothèque, et validité de chaque situation livrée dans src/scenarios/.
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
@@ -10,12 +10,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   buildScenarioState, fromRealMeters, loadScenarioLibrary, SCENARIO_FORMAT_VERSION, validateScenario,
-} from '../../src/scenarios.mjs';
-import { TacticsBoard } from '../../src/tactics-board.mjs';
-import { TacticalSequence } from '../../src/tactical-sequence.mjs';
-import { CommandHistory, LoadScenarioCommand } from '../../src/commands.mjs';
-import { computeTeamTargets } from '../../src/formation-transition.mjs';
-import { FORMATIONS } from '../../src/formations.mjs';
+} from '../../src/scenarios/scenarios.mjs';
+import { TacticsBoard } from '../../src/tactics/tactics-board.mjs';
+import { TacticalSequence } from '../../src/animation/tactical-sequence.mjs';
+import { CommandHistory, LoadScenarioCommand } from '../../src/tactics/commands.mjs';
+import { computeTeamTargets } from '../../src/animation/formation-transition.mjs';
+import { FORMATIONS } from '../../src/tactics/formations.mjs';
 import { DEFAULT_FORMATIONS } from '../../src/config.mjs';
 
 /**
@@ -112,23 +112,23 @@ test('chargement annulable : tableau et séquence remplacés ; noms des équipes
 
 test('bibliothèque : situations valides gardées, fichiers invalides écartés avec leurs erreurs', async () => {
   const files = {
-    'https://exemple.test/scenarios/index.json': { scenarios: ['bonne.json', 'mauvaise.json', '../secret.json'] },
-    'https://exemple.test/scenarios/bonne.json': minimalScenario(),
-    'https://exemple.test/scenarios/mauvaise.json': { ...minimalScenario(), formations: { blue: '9-9-9', red: '4-4-2' } },
+    'https://exemple.test/src/scenarios/index.json': { scenarios: ['bonne.json', 'mauvaise.json', '../secret.json'] },
+    'https://exemple.test/src/scenarios/bonne.json': minimalScenario(),
+    'https://exemple.test/src/scenarios/mauvaise.json': { ...minimalScenario(), formations: { blue: '9-9-9', red: '4-4-2' } },
   };
   const fakeFetch = async (url) => ({ ok: url in files, json: async () => structuredClone(files[url]) });
-  const { scenarios, rejected } = await loadScenarioLibrary(fakeFetch, 'https://exemple.test/scenarios/index.json');
+  const { scenarios, rejected } = await loadScenarioLibrary(fakeFetch, 'https://exemple.test/src/scenarios/index.json');
   assert.deepEqual(scenarios.map(({ id }) => id), ['passe-courte']);
   assert.deepEqual(rejected.map(({ file }) => file), ['mauvaise.json', '../secret.json']);
   await assert.rejects(loadScenarioLibrary(fakeFetch, 'https://exemple.test/absent.json'), /Index des situations introuvable/);
 });
 
-test('scenarios/ : chaque situation livrée est valide, se construit et a un identifiant unique', () => {
-  const index = JSON.parse(readFileSync(new URL('../../scenarios/index.json', import.meta.url), 'utf8'));
+test('src/scenarios/ : chaque situation livrée est valide, se construit et a un identifiant unique', () => {
+  const index = JSON.parse(readFileSync(new URL('../../src/scenarios/index.json', import.meta.url), 'utf8'));
   assert.ok(Array.isArray(index.scenarios));
   const ids = new Set();
   for (const file of index.scenarios) {
-    const data = JSON.parse(readFileSync(new URL(`../../scenarios/${file}`, import.meta.url), 'utf8'));
+    const data = JSON.parse(readFileSync(new URL(`../../src/scenarios/${file}`, import.meta.url), 'utf8'));
     const verdict = validateScenario(data);
     assert.ok(verdict.ok, `${file} : ${verdict.errors.join(' | ')}`);
     assert.equal(`${data.id}.json`, file, 'le fichier porte l\'identifiant de la situation');

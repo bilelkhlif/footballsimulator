@@ -126,3 +126,50 @@ export async function testRealDemo(browser, urls, record) {
     }
   }
 }
+
+/**
+ * Vérifie la seule démo publiée, y compris quand la page reçoit un lien historique.
+ * @param {import('playwright-core').Browser} browser
+ * @param {string} url
+ * @param {Function} record
+ * @param {{packaged?: boolean}} options
+ * @responsable Bilel Khlif
+ * @date 2026-12-01
+ * @role Tests de bout en bout — périmètre public de la galerie
+ */
+export async function testPublicSyntheticGallery(browser, url, record, { packaged = false } = {}) {
+  const name = 'Galerie publique : la démo synthétique remplace le lien historique et reste lisible sans Python';
+  const context = await browser.newContext();
+  try {
+    await context.route('http://127.0.0.1:8765/**', (route) => route.abort('connectionrefused'));
+    const page = await context.newPage();
+    const media = [];
+    const errors = [];
+    page.on('request', (request) => {
+      const file = new URL(request.url()).pathname;
+      if (file.includes('/demo/matches/')) media.push(file);
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${url}visualizer.html?demo=samsunspor-altinordu-2023`);
+    await page.waitForFunction(() => {
+      const state = window.__matchVisualizer?.snapshot();
+      return state?.analysis === 'match-synthetique' && state.webgpu && state.window
+        && document.getElementById('match-video').readyState >= 2;
+    });
+    const state = await page.evaluate(() => {
+      const { analysis, mode, gallery, calibrationCheck } = window.__matchVisualizer.snapshot();
+      return { analysis, mode, calibrationCheck, cards: gallery.map(({ id }) => id) };
+    });
+    const onlySynthetic = media.length > 0 && media.every((file) => file.includes('/demo/matches/match-synthetique/'));
+    await page.click('#mode-local');
+    await page.waitForFunction(() => document.body.dataset.mode === 'local');
+    const retiredStatus = packaged ? (await context.request.get(`${url}demo/matches/samsunspor-altinordu-2023/video.mp4`)).status() : null;
+    const ok = state.mode === 'demo' && state.calibrationCheck === 'exact' && state.cards.join() === 'match-synthetique'
+      && onlySynthetic && errors.length === 0 && (!packaged || retiredStatus === 404);
+    record(name, ok ? 'ok' : 'échec', JSON.stringify({ ...state, onlySynthetic, retiredStatus, errors }));
+  } catch (error) {
+    record(name, 'échec', error.message.split('\n')[0]);
+  } finally {
+    await context.close();
+  }
+}

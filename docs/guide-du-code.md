@@ -2,18 +2,18 @@
 
 > Les modules cités suivent les noms actuels `.mjs`. Les descriptions des étapes et les résultats datés restent historiques. Les retours du 23 novembre sont résumés dans l’[addendum](#10-retours-de-lévaluation-du-23-novembre).
 
-> La navigation du 24 novembre est décrite dans [espaces-coaching.md](espaces-coaching.md) :
+> La navigation du 24 novembre est décrite dans [espaces-coaching.md](architecture/espaces-coaching.md) :
 > inventaire, correspondance de toutes les commandes, contrôleur central, adaptation mobile et AR.
 > `workspace-controller.mjs` porte uniquement l'état d'interface ; `workspace-navigation.mjs`
 > relie les panneaux persistants aux objets métier existants.
 
 Ce guide explique tout le code du sprint 1, fichier par fichier, pour que chaque membre de l'équipe puisse le présenter, le modifier et répondre aux questions du jury. Compter 30 à 45 minutes de lecture, avec le code ouvert à côté.
 
-Le sprint 2 (session AR) a son propre document, [sprint-2.md](sprint-2.md), qui explique ses cinq nouveaux modules ; ce guide signale ce que le sprint 2 a changé dans le code du sprint 1.
+Le sprint 2 (session AR) a son propre document, [sprint-2.md](academic/sprint-2.md), qui explique ses cinq nouveaux modules ; ce guide signale ce que le sprint 2 a changé dans le code du sprint 1.
 
-Le sprint 3 a lui aussi son document, [sprint-3.md](sprint-3.md). Il explique le rendu **WebGPU sans repli WebGL** (`src/webgpu.mjs`), la pose du terrain sur une surface réelle (`src/ar-surface.mjs`, `src/reticle.mjs`), la boucle de rendu et l'émulation sur PC (`src/dev-xr-emulation.mjs`). Ce guide signale ce que le sprint 3 a changé dans le code des sprints 1 et 2 : le moteur de rendu, la copie de three.js (r187), un démarrage asynchrone et la PWA.
+Le sprint 3 a lui aussi son document, [sprint-3.md](academic/sprint-3.md). Il explique le rendu **WebGPU sans repli WebGL** (`src/renderer/webgpu.mjs`), la pose du terrain sur une surface réelle (`src/ar/ar-surface.mjs`, `src/ar/reticle.mjs`), la boucle de rendu et l'émulation sur PC (`src/ar/dev-xr-emulation.mjs`). Ce guide signale ce que le sprint 3 a changé dans le code des sprints 1 et 2 : le moteur de rendu, la copie de three.js (r187), un démarrage asynchrone et la PWA.
 
-Les sprints 4, 5 et 6 ont aussi leur document : [sprint-4.md](sprint-4.md) (formations), [sprint-5.md](sprint-5.md) (raycasting, flèches, patron Command) et [sprint-6.md](sprint-6.md) (performance, fiabilité de l'AR, séquence animée, PWA versionnée). Ce guide signale ce qu'ils ont changé dans le code existant, et liste leurs nouveaux fichiers dans la partie 3.
+Les sprints 4, 5 et 6 ont aussi leur document : [sprint-4.md](academic/sprint-4.md) (formations), [sprint-5.md](academic/sprint-5.md) (raycasting, flèches, patron Command) et [sprint-6.md](academic/sprint-6.md) (performance, fiabilité de l'AR, séquence animée, PWA versionnée). Ce guide signale ce qu'ils ont changé dans le code existant, et liste leurs nouveaux fichiers dans la partie 3.
 
 **Sommaire**
 
@@ -29,13 +29,190 @@ Les sprints 4, 5 et 6 ont aussi leur document : [sprint-4.md](sprint-4.md) (form
 
 ---
 
+<!-- organisation:début (section générée depuis les en-têtes des modules) -->
+## 0. Organisation du code
+
+Le code de l'application est rangé par responsabilité (réorganisation du 29 novembre 2026). Chaque
+module ci-dessous est un lien ; chaque dossier a aussi un `README.md` qui dit par quel fichier commencer.
+
+```text
+src/
+├── main.mjs            point d'entrée, chargé par index.html
+├── config.mjs, events.mjs, pwa.mjs
+├── ar/                 WebXR : session, pose du terrain, saisie en AR
+├── renderer/           WebGPU : scène, boucle de rendu, terrain, joueurs, couches 3D
+├── tactics/            état tactique, formations, flèches, commandes, sauvegarde
+├── animation/          séquence animée, transitions de formation
+├── scenarios/          situations de jeu (module et fichiers JSON)
+├── ui/                 espaces, panneaux, thème, aide
+├── visualizer/         visualiseur de match (extension IA)
+└── vendor/iwer-webgpu/  Émulateur IWER WebGPU local
+styles/                 app.css (application), visualizer.css (visualiseur)
+```
+
+**Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `vendor/three-r187-webgpu/`), charge
+`styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
+(`tactics/`), la séquence (`animation/`), l'interface (`ui/`), branche l'AR (`ar/`) et la PWA (`pwa.mjs`,
+qui enregistre `sw.mjs`). Le visualiseur a sa propre page, `visualizer.html`, et son propre point d'entrée.
+Une action suit toujours : saisie → rayon → interaction → commande → état → scène
+([architecture](architecture.md#flux-dune-action)).
+
+### Modules partagés et point d'entrée — [`src/`](../src/)
+
+Quatre modules à la racine de `src/` : le point d'entrée et ce que tous les dossiers partagent. Commencer par [`main.mjs`](../src/main.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`main.mjs`](../src/main.mjs) | Point d'entrée : crée la scène, les équipes, le tableau tactique et l'historique, branche l'interface, l'AR et la PWA, puis lance la boucle de rendu. | `migration-mjs.test.mjs`, `service-worker.test.mjs` |
+| [`config.mjs`](../src/config.mjs) | Constantes partagées : dimensions du terrain et du plateau, échelle, équipes, couleurs de départ. | `arrow-rules.test.mjs`, `commands.test.mjs`, `finishing-arrows.test.mjs` |
+| [`events.mjs`](../src/events.mjs) | Émetteur d'événements minimal, base du patron Observer (abonnement, désabonnement, notification). | `events.test.mjs` |
+| [`pwa.mjs`](../src/pwa.mjs) | Application installable : enregistrement du Service Worker, installation, avis de nouvelle version, état du réseau. | `pwa.test.mjs` |
+
+### Réalité augmentée (WebXR) — [`src/ar/`](../src/ar/)
+
+Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, taille et rotation du terrain posé, émulation sur PC. Commencer par [`xr-session.mjs`](../src/ar/xr-session.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`xr-support.mjs`](../src/ar/xr-support.mjs) | Détecte la réalité augmentée (`immersive-ar`) et affiche son état dans l'interface. | — |
+| [`xr-session.mjs`](../src/ar/xr-session.mjs) | Ouvre et ferme la session `immersive-ar` rendue en WebGPU (`hit-test`, `anchors`, DOM Overlay) et signale son cycle de vie. | `xr-session.test.mjs` |
+| [`xr-input.mjs`](../src/ar/xr-input.mjs) | Touchers en AR : rayon de la source d'entrée (`targetRaySpace`) transmis à l'interaction tactique. | `xr-input.test.mjs` |
+| [`ar-surface.mjs`](../src/ar/ar-surface.mjs) | Pose du terrain sur une surface réelle : hit test, réticule, toucher pour poser, ancre, états de la pose. | `ar-surface.test.mjs` |
+| [`ar-placement.mjs`](../src/ar/ar-placement.mjs) | Calculs purs de la pose du terrain : sur la surface visée, ou devant l'utilisateur sans hit test. | `ar-placement.test.mjs`, `ar-surface.test.mjs`, `ar-view.test.mjs` |
+| [`ar-view.mjs`](../src/ar/ar-view.mjs) | Passage de la scène entre la vue 3D et la vue AR ; recalage sur l'ancre, rotation et échelle du terrain posé. | `ar-view.test.mjs` |
+| [`ar-size.mjs`](../src/ar/ar-size.mjs) | Taille du terrain en AR (table de 60 cm ou sol de 2 m), choisie avant ou après la pose. | `ar-size.test.mjs` |
+| [`ar-gestures.mjs`](../src/ar/ar-gestures.mjs) | Rotation du terrain posé par un geste à deux doigts. | `ar-gestures.test.mjs` |
+| [`reticle.mjs`](../src/ar/reticle.mjs) | Réticule de visée, matériau en TSL (langage de shaders de three.js). | — |
+| [`dev-emulator.mjs`](../src/ar/dev-emulator.mjs) | Installe l'émulateur WebXR IWER avec `?iwer`, pour tester l'AR sur PC. | — |
+| [`dev-xr-emulation.mjs`](../src/ar/dev-xr-emulation.mjs) | Compléments de l'émulation (`?iwer` seulement) : liaison WebXR/WebGPU, table virtuelle, toucher simulé. | `dev-xr-emulation.test.mjs` |
+
+### Rendu WebGPU et scène 3D — [`src/renderer/`](../src/renderer/)
+
+Moteur WebGPU sans repli WebGL, scène, boucle de rendu, terrain, joueurs, ballon et couches 3D qui suivent le tableau tactique. Commencer par [`webgpu.mjs`](../src/renderer/webgpu.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`webgpu.mjs`](../src/renderer/webgpu.mjs) | Moteur de rendu **WebGPU sans repli WebGL** (`WebGpuOnlyRenderer`) et causes d'échec affichées. | `webgpu.test.mjs` |
+
+| [`scene.mjs`](../src/renderer/scene.mjs) | Scène de la vue 3D : moteur, caméra, lumières, contrôles d'orbite, cadrage autour des commandes. | — |
+| [`render-loop.mjs`](../src/renderer/render-loop.mjs) | Boucle de rendu commune à la vue 3D et à la session AR, tâches avant et après chaque image. | `render-loop.test.mjs` |
+| [`render-suspension.mjs`](../src/renderer/render-suspension.mjs) | Rendu suspendu quand l'onglet est masqué, repris sans perte d'état. | `render-suspension.test.mjs` |
+| [`pitch.mjs`](../src/renderer/pitch.mjs) | Plateau, gazon et lignes tracées sur un canvas, buts. | — |
+| [`players.mjs`](../src/renderer/players.mjs) | Fabrique des joueurs (patron Factory) et maillages instanciés de chaque équipe. | `player-appearance.test.mjs`, `team-identity.test.mjs`, `team-meshes.test.mjs` |
+| [`player-model.mjs`](../src/renderer/player-model.mjs) | Géométrie du footballeur 3D, partagée par les 22 joueurs. | `player-appearance.test.mjs` |
+| [`player-appearance-view.mjs`](../src/renderer/player-appearance-view.mjs) | Applique coupe, couleur des cheveux et teint aux joueurs en 3D, aperçu compris. | — |
+| [`team.mjs`](../src/renderer/team.mjs) | Composition d'une équipe : 11 joueurs placés selon la formation, poste de chaque numéro. | `team-identity.test.mjs`, `team-meshes.test.mjs` |
+| [`ball.mjs`](../src/renderer/ball.mjs) | Ballon et sa zone de sélection invisible. | — |
+| [`team-kits-view.mjs`](../src/renderer/team-kits-view.mjs) | Recolore maillots et pastilles quand l'identité d'une équipe change (Observer). | `team-identity.test.mjs` |
+| [`point-of-view.mjs`](../src/renderer/point-of-view.mjs) | Vue à la première personne du joueur sélectionné, sans toucher au tableau tactique. | `point-of-view.test.mjs` |
+| [`tactical-view.mjs`](../src/renderer/tactical-view.mjs) | La scène suit le tableau tactique (Observer) : joueurs, ballon, flèches, anneau de sélection, aperçus. | `tactical-view.test.mjs` |
+| [`tactical-arrows.mjs`](../src/renderer/tactical-arrows.mjs) | Flèches de passe et de course en 3D, dans le repère du terrain. | `tactical-view.test.mjs` |
+| [`marking-layer.mjs`](../src/renderer/marking-layer.mjs) | Traits de marquage individuel, du défenseur vers l'attaquant. | `marking.test.mjs` |
+| [`offside-layer.mjs`](../src/renderer/offside-layer.mjs) | Lignes de hors-jeu en 3D. | `offside.test.mjs` |
+| [`pitch-zones-layer.mjs`](../src/renderer/pitch-zones-layer.mjs) | Calques de lecture du terrain : tiers, demi-espaces, couloirs, zone 14. | `pitch-zones.test.mjs` |
+| [`zone-layer.mjs`](../src/renderer/zone-layer.mjs) | Zones rectangulaires surlignées par l'entraîneur. | `zones.test.mjs` |
+
+### Moteur tactique — [`src/tactics/`](../src/tactics/)
+
+État tactique, formations, règles des flèches, commandes annulables, interaction, sauvegarde et partage des tactiques. Commencer par [`tactics-board.mjs`](../src/tactics/tactics-board.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`tactics-board.mjs`](../src/tactics/tactics-board.mjs) | **État tactique** (sujet Observer) : formations, places, ballon, flèches, zones ; refuse un état incohérent. | `tactics-board.test.mjs` |
+| [`formations.mjs`](../src/tactics/formations.mjs) | **Formations** (patron Strategy) : 11 places et postes, en trois phases de jeu. | `formations.test.mjs` |
+| [`arrow-rules.mjs`](../src/tactics/arrow-rules.mjs) | **Règles des flèches** : fonctions pures qui valident passes et courses avant toute commande. | `arrow-rules.test.mjs` |
+| [`commands.mjs`](../src/tactics/commands.mjs) | **Commandes annulables** et historique Annuler / Rétablir (patron Command). | `commands.test.mjs` |
+| [`tactical-interaction.mjs`](../src/tactics/tactical-interaction.mjs) | Machine à états : un rayon devient sélection, déplacement, flèche ou zone. | `tactical-interaction.test.mjs` |
+| [`pointer-input.mjs`](../src/tactics/pointer-input.mjs) | Souris et doigt hors AR : tap, visée au doigt, suppression du clic fantôme. | `pointer-input.test.mjs` |
+| [`raycasting.mjs`](../src/tactics/raycasting.mjs) | Rayons depuis la caméra ou une pose WebXR, cibles sélectionnables, plan du terrain. | `raycasting.test.mjs` |
+| [`tactical-metrics.mjs`](../src/tactics/tactical-metrics.mjs) | Mesures d'une équipe en mètres réels : largeur, profondeur, compacité. | `tactical-metrics.test.mjs` |
+| [`offside.mjs`](../src/tactics/offside.mjs) | Ligne de hors-jeu (loi 11 de l'IFAB), calculée sur le tableau tactique. | `offside.test.mjs` |
+| [`pitch-zones.mjs`](../src/tactics/pitch-zones.mjs) | Découpage du terrain en zones de lecture (fonctions pures, sans three.js). | `pitch-zones.test.mjs` |
+| [`tactic-storage.mjs`](../src/tactics/tactic-storage.mjs) | Sauvegarde automatique de la tactique dans IndexedDB, et rétablissement au lancement. | `tactic-file.test.mjs`, `tactic-library.test.mjs`, `tactic-share.test.mjs` |
+| [`tactic-library.mjs`](../src/tactics/tactic-library.mjs) | Tactiques enregistrées : enregistrer, relire, renommer, dupliquer, supprimer. | `tactic-library.test.mjs` |
+| [`tactic-file.mjs`](../src/tactics/tactic-file.mjs) | Export et import d'une tactique en fichier JSON vérifié. | `tactic-file.test.mjs`, `tactic-share.test.mjs` |
+| [`tactic-share.mjs`](../src/tactics/tactic-share.mjs) | Lien de partage : tactique compressée dans l'adresse, sans serveur. | `tactic-share.test.mjs` |
+| [`team-identity.mjs`](../src/tactics/team-identity.mjs) | Noms des équipes dans les textes de l'application. | `team-identity.test.mjs` |
+| [`team-colors.mjs`](../src/tactics/team-colors.mjs) | Palette de maillots et contrôle de contraste pour les daltonismes. | `team-identity.test.mjs` |
+| [`player-appearance.mjs`](../src/tactics/player-appearance.mjs) | Apparence d'un joueur (coupe, couleurs, teint) et sa validation. | `player-appearance.test.mjs` |
+
+### Animation — [`src/animation/`](../src/animation/)
+
+Séquence animée image clé par image clé, et déplacement des joueurs lors d'un changement de formation. Commencer par [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`tactical-sequence.mjs`](../src/animation/tactical-sequence.mjs) | Images clés de la séquence animée (sujet Observer), 12 au plus. | `marking.test.mjs`, `player-appearance.test.mjs`, `render-suspension.test.mjs` |
+| [`sequence-player.mjs`](../src/animation/sequence-player.mjs) | Lecture de la séquence : interpolation, pause, vitesse, arrêt à tout changement. | `sequence.test.mjs` |
+| [`formation-transition.mjs`](../src/animation/formation-transition.mjs) | Places cibles d'une formation et déplacement des joueurs, image par image. | `formation-transition.test.mjs` |
+
+### Situations de jeu — [`src/scenarios/`](../src/scenarios/)
+
+Bibliothèque de situations (contre-attaque, pressing, corner, coup franc…) : un module de chargement et des fichiers JSON de données. Commencer par [`scenarios.mjs`](../src/scenarios/scenarios.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`scenarios.mjs`](../src/scenarios/scenarios.mjs) | Chargement et validation des situations de jeu (fichiers JSON du même dossier). | `scenarios.test.mjs` |
+
+### Interface — [`src/ui/`](../src/ui/)
+
+Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mode présentation et mode diagnostic. Commencer par [`workspace-controller.mjs`](../src/ui/workspace-controller.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`workspace-controller.mjs`](../src/ui/workspace-controller.mjs) | État des sept espaces de coaching (espace actif, panneau ouvert), sans donnée tactique. | `workspace-controller.test.mjs` |
+| [`workspace-navigation.mjs`](../src/ui/workspace-navigation.mjs) | Rail et panneaux persistants, focus, bouton Retour, états AR et PWA. | — |
+| [`onboarding.mjs`](../src/ui/onboarding.mjs) | Aide au premier lancement, non modale. | `interface.test.mjs` |
+| [`keyboard-shortcuts.mjs`](../src/ui/keyboard-shortcuts.mjs) | Raccourcis clavier des outils, de l'abandon et de l'historique. | `interface.test.mjs`, `zones.test.mjs` |
+| [`theme.mjs`](../src/ui/theme.mjs) | Thème clair, sombre ou automatique, partagé avec le visualiseur. | `theme-gallery.test.mjs` |
+| [`diagnostics.mjs`](../src/ui/diagnostics.mjs) | Mode diagnostic (`?diagnostics`) : images par seconde, durée d'image, mémoire GPU estimée. | `diagnostics.test.mjs` |
+| [`tactical-toolbar.mjs`](../src/ui/tactical-toolbar.mjs) | Barre d'outils tactique et bandeau d'aide. | `tactical-toolbar.test.mjs` |
+| [`formation-panel.mjs`](../src/ui/formation-panel.mjs) | Boutons de formation, créés depuis le registre des stratégies. | — |
+| [`team-panel.mjs`](../src/ui/team-panel.mjs) | Panneau « Équipes » : noms et maillots. | — |
+| [`analysis-panel.mjs`](../src/ui/analysis-panel.mjs) | Panneau « Analyse tactique » : mesures et calques de lecture. | `tactical-metrics.test.mjs` |
+| [`scenario-panel.mjs`](../src/ui/scenario-panel.mjs) | Panneau « Situations ». | — |
+| [`sequence-panel.mjs`](../src/ui/sequence-panel.mjs) | Panneau de la séquence animée : image clé, lecture, vitesses. | `sequence.test.mjs` |
+| [`saved-tactics-panel.mjs`](../src/ui/saved-tactics-panel.mjs) | Panneau « Tactiques enregistrées » : bibliothèque, fichiers, liens de partage. | — |
+| [`zone-panel.mjs`](../src/ui/zone-panel.mjs) | Carte « Zones surlignées » de l'espace Outils tactiques. | `zones.test.mjs` |
+| [`player-customization-panel.mjs`](../src/ui/player-customization-panel.mjs) | Panneau « Personnaliser le joueur » : coupe, cheveux, teint. | — |
+| [`selected-player-actions.mjs`](../src/ui/selected-player-actions.mjs) | Boutons « Point de vue » et « Personnaliser le joueur » du joueur sélectionné. | `selected-player-actions.test.mjs` |
+| [`presentation-mode.mjs`](../src/ui/presentation-mode.mjs) | Mode présentation « vestiaire » : interface masquée, numéros agrandis. | `presentation-mode.test.mjs` |
+
+### Visualiseur de match (extension IA) — [`src/visualizer/`](../src/visualizer/)
+
+Extension distincte du tableau AR : vidéo de match et terrain 3D synchronisés, d'après des démonstrations publiées ou une analyse locale par le serveur Python (`analysis/`). Commencer par [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs).
+
+| Module | Rôle | Tests unitaires |
+| --- | --- | --- |
+| [`visualizer-main.mjs`](../src/visualizer/visualizer-main.mjs) | Point d'entrée du visualiseur (`visualizer.html`) : vidéo, terrain 3D, sources, galerie, qualité. | — |
+| [`static-source.mjs`](../src/visualizer/static-source.mjs) | Source « démonstration » : exports statiques de `demo/`, vérifiés à la lecture. | `theme-gallery.test.mjs`, `visualizer-sources.test.mjs` |
+| [`local-source.mjs`](../src/visualizer/local-source.mjs) | Source « analyse locale » : vidéo de l'utilisateur, analysée par le serveur Python de la machine. | `visualizer-sources.test.mjs` |
+| [`api-client.mjs`](../src/visualizer/api-client.mjs) | Client de l'API du serveur d'analyse (`analysis/football_analysis/server.py`). | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
+| [`tracking-store.mjs`](../src/visualizer/tracking-store.mjs) | Données de suivi en mémoire, interpolation à un instant de la vidéo. | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
+| [`paged-tracking-store.mjs`](../src/visualizer/paged-tracking-store.mjs) | Lecture horodatée des longues analyses, segment par segment. | `paged-tracking.test.mjs` |
+| [`overlay-pitch.mjs`](../src/visualizer/overlay-pitch.mjs) | Terrain 3D WebGPU synchronisé à la vidéo. | `visualizer.test.mjs` |
+| [`overlay-frame.mjs`](../src/visualizer/overlay-frame.mjs) | Panneau flottant du terrain 3D, posé sur la vidéo. | `visualizer.test.mjs` |
+| [`auto-placement.mjs`](../src/visualizer/auto-placement.mjs) | Placement automatique du panneau 3D dans la vidéo. | `visualizer.test.mjs` |
+| [`video-annotations.mjs`](../src/visualizer/video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). | `visualizer.test.mjs` |
+| [`demo-gallery.mjs`](../src/visualizer/demo-gallery.mjs) | Galerie des démonstrations, verdicts de contrôle et masquage d'une calibration rejetée. | `theme-gallery.test.mjs` |
+| [`analytics.mjs`](../src/visualizer/analytics.mjs) | Mesures tactiques simples sur les positions mesurées d'un joueur. | `visualizer.test.mjs` |
+| [`format.mjs`](../src/visualizer/format.mjs) | Mise en forme des valeurs affichées (durées, distances, vitesses). | `visualizer-sources.test.mjs`, `visualizer.test.mjs` |
+
+Hors de `src/` : [`index.html`](../index.html), [`visualizer.html`](../visualizer.html), [`sw.mjs`](../sw.mjs)
+(Service Worker), [`sw.js`](../sw.js) (migration des installations anciennes), [`manifest.json`](../manifest.json),
+[`styles/`](../styles/), [`tests/`](../tests/) et, pour le visualiseur, le serveur d'analyse Python
+[`analysis/`](../analysis/README.md).
+<!-- organisation:fin -->
+
+---
+
 ## 1. Ce qui se passe au chargement
 
 Le navigateur charge `index.html`, qui déclare une carte d'import puis lance `src/main.mjs`. Tout le reste découle de ce fichier, dans cet ordre :
 
 ```mermaid
 flowchart TD
-  A["index.html"] --> B["Carte d'import : three pointe vers src/vendor/three-r187 (build WebGPU)"]
+  A["index.html"] --> B["Carte d'import : three pointe vers vendor/three-r187-webgpu"]
   B --> C["src/main.mjs : start()"]
   C --> P["setUpPwa() : Service Worker, bouton d'installation, avis de nouvelle version, badge hors-ligne"]
   P --> EM["installEmulatorIfRequested() : IWER, seulement avec ?iwer (avant le moteur de rendu)"]
@@ -160,15 +337,16 @@ Une application web progressive repose sur deux fichiers : le **manifeste** (`ma
 
 ### [`index.html`](../index.html)
 
-La page déclare une **carte d'import** : elle permet d'écrire `import * as THREE from 'three'` dans nos modules, alors que three.js est copié dans `src/vendor/three-r187/`. Depuis le sprint 3, `three` pointe vers le build WebGPU ; le build WebGL (`three.module.js`) n'est plus livré.
+La page déclare une **carte d'import** : elle permet d'écrire `import * as THREE from 'three'` dans nos modules, alors que three.js est copié dans `vendor/three-r187-webgpu/`. Les deux pages pointent vers la même distribution WebGPU compilée et auditée.
 
 ```html
 <script type="importmap">
   { "imports": {
-      "three": "./src/vendor/three-r187/build/three.webgpu.js",
-      "three/webgpu": "./src/vendor/three-r187/build/three.webgpu.js",
-      "three/tsl": "./src/vendor/three-r187/build/three.tsl.js",
-      "three/addons/": "./src/vendor/three-r187/examples/jsm/" } }
+      "three": "./vendor/three-r187-webgpu/three.mjs",
+      "three/webgpu": "./vendor/three-r187-webgpu/three.mjs",
+      "three/tsl": "./vendor/three-r187-webgpu/three.tsl.mjs",
+      "three/addons/controls/OrbitControls.js": "./vendor/three-r187-webgpu/addons/controls/OrbitControls.mjs",
+      "three/addons/": "./vendor/three-r187-webgpu/addons/" } }
 </script>
 ```
 
@@ -179,7 +357,7 @@ Le reste de la page :
 - l'écran de chargement (`#loader`) ;
 - un message pour les navigateurs sans JavaScript.
 
-Chaque bloc porte un commentaire d'en-tête, comme l'exige le cahier (§7.1). La balise `viewport` contient `viewport-fit=cover`, nécessaire pour gérer l'encoche des téléphones (voir `styles.css`).
+Chaque bloc porte un commentaire d'en-tête, comme l'exige le cahier (§7.1). La balise `viewport` contient `viewport-fit=cover`, nécessaire pour gérer l'encoche des téléphones. [Feuille de style du tableau](../styles/app.css)
 
 ### [`src/config.mjs`](../src/config.mjs)
 
@@ -200,11 +378,11 @@ Toutes les constantes partagées, au même endroit :
 
 `Object.freeze` empêche de modifier ces objets par erreur.
 
-### [`src/scene.mjs`](../src/scene.mjs)
+### [`src/renderer/scene.mjs`](../src/renderer/scene.mjs)
 
 Crée tout ce qui entoure le terrain. Ses fonctions :
 
-- **`createRenderer`** : depuis le sprint 3, un moteur de rendu WebGPU sans repli WebGL, créé par `createWebGpuRenderer` (`src/webgpu.mjs`, expliqué dans [sprint-3.md](sprint-3.md#3-rendu-webgpu-sans-repli-webgl)), avec anticrénelage et fond transparent (`alpha: true`). La fonction est asynchrone : WebGPU demande l'adaptateur et le périphérique graphique avant le premier rendu. Le fond transparent sert en AR, où l'image de la caméra doit apparaître derrière la scène. La densité de pixels est plafonnée à 2 pour ménager les téléphones. Aux sprints 1 et 2, c'était un `WebGLRenderer`.
+- **`createRenderer`** : depuis le sprint 3, un moteur de rendu WebGPU sans repli WebGL, créé par `createWebGpuRenderer` (`src/renderer/webgpu.mjs`, expliqué dans [sprint-3.md](academic/sprint-3.md#3-rendu-webgpu-sans-repli-webgl)), avec anticrénelage et fond transparent (`alpha: true`). La fonction est asynchrone : WebGPU demande l'adaptateur et le périphérique graphique avant le premier rendu. Le fond transparent sert en AR, où l'image de la caméra doit apparaître derrière la scène. La densité de pixels est plafonnée à 2 pour ménager les téléphones. Aux sprints 1 et 2, c'était un `WebGLRenderer`.
 - **`addLights`** : une seule lumière directionnelle (intensité 1,6), qui donne le relief, et une lumière d'ambiance hémisphérique (ciel blanc, sol vert sombre, intensité 2,2), très peu coûteuse. Aucune ombre portée : c'est le calcul le plus lourd sur mobile. Le cahier conseille « une seule lumière » (§6.3) : si la mesure de fluidité du sprint 6 le demande, la lumière hémisphérique pourra être retirée.
 - **`createTable`** : un disque sombre sous le terrain, nommé `table`. Il n'existe que hors AR : en AR, la vraie table le remplace.
 - **`createControls`** : `OrbitControls` pour tourner, zoomer et déplacer la vue. L'amortissement rend les gestes fluides, la distance est bornée entre 15 cm et 3 m, et l'angle vertical est limité à 82° pour ne jamais passer sous la table.
@@ -222,7 +400,7 @@ Une première version, fondée sur une formule, coupait les coins du terrain à 
 
 Au redimensionnement, la vue n'est recadrée que si l'écran passe de paysage à portrait, ou l'inverse. Sur mobile, la barre d'adresse qui apparaît et disparaît redimensionne la fenêtre en permanence : recadrer à chaque fois effacerait la vue choisie par l'utilisateur.
 
-### [`src/pitch.mjs`](../src/pitch.mjs)
+### [`src/renderer/pitch.mjs`](../src/renderer/pitch.mjs)
 
 Construit le terrain. Les lignes ne viennent pas d'une image : elles sont **dessinées sur un canvas 2D**, puis appliquées comme texture.
 
@@ -234,7 +412,7 @@ Construit le terrain. Les lignes ne viennent pas d'une image : elles sont **dess
 
 Les lignes font 0,3 m réel au lieu de 0,12 m, pour rester lisibles à cette échelle. Pour des lignes plus nettes, on peut augmenter `PIXELS_PER_METER`, mais la taille de la texture croît avec son carré.
 
-### [`src/formations.mjs`](../src/formations.mjs)
+### [`src/tactics/formations.mjs`](../src/tactics/formations.mjs)
 
 Le **patron Strategy** du cahier (§3.4) : chaque formation est une classe qui sait calculer les positions de ses 11 joueurs.
 
@@ -281,7 +459,7 @@ export class Formation532 extends FormationStrategy {
 
 Les tests vérifient automatiquement toute formation enregistrée : 11 joueurs, numéros 1 à 11, placements valides.
 
-### [`src/players.mjs`](../src/players.mjs)
+### [`src/renderer/players.mjs`](../src/renderer/players.mjs)
 
 Le **patron Factory** du cahier (§3.4) : `PlayerFactory.createPlayer({ team, number, role })` fabrique un pion complet selon l'équipe.
 
@@ -299,40 +477,38 @@ Trois points à savoir expliquer :
 
 - **Ressources partagées.** Une seule fabrique sert les deux équipes : les géométries sont créées une fois et partagées par les 22 joueurs, il n'existe qu'un matériau par équipe, et un matériau de numéro par équipe et par numéro (22 au total). Cela économise la mémoire et le travail de la carte graphique, une contrainte du cahier (§6.1).
 - **Les numéros** sont dessinés sur un petit canvas de 128 × 128 pixels (disque blanc, contour et chiffre à la couleur de l'équipe), puis affichés par un `Sprite`.
-- **La zone de sélection invisible reste touchable.** Son matériau a `visible: false` : elle n'est pas dessinée, mais le `Raycaster` de three.js la détecte quand même. Dans three.js r186, et toujours dans la r187 du sprint 3, `Mesh.raycast` ne vérifie que l'existence du matériau, pas sa visibilité (`src/vendor/three-r187/build/three.core.js`, vérifié le 14 novembre 2026). Au sprint 5, il suffira de viser la liste des hitbox ; `hit.object.parent` sera le joueur, et son `userData` (équipe, numéro, poste) dira lequel a été touché.
+- **La zone de sélection invisible reste touchable.** Son matériau a `visible: false` : elle n'est pas dessinée, mais le `Raycaster` de three.js la détecte quand même. Dans three.js r186, et toujours dans la r187 du sprint 3, `Mesh.raycast` ne vérifie que l'existence du matériau, pas sa visibilité (observation historique du 14 novembre 2026). Au sprint 5, il suffira de viser la liste des hitbox ; `hit.object.parent` sera le joueur, et son `userData` (équipe, numéro, poste) dira lequel a été touché.
 
 Les Rouges sont tournés de 180° (`rotation.y = Math.PI`) pour que leur flèche pointe vers le but des Bleus.
 
 Le cahier (§6.3) cite aussi `InstancedMesh`, qui dessine de nombreuses copies d'une forme en un seul appel. Aux sprints 1 à 5, il n'était pas utilisé : chaque joueur restait un objet indépendant, simple à sélectionner et à déplacer.
 
-**Depuis le sprint 6, socles, flèches et corps sont instanciés**, après une mesure : 88 des 115 appels de dessin venaient des joueurs. `createTeamMeshes(team, joueurs)` crée, pour chaque équipe, un objet `TeamMeshes` : trois `InstancedMesh` de 11 instances (socles, flèches, corps), avec les mêmes géométries et matériaux partagés. Le `Group` de chaque joueur ne garde que son numéro et sa zone de sélection, mais il reste l'objet qu'on déplace, qu'on anime et qu'on sélectionne. À chaque image, `TeamMeshes.update()` recopie dans les instances la matrice des seuls joueurs qui ont bougé, et ne demande un envoi au processeur graphique (`instanceMatrix.needsUpdate`) que dans ce cas. Résultat : 55 appels de dessin au lieu de 115. Le tableau ci-dessus décrit donc le pion tel qu'on le voit ; ses trois premières formes sont dessinées par les maillages instanciés de l'équipe. Mesures dans [sprint-6.md](sprint-6.md#3-performance--mesurer-puis-optimiser).
+**Depuis le sprint 6, socles, flèches et corps sont instanciés**, après une mesure : 88 des 115 appels de dessin venaient des joueurs. `createTeamMeshes(team, joueurs)` crée, pour chaque équipe, un objet `TeamMeshes` : trois `InstancedMesh` de 11 instances (socles, flèches, corps), avec les mêmes géométries et matériaux partagés. Le `Group` de chaque joueur ne garde que son numéro et sa zone de sélection, mais il reste l'objet qu'on déplace, qu'on anime et qu'on sélectionne. À chaque image, `TeamMeshes.update()` recopie dans les instances la matrice des seuls joueurs qui ont bougé, et ne demande un envoi au processeur graphique (`instanceMatrix.needsUpdate`) que dans ce cas. Résultat : 55 appels de dessin au lieu de 115. Le tableau ci-dessus décrit donc le pion tel qu'on le voit ; ses trois premières formes sont dessinées par les maillages instanciés de l'équipe. Mesures dans [sprint-6.md](academic/sprint-6.md#3-performance--mesurer-puis-optimiser).
 
-### [`src/team.mjs`](../src/team.mjs)
+### [`src/renderer/team.mjs`](../src/renderer/team.mjs)
 
 `createTeam(team, formation, playerFactory)` relie les deux patrons : la stratégie fournit les 11 positions, la fabrique crée les 11 pions, et `toPitchCoordinates` les place. Le groupe obtenu (`team-blue` ou `team-red`) retient la formation dans son `userData`.
 
-### [`src/ball.mjs`](../src/ball.mjs)
+### [`src/renderer/ball.mjs`](../src/renderer/ball.mjs)
 
 Une sphère blanche de 4,2 mm de rayon, posée sur le point central (`y = BALL_RADIUS`, pour qu'elle repose sur le gazon).
 
-### [`src/xr-support.mjs`](../src/xr-support.mjs)
+### [`src/ar/xr-support.mjs`](../src/ar/xr-support.mjs)
 
 - **`isImmersiveArSupported`** répond à la question « ce navigateur peut-il ouvrir une session AR ? » en trois vérifications : contexte sécurisé (HTTPS ou localhost), présence de `navigator.xr`, puis `navigator.xr.isSessionSupported('immersive-ar')`. Toute erreur vaut « non ».
 - **`showXrStatus`** met à jour le badge : vérification, AR disponible, AR émulée ou AR indisponible. Depuis le sprint 3, aussi « AR : réglage WebGPU à activer », quand l'AR existe mais sans la liaison WebXR/WebGPU (`XRGPUBinding`). Sans AR, l'application reste utilisable en vue 3D, comme proposé par l'état de l'art.
 
-### [`src/dev-emulator.mjs`](../src/dev-emulator.mjs)
+### [`src/ar/dev-emulator.mjs`](../src/ar/dev-emulator.mjs)
 
 Permet de tester l'AR sur PC, sans téléphone, avec **IWER** (Meta, licence MIT). L'Immersive Web Emulator prévu au cahier (§4.2) est archivé depuis le 1er octobre 2026 ; IWER est son moteur, toujours maintenu.
 
 - Il ne se charge que si l'adresse contient `?iwer` **et** si le navigateur n'a pas d'AR native : il ne peut donc jamais gêner un vrai téléphone.
-- Il importe IWER 2.7.0 depuis jsDelivr, en version épinglée, puis installe un casque Meta Quest 3 simulé.
-- L'option `forceInstall` est nécessaire : Chrome sur PC expose déjà un `navigator.xr`, mais sans AR, et IWER refuse sinon de le remplacer. Ce comportement a été découvert pendant les tests.
-- Limites vérifiées : la session `immersive-ar` s'ouvre avec `local-floor` et les ancres, mais le hit test demande en plus le module `@iwer/sem`, et le DOM Overlay n'est pas émulé.
-- Depuis le sprint 3, l'appareil émulé annonce la fonctionnalité `webgpu`, et `src/dev-xr-emulation.mjs` complète IWER : liaison WebXR/WebGPU, table virtuelle pour le hit test, clic changé en toucher, une seule vue. L'émulateur s'installe avant le moteur de rendu, qui vérifie la présence de `XRGPUBinding` à sa création. Voir [sprint-3.md](sprint-3.md#11-émulation-sur-pc).
+- Il importe la distribution [IWER WebGPU locale](../src/vendor/iwer-webgpu/README.md), déjà incluse dans la coquille, et installe le casque virtuel.
+- Le module `src/ar/dev-xr-emulation.mjs` fournit une liaison WebXR/WebGPU pour l’émulateur, une table virtuelle et les entrées simulées. IWER ne donne aucune preuve de suivi par la caméra d’un téléphone.
 
 ### [`src/pwa.mjs`](../src/pwa.mjs) et [`sw.mjs`](../sw.mjs)
 
-`registerServiceWorker` enregistre `sw.mjs` en module, seulement en contexte sécurisé. Un navigateur refusant ce type de Worker reçoit le même script en mode classique. Le fichier `sw.mjs` est à la racine du dépôt parce que **l'emplacement d'un Service Worker fixe sa portée** : à la racine, il contrôle toutes les pages de l'application. Le cycle de migration de l’ancien `sw.js` est décrit dans [migration-mjs.md](migration-mjs.md).
+`registerServiceWorker` enregistre `sw.mjs` en module, seulement en contexte sécurisé. Un navigateur refusant ce type de Worker reçoit le même script en mode classique. Le fichier `sw.mjs` est à la racine du dépôt parce que **l'emplacement d'un Service Worker fixe sa portée** : à la racine, il contrôle toutes les pages de l'application. Le cycle de migration de l’ancien `sw.js` est décrit dans [migration-mjs.md](architecture/migration-mjs.md).
 
 Depuis le sprint 3, `pwa.mjs` gère aussi :
 
@@ -344,9 +520,9 @@ Le Service Worker réagit à trois événements :
 
 | Événement | Ce qu'il fait |
 | --- | --- |
-| `install` | Télécharge les 55 entrées de `APP_SHELL` d'un bloc (`cache.addAll`), sans le cache HTTP du navigateur (`cache: 'reload'`), dans le cache de la version (`football-simulator-<SHELL_VERSION>`), puis s'active aussitôt (`skipWaiting`). Si un seul fichier échoue, rien n'est installé |
+| `install` | Télécharge les entrées de `APP_SHELL` d'un bloc (`cache.addAll`), sans le cache HTTP du navigateur (`cache: 'reload'`), dans le cache de la version (`football-simulator-<SHELL_VERSION>`), puis s'active aussitôt (`skipWaiting`). Si un seul fichier échoue, rien n'est installé |
 | `activate` | Supprime les caches des versions précédentes et prend le contrôle des pages ouvertes (`clients.claim`) |
-| `fetch` | Fichiers de la coquille : depuis le cache de la version (`fromShell`). Autres requêtes de la même origine : réseau d'abord, avec délai. Les requêtes vers d'autres origines (le CDN d'IWER) passent sans cache |
+| `fetch` | Fichiers de la coquille : depuis le cache de la version (`fromShell`). Autres requêtes de la même origine : réseau d'abord, avec délai. Les requêtes vers d’autres origines passent sans cache |
 
 ```mermaid
 flowchart TD
@@ -368,15 +544,15 @@ flowchart TD
 - la coquille est servie depuis le cache de sa version (`fromShell`) : une page ne mélange jamais deux versions, et se lance sans attendre le réseau ;
 - la nouvelle version s'applique quand l'utilisateur touche « Recharger », sur l'avis « Nouvelle version installée ».
 
-Le délai de 3 secondes (ajouté le 12 novembre 2026, voir [sprint-2.md](sprint-2.md#12-test-sur-android)) ne sert plus qu'aux autres requêtes de la même origine. Une connexion très lente peut faire attendre le navigateur plus d'une minute par fichier : si le cache possède le fichier, le réseau a 3 secondes (`NETWORK_TIMEOUT_MS`) ; au-delà, le cache répond, et il répond directement pendant les 15 secondes suivantes (`SLOW_NETWORK_WINDOW_MS`). Les fonctions : `fetchAndCache` télécharge et met en cache, `findInCache` cherche la copie, `withTimeout` limite l'attente, `networkFirst` choisit la réponse.
+Le délai de 3 secondes (ajouté le 12 novembre 2026, voir [sprint-2.md](academic/sprint-2.md#12-test-sur-android)) ne sert plus qu'aux autres requêtes de la même origine. Une connexion très lente peut faire attendre le navigateur plus d'une minute par fichier : si le cache possède le fichier, le réseau a 3 secondes (`NETWORK_TIMEOUT_MS`) ; au-delà, le cache répond, et il répond directement pendant les 15 secondes suivantes (`SLOW_NETWORK_WINDOW_MS`). Les fonctions : `fetchAndCache` télécharge et met en cache, `findInCache` cherche la copie, `withTimeout` limite l'attente, `networkFirst` choisit la réponse.
 
-Deux règles à respecter, vérifiées par `npm test` (`tests/unit/service-worker.test.mjs`) : **tout nouveau fichier de l'application doit être ajouté à `APP_SHELL`**, et **`npm run shell-version` suit chaque modification d'un fichier de la coquille**. Le numéro `CACHE_VERSION`, incrémenté à la main jusqu'au sprint 5, a disparu. Détail dans [sprint-6.md](sprint-6.md#6-pwa--une-seule-version-à-la-fois).
+Deux règles à respecter, vérifiées par `npm test` (`tests/unit/service-worker.test.mjs`) : **tout nouveau fichier de l'application doit être ajouté à `APP_SHELL`**, et **`npm run shell-version` suit chaque modification d'un fichier de la coquille**. Le numéro `CACHE_VERSION`, incrémenté à la main jusqu'au sprint 5, a disparu. Détail dans [sprint-6.md](academic/sprint-6.md#6-pwa--une-seule-version-à-la-fois).
 
 ### [`manifest.json`](../manifest.json)
 
 Rend l'application installable : nom (« Football Simulator », et « Football Sim » sous l'icône, où la place est limitée), page de départ et portée relatives (`./`, pour fonctionner sous le sous-chemin de GitHub Pages), affichage sans barre d'adresse comme une application installée (`display: standalone`) et icônes. L'icône « maskable » garde son motif dans la zone sûre (un cercle de 80 % de la largeur), parce qu'Android la découpe en cercle ou en carré arrondi. Depuis le sprint 3 : un identifiant stable (`id`) et deux captures (`assets/screenshots/`, formats `wide` et `narrow`), que Chrome montre dans sa fenêtre d'installation.
 
-### [`src/styles.css`](../src/styles.css)
+### [`styles/app.css`](../styles/app.css)
 
 - `#overlay` a `pointer-events: none` : les gestes traversent l'interface et atteignent le terrain ; seuls les boutons les captent.
 - Le canvas a `touch-action: none` : le navigateur ne fait ni défiler ni zoomer la page, et les gestes vont aux contrôles d'orbite.
@@ -390,63 +566,66 @@ Rend l'application installable : nom (« Football Simulator », et « Football S
 
 Le chef d'orchestre : il appelle les modules dans l'ordre du schéma de la partie 1. Depuis le sprint 3, le démarrage est asynchrone (`start()`, puis `await init()`), car WebGPU s'initialise avant le premier rendu. Quatre détails :
 
-- `currentFormation` retenait la formation de chaque équipe ; c'est l'un des noms donnés en exemple par le cahier (§7.1), comme `pitchGroup`. Depuis le sprint 4, c'est le tableau tactique (`TacticsBoard`, `src/tactics-board.mjs`) qui la retient, et des boutons la changent : voir [sprint-4.md](sprint-4.md).
+- `currentFormation` retenait la formation de chaque équipe ; c'est l'un des noms donnés en exemple par le cahier (§7.1), comme `pitchGroup`. Depuis le sprint 4, c'est le tableau tactique (`TacticsBoard`, `src/tactics/tactics-board.mjs`) qui la retient, et des boutons la changent : voir [sprint-4.md](academic/sprint-4.md).
 - Le nom de chaque formation s'affiche dans les pastilles du bandeau supérieur.
 - `renderer.setAnimationLoop` remplace `requestAnimationFrame` : en session WebXR, c'est le casque ou le téléphone qui cadence les images, et seule cette méthode le permet. Quand la scène est prête, la classe `is-ready` est ajoutée à la page et l'écran de chargement s'efface.
 - Si WebGPU est indisponible, `init()` lève une `WebGpuUnavailableError` : `showStartupError` remplace alors l'écran de chargement par un message qui dépend de la cause (pas de WebGPU, aucun processeur graphique utilisable), au lieu d'une page vide. Il n'y a pas de repli WebGL. Aux sprints 1 et 2, le message portait sur WebGL.
 
-Depuis le sprint 2, la boucle de rendu elle-même est dans `render-loop.mjs`, et `setUpArSession()` branche les boutons de l'AR et les observateurs de la session : voir [sprint-2.md](sprint-2.md). Depuis le sprint 3, `setUpArSession()` crée aussi la pose du terrain (`SurfacePlacement`) à chaque session, écoute le toucher (`select`) et ses états (`statechange`), et `setUpPwa()` branche la PWA : voir [sprint-3.md](sprint-3.md). Depuis le sprint 5, `init()` crée aussi l'historique des commandes, la vue tactique, l'interaction et la saisie par pointeur, et `setUpArSession()` envoie chaque toucher à la pose du terrain ou à l'interaction tactique (`routeXrSelect`) : voir [sprint-5.md](sprint-5.md).
+Depuis le sprint 2, la boucle de rendu elle-même est dans `render-loop.mjs`, et `setUpArSession()` branche les boutons de l'AR et les observateurs de la session : voir [sprint-2.md](academic/sprint-2.md). Depuis le sprint 3, `setUpArSession()` crée aussi la pose du terrain (`SurfacePlacement`) à chaque session, écoute le toucher (`select`) et ses états (`statechange`), et `setUpPwa()` branche la PWA : voir [sprint-3.md](academic/sprint-3.md). Depuis le sprint 5, `init()` crée aussi l'historique des commandes, la vue tactique, l'interaction et la saisie par pointeur, et `setUpArSession()` envoie chaque toucher à la pose du terrain ou à l'interaction tactique (`routeXrSelect`) : voir [sprint-5.md](academic/sprint-5.md).
 
-### [`src/vendor/three-r187/`](../src/vendor/three-r187/)
+### [`vendor/three-r187-webgpu/`](../vendor/three-r187-webgpu/README.md)
 
-Une copie de three.js r187 (version 0.187.0), sous licence MIT : le build WebGPU (`three.webgpu.js`, `three.core.js`, `three.tsl.js`) et `OrbitControls.js`. Son `README.md` explique comment la mettre à jour, et donne les empreintes des fichiers, identiques au paquet npm. Aux sprints 1 et 2, c'était la r186, dans `src/vendor/three/`.
+Distribution WebGPU de Three.js r187, reconstruite depuis une archive vérifiée. Les entrées Three.js,
+TSL et OrbitControls partagent les modules de `chunks/`. Les empreintes et les licences sont
+vérifiées au conditionnement du site et à l’audit du graphe. La distribution IWER locale suit la même
+démarche et répond hors ligne depuis la coquille.
 
 ### Fichiers du sprint 5
 
-Le sprint 5 ajoute neuf modules, expliqués dans [sprint-5.md](sprint-5.md) :
+Le sprint 5 ajoute neuf modules, expliqués dans [sprint-5.md](academic/sprint-5.md) :
 
-- **`src/raycasting.mjs`** : le calcul commun. Un rayon depuis la caméra (`setRayFromCamera`) ou depuis la pose d'une source d'entrée WebXR (`setRayFromXrPose`), la zone de sélection la plus proche (`pickTarget`), le point du plan du gazon dans le repère du terrain (`intersectPitchPlane`).
-- **`src/tactical-interaction.mjs`** : la machine à états. Elle reçoit des rayons et crée des commandes ; elle ne dessine rien.
-- **`src/commands.mjs`** : le patron Command. Cinq commandes annulables et l'historique (`CommandHistory`).
-- **`src/tactical-view.mjs`** et **`src/tactical-arrows.mjs`** : la scène suit le tableau tactique ; flèches 3D, anneau de sélection, aperçu.
-- **`src/pointer-input.mjs`** et **`src/xr-input.mjs`** : la saisie, à la souris ou au doigt hors AR, par l'événement `select` en AR.
-- **`src/tactical-toolbar.mjs`** : la barre d'outils et le bandeau d'aide.
-- **`src/diagnostics.mjs`** : le mode diagnostic (`?diagnostics`).
+- **`src/tactics/raycasting.mjs`** : le calcul commun. Un rayon depuis la caméra (`setRayFromCamera`) ou depuis la pose d'une source d'entrée WebXR (`setRayFromXrPose`), la zone de sélection la plus proche (`pickTarget`), le point du plan du gazon dans le repère du terrain (`intersectPitchPlane`).
+- **`src/tactics/tactical-interaction.mjs`** : la machine à états. Elle reçoit des rayons et crée des commandes ; elle ne dessine rien.
+- **`src/tactics/commands.mjs`** : le patron Command. Cinq commandes annulables et l'historique (`CommandHistory`).
+- **`src/renderer/tactical-view.mjs`** et **`src/renderer/tactical-arrows.mjs`** : la scène suit le tableau tactique ; flèches 3D, anneau de sélection, aperçu.
+- **`src/tactics/pointer-input.mjs`** et **`src/ar/xr-input.mjs`** : la saisie, à la souris ou au doigt hors AR, par l'événement `select` en AR.
+- **`src/ui/tactical-toolbar.mjs`** : la barre d'outils et le bandeau d'aide.
+- **`src/ui/diagnostics.mjs`** : le mode diagnostic (`?diagnostics`).
 
-`src/tactics-board.mjs` garde désormais tout l'état tactique : formations, places des joueurs et du ballon, flèches. `src/ball.mjs` donne au ballon une zone de sélection, comme celle des joueurs.
+`src/tactics/tactics-board.mjs` garde désormais tout l'état tactique : formations, places des joueurs et du ballon, flèches. `src/renderer/ball.mjs` donne au ballon une zone de sélection, comme celle des joueurs.
 
 ### Fichiers du sprint 6
 
-Le sprint 6 ajoute trois modules, expliqués dans [sprint-6.md](sprint-6.md) :
+Le sprint 6 ajoute trois modules, expliqués dans [sprint-6.md](academic/sprint-6.md) :
 
-- **`src/tactical-sequence.mjs`** : les images clés de la séquence animée (bonus BF9). Chacune garde la place des 22 joueurs et du ballon, dans le repère du terrain ; 12 au plus.
-- **`src/sequence-player.mjs`** : le lecteur. À chaque image, il avance un curseur selon le temps écoulé et la vitesse, puis place chaque objet entre deux images clés, avec la courbe `easeInOutCubic` des transitions du sprint 4. Il s'arrête à tout changement du tableau ou de la séquence.
-- **`src/sequence-panel.mjs`** : le panneau « Séquence » : boutons, ligne d'état et retours.
+- **`src/animation/tactical-sequence.mjs`** : les images clés de la séquence animée (bonus BF9). Chacune garde la place des 22 joueurs et du ballon, dans le repère du terrain ; 12 au plus.
+- **`src/animation/sequence-player.mjs`** : le lecteur. À chaque image, il avance un curseur selon le temps écoulé et la vitesse, puis place chaque objet entre deux images clés, avec la courbe `easeInOutCubic` des transitions du sprint 4. Il s'arrête à tout changement du tableau ou de la séquence.
+- **`src/ui/sequence-panel.mjs`** : le panneau « Séquence » : boutons, ligne d'état et retours.
 
 Il modifie aussi :
 
-- `src/players.mjs` : les maillages instanciés de chaque équipe (`createTeamMeshes`, `TeamMeshes`) ;
-- `src/commands.mjs` : `AddKeyframeCommand` et `ClearSequenceCommand`, annulables ;
-- `src/render-loop.mjs` : l'étape `beforeFrame`, au tout début de chaque image ;
-- `src/diagnostics.mjs` : le temps CPU par image et la mémoire GPU estimée ;
-- `src/tactical-view.mjs` (`returnToBoard`) et `src/formation-transition.mjs` (`clear`) : ramener la scène au tableau, et interrompre les déplacements en cours ;
+- `src/renderer/players.mjs` : les maillages instanciés de chaque équipe (`createTeamMeshes`, `TeamMeshes`) ;
+- `src/tactics/commands.mjs` : `AddKeyframeCommand` et `ClearSequenceCommand`, annulables ;
+- `src/renderer/render-loop.mjs` : l'étape `beforeFrame`, au tout début de chaque image ;
+- `src/ui/diagnostics.mjs` : le temps CPU par image et la mémoire GPU estimée ;
+- `src/renderer/tactical-view.mjs` (`returnToBoard`) et `src/animation/formation-transition.mjs` (`clear`) : ramener la scène au tableau, et interrompre les déplacements en cours ;
 - `sw.mjs` : la coquille à version de contenu ; `sw.js` : la migration des anciennes installations.
 
 Deux outils de développement s'ajoutent dans `tests/` : `benchmark.mjs` (`npm run bench`), qui mesure les performances, et `shell-version.mjs` (`npm run shell-version`), qui calcule `SHELL_VERSION`.
 
 ### Modèle football (version 0.4)
 
-- **`src/formations.mjs`** : huit formations, dont le 4-1-4-1, le 3-4-3, le 5-3-2 et le 4-4-2 en losange. Chaque place porte un poste normalisé (`POSTS`, `postOfRole`, `postOfNumber`) : GB, DD, DC, DG, PD, PG, MDC, MC, MD, MG, MOC, AD, AG, AT. Chaque formation décrit aussi ses dispositions en possession et hors possession (`phaseShapes`) : `computePositions(phase)` rend la place de chaque numéro dans la phase demandée.
-- **`src/tactics-board.mjs`** : la phase de jeu de chaque équipe (`getPhase`, `setPhase`), dans les instantanés ; un changement de formation garde la phase.
-- **`src/commands.mjs`** : `ChangePhaseCommand`, la bascule annulable entre base, possession et hors possession.
-- **`src/tactical-metrics.mjs`** : fonctions pures. Largeur, profondeur, distance entre les lignes et surface occupée (enveloppe convexe), en mètres réels. Les lignes se lisent sur le terrain, d'après le nom de la disposition en place (« 4-5-1 » : les 4 joueurs de champ les plus bas, les 5 suivants, le dernier).
-- **`src/arrow-rules.mjs`** : trois nouvelles flèches du ballon, dribble, centre et tir (`BALL_ARROW_KINDS`), avec leurs zones en mètres réels : surface de réparation (`isInPenaltyArea`), dernier tiers, but entre les poteaux, sens d'attaque du porteur (`attackSign`). Styles dans `src/tactical-arrows.mjs` ; outils, touches B, X et T dans `index.html`, `src/keyboard-shortcuts.mjs` et `src/tactical-toolbar.mjs`.
-- **Marquage individuel** : `TacticsBoard.setMarking` / `removeMarking` (dans les instantanés et la sauvegarde), `MarkPlayerCommand` (crée, remplace ou retire, annulable), mode `mark` de `src/tactical-interaction.mjs` (défenseur, puis adversaire ; touche M), et `src/marking-layer.mjs` : les traits en 3D, replacés à chaque image d'après la position affichée des pions (tâche de la boucle de rendu).
-- **Noms et maillots** : `TacticsBoard.getIdentity` / `setIdentity` (nom de 1 à 24 caractères, distinct ; maillot de la palette), `ChangeTeamIdentityCommand`. `src/team-colors.mjs` : palette, simulation des trois daltonismes (matrices de Machado et al., 2009), écart ΔE*76 en CIELAB, choix du maillot du gardien. `src/team-identity.mjs` : noms dans les textes (« des Bleus », « de Sfax », « d’Espérance »). `src/team-kits-view.mjs` : couleur de chaque pion par instance (gardien distinct, même appel de dessin), numéros et variables CSS. `src/team-panel.mjs` : la carte Équipes.
-- **Bibliothèque de situations** : `scenarios/*.json` (format en mètres réels, décrit en tête de `src/scenarios.mjs`), `scenarios/index.json` (liste des fichiers). `src/scenarios.mjs` : `validateScenario` (forme, formations, joueurs, flèches conformes aux règles, marquages, images clés), `buildScenarioState` (joueurs non cités à la place de leur formation), `loadScenarioLibrary`. `LoadScenarioCommand` : chargement annulable du tableau et de la séquence. `src/scenario-panel.mjs` : la carte Situations de jeu.
-- **`src/offside.mjs`** : la ligne de hors-jeu (loi 11), fonction pure : la plus avancée de l'avant-dernier défenseur (gardien compris), du ballon et de la ligne médiane ; un joueur à hauteur n'est pas hors-jeu.
-- **`src/offside-layer.mjs`** : les deux lignes de hors-jeu en 3D, dans le repère du terrain, masquées par défaut ; elles suivent le tableau (observateur).
-- **`src/analysis-panel.mjs`** : le tableau « Analyse tactique » de l'espace Équipes et formations, recalculé à chaque changement du tableau (observateur), avec une phrase de hors-jeu par équipe et le bouton qui affiche les lignes.
+- **`src/tactics/formations.mjs`** : huit formations, dont le 4-1-4-1, le 3-4-3, le 5-3-2 et le 4-4-2 en losange. Chaque place porte un poste normalisé (`POSTS`, `postOfRole`, `postOfNumber`) : GB, DD, DC, DG, PD, PG, MDC, MC, MD, MG, MOC, AD, AG, AT. Chaque formation décrit aussi ses dispositions en possession et hors possession (`phaseShapes`) : `computePositions(phase)` rend la place de chaque numéro dans la phase demandée.
+- **`src/tactics/tactics-board.mjs`** : la phase de jeu de chaque équipe (`getPhase`, `setPhase`), dans les instantanés ; un changement de formation garde la phase.
+- **`src/tactics/commands.mjs`** : `ChangePhaseCommand`, la bascule annulable entre base, possession et hors possession.
+- **`src/tactics/tactical-metrics.mjs`** : fonctions pures. Largeur, profondeur, distance entre les lignes et surface occupée (enveloppe convexe), en mètres réels. Les lignes se lisent sur le terrain, d'après le nom de la disposition en place (« 4-5-1 » : les 4 joueurs de champ les plus bas, les 5 suivants, le dernier).
+- **`src/tactics/arrow-rules.mjs`** : trois nouvelles flèches du ballon, dribble, centre et tir (`BALL_ARROW_KINDS`), avec leurs zones en mètres réels : surface de réparation (`isInPenaltyArea`), dernier tiers, but entre les poteaux, sens d'attaque du porteur (`attackSign`). Styles dans `src/renderer/tactical-arrows.mjs` ; outils, touches B, X et T dans `index.html`, `src/ui/keyboard-shortcuts.mjs` et `src/ui/tactical-toolbar.mjs`.
+- **Marquage individuel** : `TacticsBoard.setMarking` / `removeMarking` (dans les instantanés et la sauvegarde), `MarkPlayerCommand` (crée, remplace ou retire, annulable), mode `mark` de `src/tactics/tactical-interaction.mjs` (défenseur, puis adversaire ; touche M), et `src/renderer/marking-layer.mjs` : les traits en 3D, replacés à chaque image d'après la position affichée des pions (tâche de la boucle de rendu).
+- **Noms et maillots** : `TacticsBoard.getIdentity` / `setIdentity` (nom de 1 à 24 caractères, distinct ; maillot de la palette), `ChangeTeamIdentityCommand`. `src/tactics/team-colors.mjs` : palette, simulation des trois daltonismes (matrices de Machado et al., 2009), écart ΔE*76 en CIELAB, choix du maillot du gardien. `src/tactics/team-identity.mjs` : noms dans les textes (« des Bleus », « de Sfax », « d’Espérance »). `src/renderer/team-kits-view.mjs` : couleur de chaque pion par instance (gardien distinct, même appel de dessin), numéros et variables CSS. `src/ui/team-panel.mjs` : la carte Équipes.
+- **Bibliothèque de situations** : `src/scenarios/*.json` (format en mètres réels, décrit en tête de `src/scenarios/scenarios.mjs`), `src/scenarios/index.json` (liste des fichiers). `src/scenarios/scenarios.mjs` : `validateScenario` (forme, formations, joueurs, flèches conformes aux règles, marquages, images clés), `buildScenarioState` (joueurs non cités à la place de leur formation), `loadScenarioLibrary`. `LoadScenarioCommand` : chargement annulable du tableau et de la séquence. `src/ui/scenario-panel.mjs` : la carte Situations de jeu.
+- **`src/tactics/offside.mjs`** : la ligne de hors-jeu (loi 11), fonction pure : la plus avancée de l'avant-dernier défenseur (gardien compris), du ballon et de la ligne médiane ; un joueur à hauteur n'est pas hors-jeu.
+- **`src/renderer/offside-layer.mjs`** : les deux lignes de hors-jeu en 3D, dans le repère du terrain, masquées par défaut ; elles suivent le tableau (observateur).
+- **`src/ui/analysis-panel.mjs`** : le tableau « Analyse tactique » de l'espace Équipes et formations, recalculé à chaque changement du tableau (observateur), avec une phrase de hors-jeu par équipe et le bouton qui affiche les lignes.
 
 ### Fichiers du dépôt
 
@@ -472,7 +651,7 @@ Deux outils de développement s'ajoutent dans `tests/` : `benchmark.mjs` (`npm r
 ## 5. Choix techniques et leurs raisons
 
 - **three.js plutôt qu'A-Frame ou Babylon.js** : le projet doit prouver la maîtrise de la chaîne WebXR / three.js / PWA (cahier §1.1), et three.js laisse visibles dans notre code la session WebXR, le hit test et le raycasting. Le comparatif complet est dans l'état de l'art.
-- **WebGPU sans repli WebGL (sprint 3)**, à la demande de l'enseignant : moteur de rendu construit avec le seul backend WebGPU, message explicite sinon. En AR, la session est rendue en WebGPU par la liaison WebXR/WebGPU, encore derrière un réglage de Chrome. Le détail est dans [sprint-3.md](sprint-3.md).
+- **WebGPU sans repli WebGL (sprint 3)**, à la demande de l'enseignant : moteur de rendu construit avec le seul backend WebGPU, message explicite sinon. En AR, la session est rendue en WebGPU par la liaison WebXR/WebGPU, encore derrière un réglage de Chrome. Le détail est dans [sprint-3.md](academic/sprint-3.md).
 - **three.js copié dans le dépôt plutôt que chargé depuis un CDN** : une seule origine HTTPS, un fonctionnement hors-ligne garanti par le Service Worker, aucune dépendance à la disponibilité d'un CDN, et une version figée (le modèle d'attribution du module proscrit les versions « latest »).
 - **Aucune étape de compilation** : des modules JavaScript natifs et une carte d'import suffisent ; le dépôt se sert tel quel sur GitHub Pages.
 - **Lignes dessinées sur un canvas** plutôt qu'une image : mesures exactes et modifiables dans le code, aucun fichier image à charger, netteté réglable.
@@ -487,7 +666,7 @@ Deux outils de développement s'ajoutent dans `tests/` : `benchmark.mjs` (`npm r
 
 ## 6. Tests
 
-Au 17 novembre 2026, `npm test` lançait d’abord les 182 tests unitaires (`npm run test:unit`, sans navigateur), puis rejouait dans Chrome, sans interface, les 79 vérifications de bout en bout (`npm run test:e2e`). Celles des sprints 1 et 3 hors AR sont décrites ici ; le parcours AR est décrit dans [sprint-3.md](sprint-3.md#12-tests), les formations du sprint 4 dans [sprint-4.md](sprint-4.md#8-tests), l'interaction tactique du sprint 5 dans [sprint-5.md](sprint-5.md#10-tests), et la séquence animée, les versions de la PWA et les entrées répétées en AR du sprint 6 dans [sprint-6.md](sprint-6.md#7-tests). Le bilan du 23 novembre figure dans l’[addendum](#10-retours-de-lévaluation-du-23-novembre). Prérequis : Node.js 18 ou plus, Google Chrome, un processeur graphique compatible WebGPU, et un premier `npm install`. Pour utiliser Microsoft Edge à la place de Chrome : `BROWSER_CHANNEL=msedge npm test` (sous PowerShell : `$env:BROWSER_CHANNEL='msedge'; npm test`).
+Au 17 novembre 2026, `npm test` lançait d’abord les 182 tests unitaires (`npm run test:unit`, sans navigateur), puis rejouait dans Chrome, sans interface, les 79 vérifications de bout en bout (`npm run test:e2e`). Celles des sprints 1 et 3 hors AR sont décrites ici ; le parcours AR est décrit dans [sprint-3.md](academic/sprint-3.md#12-tests), les formations du sprint 4 dans [sprint-4.md](academic/sprint-4.md#8-tests), l'interaction tactique du sprint 5 dans [sprint-5.md](academic/sprint-5.md#10-tests), et la séquence animée, les versions de la PWA et les entrées répétées en AR du sprint 6 dans [sprint-6.md](academic/sprint-6.md#7-tests). Le bilan du 23 novembre figure dans l’[addendum](#10-retours-de-lévaluation-du-23-novembre). Prérequis : Node.js 18 ou plus, Google Chrome, un processeur graphique compatible WebGPU, et un premier `npm install`. Pour utiliser Microsoft Edge à la place de Chrome : `BROWSER_CHANNEL=msedge npm test` (sous PowerShell : `$env:BROWSER_CHANNEL='msedge'; npm test`).
 
 | Test | Ce qu'il vérifie |
 | --- | --- |
@@ -514,20 +693,20 @@ Le test des formations reprend le critère d'acceptation du cahier « 11 joueurs
 - `requestSession` exige une action de l'utilisateur : le test de l'émulateur ajoute un bouton à la page et clique dessus.
 - Le bilan s'affiche avec ✓, ✗ ou –, et la commande se termine en erreur si un test échoue.
 
-Ce que les tests ne couvrent pas : le rendu visuel (contrôlé à l'œil sur les captures), un vrai téléphone (détection des surfaces par ARCore, image de la caméra) et la fluidité sur téléphone. Depuis le sprint 6, `npm run bench` mesure la fluidité sur PC, pour comparer deux versions ; la mesure sur téléphone se fait avec le mode diagnostic ([recette](recette.md)).
+Ce que les tests ne couvrent pas : le rendu visuel (contrôlé à l'œil sur les captures), un vrai téléphone (détection des surfaces par ARCore, image de la caméra) et la fluidité sur téléphone. Depuis le sprint 6, `npm run bench` mesure la fluidité sur PC, pour comparer deux versions ; la mesure sur téléphone se fait avec le mode diagnostic ([recette](validation/recette.md)).
 
 ---
 
 ## 7. Limites connues
 
-- Depuis le sprint 2, la session AR est en place. Elle a été testée le 12 novembre 2026 sur deux téléphones Android avec Chrome, et la vue 3D sur un iPhone 15 et un PC : voir [sprint-2.md](sprint-2.md).
-- La fluidité de 30 images par seconde reste à mesurer sur un téléphone de milieu de gamme. Le mode diagnostic (`?diagnostics`) l'affiche, aussi en AR, avec depuis le sprint 6 le temps CPU par image : protocole dans [recette.md](recette.md#5-protocole-de-validation-physique). Sur PC, processeur ralenti 4 fois, l'AR émulée atteint 62,5 images par seconde depuis l'instanciation des joueurs ([sprint-6.md](sprint-6.md#3-performance--mesurer-puis-optimiser)).
+- Depuis le sprint 2, la session AR est en place. Elle a été testée le 12 novembre 2026 sur deux téléphones Android avec Chrome, et la vue 3D sur un iPhone 15 et un PC : voir [sprint-2.md](academic/sprint-2.md).
+- La fluidité de 30 images par seconde reste à mesurer sur un téléphone de milieu de gamme. Le mode diagnostic (`?diagnostics`) l'affiche, aussi en AR, avec depuis le sprint 6 le temps CPU par image : protocole dans [recette.md](validation/recette.md#5-protocole-de-validation-physique). Sur PC, processeur ralenti 4 fois, l'AR émulée atteint 62,5 images par seconde depuis l'instanciation des joueurs ([sprint-6.md](academic/sprint-6.md#3-performance--mesurer-puis-optimiser)).
 - Le hit test est émulé sur PC par une table virtuelle (sprint 3) ; la détection de vraies surfaces par ARCore se vérifie sur téléphone.
 - En AR, la liaison WebXR/WebGPU est encore derrière un réglage de Chrome (`chrome://flags/#webxr-webgpu-binding`). Sans repli WebGL, l'AR demande ce réglage sur le téléphone (sprint 3).
 - Sans WebGPU, l'application affiche un message au lieu du terrain : sur iPhone, il faut iOS 26 (Safari 26) ; sur Android, Chrome bloque WebGPU avant Android 12 (Galaxy S10e sous Android 9, testé le 14 novembre 2026).
-- Pour tester malgré tout sur un tel téléphone, le mode test WebGL (`?webgl` dans l'adresse, `src/webgl-test-mode.mjs`) fait tourner la même scène en WebGL 2. Il est réservé aux tests : ce n'est pas un repli, l'application ne le choisit jamais d'elle-même. Voir [sprint-3.md](sprint-3.md#16-mode-test-webgl-webgl-réservé-aux-tests).
-- L'AR rendue en WebGPU (sprint 3) a été testée avec succès sur un téléphone, le TECNO POVA 6 Pro 5G, le 14 novembre 2026 : voir [sprint-3.md](sprint-3.md#13-test-sur-téléphone).
-- Depuis le sprint 5, joueurs et ballon se sélectionnent et se déplacent par raycasting, et les flèches et l'annulation sont en place. C'est vérifié sur PC, en vue 3D et en AR émulée ; le critère du cahier « réussite sur 9 essais sur 10 » (§4.3) reste à mesurer sur téléphone : voir [sprint-5.md](sprint-5.md#11-protocole-de-validation-sur-téléphone).
+- L’ancien paramètre `?webgl` est ignoré. Le mode AR émulé sur PC avec `?iwer` reste disponible.
+- L'AR rendue en WebGPU (sprint 3) a été testée avec succès sur un téléphone, le TECNO POVA 6 Pro 5G, le 14 novembre 2026 : voir [sprint-3.md](academic/sprint-3.md#13-test-sur-téléphone).
+- Depuis le sprint 5, joueurs et ballon se sélectionnent et se déplacent par raycasting, et les flèches et l'annulation sont en place. C'est vérifié sur PC, en vue 3D et en AR émulée ; le critère du cahier « réussite sur 9 essais sur 10 » (§4.3) reste à mesurer sur téléphone : voir [sprint-5.md](academic/sprint-5.md#11-protocole-de-validation-sur-téléphone).
 - Safari sur iPhone ne prend pas en charge les sessions WebXR `immersive-ar` : sur iPhone, l'application reste en vue 3D (vérifié sur un iPhone 15).
 - La séquence animée du sprint 6 (BF9) est vérifiée sur PC, en vue 3D et en AR émulée. Elle n'est pas enregistrée : elle disparaît au rechargement de la page. Ses déplacements vont en ligne droite d'une image clé à l'autre.
 
@@ -583,29 +762,29 @@ Avec l'émulateur IWER, activé par `?iwer` : « Entrer en AR » y ouvre une vra
 C'est un simulateur de tactique : l'entraîneur place et déplace les joueurs lui-même. Il n'y a ni intelligence artificielle des joueurs, ni simulation de match.
 
 **Avez-vous utilisé l'IA ?**
-Oui. Les contributions historiques figurent dans `ATTRIBUTION.md` ; les ajouts Claude Code puis Codex du 23 novembre sont proposés séparément dans [attribution-proposee.md](attribution-proposee.md), à relire par l’équipe : le code, la documentation et l'état de l'art des sprints 1 à 6 ont été produits avec Claude Code, à partir de notre cahier des charges, de nos consignes et des demandes de l'enseignant. Le code est vérifié par des tests que chacun peut rejouer (`npm test`) et expliqué dans ce guide et dans les comptes rendus des sprints 2 à 6.
+Oui. Les contributions historiques figurent dans `ATTRIBUTION.md` ; les ajouts Claude Code puis Codex du 23 novembre sont proposés séparément dans [attribution-proposee.md](academic/attribution-proposee.md), à relire par l’équipe : le code, la documentation et l'état de l'art des sprints 1 à 6 ont été produits avec Claude Code, à partir de notre cahier des charges, de nos consignes et des demandes de l'enseignant. Le code est vérifié par des tests que chacun peut rejouer (`npm test`) et expliqué dans ce guide et dans les comptes rendus des sprints 2 à 6.
 
 ---
 
 ## 9. Après le sprint 1
 
-Le sprint 2 est fait. Il suit les pistes laissées à la fin du sprint 1, avec deux écarts : la session est ouverte par notre module `src/xr-session.mjs` plutôt que par `ARButton.js`, et elle ne demande pas encore `hit-test` ni `anchors`, qui arrivent avec leur code au sprint 3.
+Le sprint 2 est fait. Il suit les pistes laissées à la fin du sprint 1, avec deux écarts : la session est ouverte par notre module `src/ar/xr-session.mjs` plutôt que par `ARButton.js`, et elle ne demande pas encore `hit-test` ni `anchors`, qui arrivent avec leur code au sprint 3.
 
-Tout est expliqué dans [sprint-2.md](sprint-2.md), qui se termine par les points d'entrée du sprint 3.
+Tout est expliqué dans [sprint-2.md](academic/sprint-2.md), qui se termine par les points d'entrée du sprint 3.
 
-Le sprint 3 est fait lui aussi : terrain posé sur la table (hit test, réticule, toucher, ancre), rendu WebGPU sans repli WebGL, PWA complétée. Voir [sprint-3.md](sprint-3.md), qui se termine par les points d'entrée du sprint 4.
+Le sprint 3 est fait lui aussi : terrain posé sur la table (hit test, réticule, toucher, ancre), rendu WebGPU sans repli WebGL, PWA complétée. Voir [sprint-3.md](academic/sprint-3.md), qui se termine par les points d'entrée du sprint 4.
 
-Le sprint 4 est fait : formation de chaque équipe choisie par des boutons, joueurs qui rejoignent leurs places (patrons Strategy et Observer). Voir [sprint-4.md](sprint-4.md), qui se termine par les points d'entrée du sprint 5.
+Le sprint 4 est fait : formation de chaque équipe choisie par des boutons, joueurs qui rejoignent leurs places (patrons Strategy et Observer). Voir [sprint-4.md](academic/sprint-4.md), qui se termine par les points d'entrée du sprint 5.
 
-Le sprint 5 est fait : sélection et déplacement des joueurs et du ballon par raycasting, flèches de passe et de course, annuler, rétablir et réinitialiser (patron Command), mode diagnostic. Voir [sprint-5.md](sprint-5.md).
+Le sprint 5 est fait : sélection et déplacement des joueurs et du ballon par raycasting, flèches de passe et de course, annuler, rétablir et réinitialiser (patron Command), mode diagnostic. Voir [sprint-5.md](academic/sprint-5.md).
 
-Le sprint 6, le dernier, est fait : performance mesurée et joueurs instanciés, fiabilité de l'AR revue, séquence animée (bonus BF9), PWA à version de contenu. Voir [sprint-6.md](sprint-6.md), la [recette finale](recette.md), le [manuel utilisateur](manuel-utilisateur.md), les [diagrammes UML](uml.md) et le [script de la vidéo](video-demonstration.md).
+Le sprint 6, le dernier, est fait : performance mesurée et joueurs instanciés, fiabilité de l'AR revue, séquence animée (bonus BF9), PWA à version de contenu. Voir [sprint-6.md](academic/sprint-6.md), la [recette finale](validation/recette.md), le [manuel utilisateur](guides/manuel-utilisateur.md), les [diagrammes UML](architecture/uml.md) et le [script de la vidéo](guides/video-demonstration.md).
 
 ## 10. Retours de l’évaluation du 23 novembre
 
-- `arrow-rules.mjs` reçoit des données simples, sans scène : `resolveArrowStart`, `resolveArrowEnd` et `validateArrow` jugent la flèche avant toute commande. Le tableau protège encore sa géométrie. [Règles et seuils](regles-des-fleches.md).
+- `arrow-rules.mjs` reçoit des données simples, sans scène : `resolveArrowStart`, `resolveArrowEnd` et `validateArrow` jugent la flèche avant toute commande. Le tableau protège encore sa géométrie. [Règles et seuils](architecture/regles-des-fleches.md).
 - `tactical-interaction.mjs` garde la machine à états et les raisons des refus ; `tactical-view.mjs` les représente par l’aperçu rouge, le receveur et les départs possibles.
 - `onboarding.mjs` gère l’aide de première visite ; `keyboard-shortcuts.mjs` les outils et l’historique au clavier. Le HTML/CSS garde les outils visibles et permet aux panneaux de défiler. Le cadrage hors AR réserve les dimensions réelles du bandeau et des commandes, sans suivre l’ouverture des panneaux.
-- `sw.mjs` sert une coquille de 51 entrées ; `sw.js` migre les anciennes installations. Aucun fichier tiers renommé. [Migration et limites](migration-mjs.md).
+- `sw.mjs` sert une coquille de 51 entrées ; `sw.js` migre les anciennes installations. Aucun fichier tiers renommé. [Migration et limites](architecture/migration-mjs.md).
 
-**Validation automatisée finale du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné.
+**Validation historique du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné.

@@ -4,16 +4,53 @@
 version = 1
 
 # 1. Par défaut : application académique en sept espaces et documents de l'équipe. Tous droits
-#    réservés, en attente de l'accord écrit des trois coauteurs (docs/demande-accord-licence.md).
+#    réservés, en attente de l'accord écrit des trois coauteurs (docs/academic/demande-accord-licence.md).
 [[annotations]]
 path = "**"
 SPDX-FileCopyrightText = "2026 Équipe Football Simulator : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji"
 SPDX-License-Identifier = "LicenseRef-Equipe-Droits-Reserves"
 
-# 2. three.js r187, copié sans modification ; sa licence d'origine est dans le dossier.
+# 2. three.js r187 et IWER 2.7.0, reconstruits sans WebGL par tools/ ; leurs licences d'origine sont dans les dossiers.
 [[annotations]]
-path = "src/vendor/three-r187/**"
+path = ["vendor/three-r187-webgpu/*.mjs", "vendor/three-r187-webgpu/addons/**/*.mjs", "vendor/three-r187-webgpu/LICENSE", "tools/three-webgpu/three-webgpu.patch"]
+precedence = "override"
 SPDX-FileCopyrightText = "2010-2026 three.js authors"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "vendor/three-r187-webgpu/chunks/*.mjs"
+precedence = "override"
+SPDX-FileCopyrightText = ["2010-2026 three.js authors", "2024 Mapbox (Earcut)"]
+SPDX-License-Identifier = "MIT AND ISC"
+
+[[annotations]]
+path = "vendor/three-r187-webgpu/LICENSE-earcut"
+precedence = "override"
+SPDX-FileCopyrightText = "2024 Mapbox"
+SPDX-License-Identifier = "ISC"
+
+[[annotations]]
+path = "src/vendor/iwer-webgpu/iwer.mjs"
+precedence = "override"
+SPDX-FileCopyrightText = ["Meta Platforms, Inc. and affiliates", "2015-2025 Brandon Jones, Colin MacKenzie IV"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["src/vendor/iwer-webgpu/LICENSE-IWER.txt", "tools/iwer/iwer-webgpu.patch"]
+precedence = "override"
+SPDX-FileCopyrightText = "Meta Platforms, Inc. and affiliates"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "src/vendor/iwer-webgpu/LICENSE-gl-matrix.txt"
+precedence = "override"
+SPDX-FileCopyrightText = "2015-2025 Brandon Jones, Colin MacKenzie IV"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "tools/iwer/entry.mjs.in"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Bilel Khlif"
 SPDX-License-Identifier = "MIT"
 
 # 3. Visualiseur de match et serveur d'analyse par IA, ajoutés au projet par Bilel Khlif, seul
@@ -24,6 +61,7 @@ path = [
   "analysis/**",
   "demo/**",
   "src/visualizer/**",
+  "styles/visualizer.css",
   "visualizer.html",
   "tests/visualizer-*.mjs",
   "tests/service-worker-media-tests.mjs",
@@ -35,21 +73,21 @@ path = [
   "tests/unit/static-server-security.test.mjs",
   "tests/unit/visualizer-sources.test.mjs",
   "tests/unit/visualizer.test.mjs",
-  "docs/analyse-incrementale.md",
-  "docs/attribution-visualiseur.md",
-  "docs/compatibilite-equipes-*.json",
-  "docs/demande-accord-licence.md",
-  "docs/equipes-lumiere-recherche.md",
-  "docs/identites-contacts.md",
-  "docs/integration-visualiseur.md",
-  "docs/inventaire-licences-python.md",
-  "docs/licences-et-distribution.md",
-  "docs/opensource-research.md",
+  "docs/visualiseur/analyse-incrementale.md",
+  "docs/academic/attribution-visualiseur.md",
+  "docs/validation/compatibilite-equipes-*.json",
+  "docs/academic/demande-accord-licence.md",
+  "docs/visualiseur/equipes-lumiere-recherche.md",
+  "docs/visualiseur/identites-contacts.md",
+  "docs/visualiseur/integration-visualiseur.md",
+  "docs/visualiseur/inventaire-licences-python.md",
+  "docs/academic/licences-et-distribution.md",
+  "docs/visualiseur/opensource-research.md",
   "docs/archives/revue-independante-pr19-pr20.md",
-  "docs/stabilisation-homographie.md",
-  "docs/sports-analytics-references.md",
-  "docs/validation-*.json",
-  "docs/visualiseur-*.md",
+  "docs/visualiseur/stabilisation-homographie.md",
+  "docs/visualiseur/sports-analytics-references.md",
+  "docs/validation/validation-*.json",
+  "docs/visualiseur/visualiseur-*.md",
   "LICENSING.md",
   "THIRD_PARTY_NOTICES.md",
 ]

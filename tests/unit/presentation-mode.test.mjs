@@ -1,5 +1,5 @@
 /**
- * Tests unitaires du mode présentation « vestiaire » (src/presentation-mode.mjs) : numéros agrandis
+ * Tests unitaires du mode présentation « vestiaire » (src/ui/presentation-mode.mjs) : numéros agrandis
  * puis rendus à leur taille, interaction coupée puis rétablie, plein écran demandé (et son refus
  * toléré), sortie par le navigateur, aucun changement de la tactique.
  *
@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PLAYER_SIZE } from '../../src/config.mjs';
-import { PresentationMode, PRESENTATION_LABEL_SCALE, scalePlayerLabels } from '../../src/presentation-mode.mjs';
+import { PresentationMode, PRESENTATION_LABEL_SCALE, scalePlayerLabels } from '../../src/ui/presentation-mode.mjs';
 import { createTacticalFixture } from './tactical-fixtures.mjs';
 
 /**
