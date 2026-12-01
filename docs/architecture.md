@@ -98,7 +98,7 @@ Le rendu passe par **WebGPU**, avec three.js r187, **sans repli WebGL** : sans W
 | `src/ui/workspace-navigation.mjs` | Rail, panneaux persistants, focus, Retour navigateur, résumés de sélection / positions, états AR et PWA | Observer |
 | `src/renderer/webgpu.mjs` | Moteur de rendu WebGPU sans repli WebGL (`WebGpuOnlyRenderer`), causes d'échec | |
 | `src/renderer/scene.mjs` | Moteur de rendu, caméra, lumières, contrôles d'orbite, groupe racine `pitchGroup` | |
-| `src/renderer/pitch.mjs` | Plateau, gazon texturé (lignes tracées sur un canvas), buts | |
+| `src/renderer/pitch.mjs` | Plateau, gazon texturé (lignes tracées sur un canvas), buts, drapeaux de corner | |
 | `src/tactics/formations.mjs` | Une classe par formation (4-4-2, 4-3-3, 3-5-2, 4-2-3-1, 4-1-4-1, 3-4-3, 5-3-2, 4-4-2 losange), qui calcule les 11 positions et leur poste normalisé, dans trois phases : base, en possession (le 4-3-3 devient un 2-3-5) et hors possession (4-5-1) | Strategy |
 | `src/tactics/tactics-board.mjs` | État tactique : formation de chaque équipe (sprint 4), place de chaque joueur et du ballon, flèches (sprint 5) ; refuse un état incohérent ; émet `formationchange` et `change` | Observer (sujet) |
 | `src/tactics/commands.mjs` | Déplacer un joueur ou le ballon, tracer une flèche, changer de formation, réinitialiser : des commandes annulables ; historique Annuler / Rétablir (sprint 5) ; ajouter une image clé, effacer la séquence (sprint 6) | Command |
