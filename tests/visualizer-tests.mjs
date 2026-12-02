@@ -122,7 +122,7 @@ async function testUncertainIdentity(page, url, record) {
   const target = await boxCentre(page, seven.box);
   await page.mouse.click(target.x, target.y);
   await page.waitForFunction(() => window.__matchVisualizer.selectedId === 7);
-  await page.waitForTimeout(300);
+  await page.locator('#selection-details').waitFor({ state: 'visible', timeout: 2000 });
   const panel = await page.evaluate(() => Object.fromEntries(['sel-team', 'sel-speed', 'sel-distance', 'sel-identity']
     .map((id) => [id, document.getElementById(id).textContent])));
   const quality = await page.textContent('#quality-list');

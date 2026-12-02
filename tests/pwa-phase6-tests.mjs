@@ -132,13 +132,14 @@ async function testRenderSuspension(browser, url, record) {
     if (!hidden.suspended || frozen !== frozenAt) problems.push(`images rendues onglet masqué : ${frozen - frozenAt}`);
     if (hidden.state !== 'paused') problems.push(`lecture pas mise en pause (${hidden.state})`);
     await page.evaluate(() => window.__setVisibility('visible'));
-    await page.waitForTimeout(150);
+    const emittedFrame = await page.waitForFunction((count) => window.__footballSimulator.renderer.info.render.calls > count,
+      frozen, { timeout: 2000 }).then(() => true).catch(() => false);
     const resumed = await page.evaluate(() => {
       const app = window.__footballSimulator;
       return { state: app.sequencePlayer.state, cursor: app.sequencePlayer.cursor, snapshot: JSON.stringify(app.board.snapshot()) };
     });
     const after = await frames();
-    if (!(after > frozen)) problems.push('le rendu ne reprend pas');
+    if (!emittedFrame || !(after > frozen)) problems.push('le rendu ne reprend pas');
     if (resumed.state !== 'playing' || resumed.cursor < hidden.cursor || resumed.cursor > hidden.cursor + 0.2) {
       problems.push(`lecture : ${resumed.state}, curseur ${hidden.cursor.toFixed(3)} → ${resumed.cursor.toFixed(3)}`);
     }
