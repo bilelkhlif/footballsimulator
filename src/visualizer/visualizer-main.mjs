@@ -25,6 +25,7 @@ import { describeCalibration, describeIdentityCheck, describeIdentityValues, for
 import { TrackingStore } from './tracking-store.mjs';
 import { PagedTrackingStore } from './paged-tracking-store.mjs';
 import { boxToDisplay, containRect, VideoAnnotations } from './video-annotations.mjs';
+import { readTacticalReport, RELIABILITY, tacticalEventVisible } from './tactical-report.mjs';
 
 /** Durée des traces, en secondes. */
 export const TRAIL_SECONDS = 4;
@@ -150,6 +151,12 @@ class MatchVisualizer {
     this.demoRequest = null;
     this.demoTarget = null;
     this.demoFailed = false;
+    this.tacticalReport = null;
+    this.tacticalRequest = null;
+    this.tacticalKey = null;
+    this.activeTactic = null;
+    this.tacticalVisible = true;
+    this.replayUntil = null;
     this.openGeneration = 0;
     this.manifestTimer = null;
     this.lastWindowCheck = 0;
@@ -291,6 +298,7 @@ class MatchVisualizer {
    * @role Visualiseur de match — choix du mode
    */
   #closeAnalysis({ keepPoster = false } = {}) {
+    this.#clearTacticalReport();
     this.demoRequest?.controller.abort();
     this.demoRequest?.store?.dispose();
     this.demoRequest = null;
@@ -345,6 +353,8 @@ class MatchVisualizer {
       byId(id).replaceChildren();
     }
     byId('frame-calibration').textContent = 'Aucune analyse ouverte.';
+    const technical = byId('frame-technical');
+    if (technical) technical.textContent = '';
     byId('frame-counts').textContent = '';
     byId('tracking-availability').textContent = '';
     byId('analysis-select').value = '';
@@ -734,6 +744,7 @@ class MatchVisualizer {
       if (!this.#isCurrentSource(generation, source)) {
         return;
       }
+      if (this.currentAnalysis !== id) this.#clearTacticalReport();
       this.store?.dispose?.();
       this.store = manifest
         ? new PagedTrackingStore(manifest, (from, to, options) => source.getTrackingWindow(id, from, to, options))
@@ -759,6 +770,7 @@ class MatchVisualizer {
       this.layout();
       this.#rememberInAddress(id);
       this.setStatus(`Analyse ouverte : ${manifest?.title ?? tracking.source.name}`);
+      if (manifest?.tactics && manifest.complete) void this.#loadTacticalReport(id, source, generation);
       if (manifest && !manifest.complete) {
         this.#refreshManifest(id, generation, source);
       }
@@ -811,6 +823,7 @@ class MatchVisualizer {
       this.layout();
       this.#rememberInAddress(id);
       this.setStatus(`Démonstration ouverte : ${manifest.title}`);
+      if (manifest.files?.['tactics.json']) void this.#loadTacticalReport(id, source, generation);
       // Le calque n'est rouvert qu'après la première image de la nouvelle vidéo.
     } catch (error) {
       if (this.#isCurrentSource(generation, source)) this.#failDemo(error.message);
@@ -853,6 +866,159 @@ class MatchVisualizer {
     this.setStatus(message, 'error');
     this.setConnectionState('failed', 'Démonstration indisponible');
     this.#demoFeedback(message, true);
+  }
+
+  /**
+   * Annule les données de moments et le rejeu liés à la vidéo fermée.
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — isolation du rapport tactique
+   */
+  #clearTacticalReport() {
+    this.tacticalRequest?.abort();
+    this.tacticalRequest = null;
+    this.tacticalKey = null;
+    this.tacticalReport = null;
+    this.activeTactic = null;
+    this.replayUntil = null;
+    this.#renderTacticalTimeline();
+  }
+
+  /**
+   * Charge le rapport du seul match ouvert. Une panne du rapport ne bloque pas la lecture.
+   * @param {string} id
+   * @param {object} source
+   * @param {number} generation
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — chargement du rapport tactique
+   */
+  async #loadTacticalReport(id, source, generation) {
+    const key = `${generation}:${id}`;
+    if (this.tacticalKey === key || !byId('tactical-timeline')) return;
+    this.tacticalKey = key;
+    this.tacticalRequest?.abort();
+    const controller = new AbortController();
+    this.tacticalRequest = controller;
+    try {
+      const report = await source.getTacticalReport(id, { signal: controller.signal });
+      if (this.tacticalRequest !== controller || !this.#isCurrentSource(generation, source)) return;
+      this.tacticalReport = readTacticalReport(report, this.store?.source.duration);
+      this.#renderTacticalTimeline();
+    } catch {
+      if (this.tacticalRequest === controller && !controller.signal.aborted && this.#isCurrentSource(generation, source)) {
+        this.#renderTacticalTimeline('Moments tactiques momentanément indisponibles.');
+      }
+    } finally {
+      if (this.tacticalRequest === controller) this.tacticalRequest = null;
+    }
+  }
+
+  /**
+   * Affiche une commande par moment, dans l'ordre des instants effectivement analysés.
+   * @param {string} [message]
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — accès aux moments repérés
+   */
+  #renderTacticalTimeline(message = '') {
+    const timeline = byId('tactical-timeline');
+    if (!timeline) return;
+    const events = this.tacticalReport?.events ?? [];
+    const list = byId('tactical-events');
+    const status = byId('tactical-status');
+    timeline.hidden = !events.length && !message;
+    const link = document.querySelector('.vz-moments-link');
+    if (link) link.hidden = timeline.hidden;
+    list.hidden = !events.length;
+    status.hidden = !message;
+    status.textContent = message;
+    byId('tactical-details').hidden = true;
+    const toggle = byId('tactical-toggle');
+    toggle.hidden = !events.length;
+    toggle.textContent = this.tacticalVisible ? 'Masquer les tracés' : 'Afficher les tracés';
+    const exportButton = byId('tactical-export');
+    if (exportButton) exportButton.hidden = !events.length;
+    list.replaceChildren(...events.map((event) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'vz-event';
+      button.dataset.tacticalId = event.id;
+      button.setAttribute('aria-pressed', 'false');
+      const label = document.createElement('span');
+      label.textContent = event.title;
+      const time = document.createElement('time');
+      time.dateTime = `PT${event.time}S`;
+      time.textContent = formatTime(event.time);
+      button.append(label, time);
+      button.addEventListener('click', () => void this.#showTacticalEvent(event));
+      item.append(button);
+      return item;
+    }));
+  }
+
+  /**
+   * Synchronise le lecteur avec le moment choisi et, sur demande, rejoue son intervalle.
+   * @param {object} event
+   * @param {boolean} [replay]
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — choix et rejeu vidéo d'une observation
+   */
+  async #showTacticalEvent(event, replay = false) {
+    if (!this.video.getAttribute('src') || this.demoFailed || !this.tacticalReport?.events.includes(event)) return;
+    this.video.pause();
+    this.activeTactic = event;
+    this.selectedId = null;
+    this.replayUntil = replay ? event.end : null;
+    byId('tactical-title').textContent = event.title;
+    const basis = document.createElement('p');
+    basis.className = 'vz-event-basis';
+    basis.textContent = `${RELIABILITY[event.reliability]} · Équipe ${event.team === 0 ? 'A' : 'B'} · ${formatTime(event.time)}`;
+    const evidence = document.createElement('p');
+    evidence.textContent = event.evidence;
+    const actors = document.createElement('p');
+    actors.className = 'vz-event-actors';
+    actors.textContent = `Trajectoires suivies : ${event.actors.map((id) => `n° ${id}`).join(', ')}`;
+    const origin = document.createElement('p');
+    origin.className = 'vz-event-actors';
+    origin.textContent = event.validation?.verified
+      ? 'Comparé aux annotations SoccerTrack. Gris : début. Vert : fin.'
+      : 'Calcul sur le suivi disponible. Gris : début. Vert : fin.';
+    byId('tactical-evidence').replaceChildren(basis, evidence, actors, origin);
+    byId('tactical-details').hidden = false;
+    for (const button of byId('tactical-events').querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.tacticalId === event.id));
+    }
+    this.video.currentTime = replay ? event.start : event.time;
+    this.#ensureWindow(this.video.currentTime);
+    if (!replay) return;
+    const revision = this.videoLoadRevision;
+    try {
+      await this.video.play();
+    } catch {
+      if (revision === this.videoLoadRevision && this.activeTactic === event) {
+        this.replayUntil = null;
+        this.setStatus('Le navigateur a interrompu le rejeu. Relancez la lecture.', 'error');
+      }
+    }
+  }
+
+  /**
+   * Enregistre les observations issues du rapport affiché, avec ses indications de fiabilité.
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — export du rapport tactique
+   */
+  #exportTacticalReport() {
+    if (!this.tacticalReport?.events.length) return;
+    const download = document.createElement('a');
+    const report = new Blob([JSON.stringify(this.tacticalReport, null, 2)], { type: 'application/json' });
+    download.download = `moments-${this.currentAnalysis}.json`;
+    download.href = URL.createObjectURL(report);
+    download.click();
+    setTimeout(() => URL.revokeObjectURL(download.href), 1000);
   }
 
   /**
@@ -950,6 +1116,7 @@ class MatchVisualizer {
         this.store.updateManifest(manifest);
         this.overlay?.setTeams(this.store.teams);
         this.#renderQuality();
+        if (manifest.complete && manifest.tactics) void this.#loadTacticalReport(id, source, generation);
       }
       this.#renderJob(status);
       if (status.status === 'done') {
@@ -1284,6 +1451,12 @@ class MatchVisualizer {
    */
   #loop() {
     requestAnimationFrame(() => this.#loop());
+    if (this.replayUntil !== null && this.video.currentTime >= this.replayUntil) {
+      const end = this.replayUntil;
+      this.replayUntil = null;
+      this.video.pause();
+      this.video.currentTime = end;
+    }
     // Sans rappel d'image : currentTime ramené au début de l'image affichée, si la cadence est fixe
     // (indiqué par l'analyse) ; à cadence variable, currentTime tel quel, à une image près.
     const fps = this.store?.source.fps ?? 25;
@@ -1319,10 +1492,12 @@ class MatchVisualizer {
       selectedId: this.selectedId, visible: this.options.annotations,
     });
     const masked = this.#positionsMasked();
+    const tacticalEvent = !masked && this.tacticalVisible && tacticalEventVisible(this.activeTactic, sample)
+      ? this.activeTactic : null;
     this.lastUpdate = this.overlay?.update(masked ? maskUncalibrated(sample) : sample, {
       selectedId: this.selectedId, velocities: masked ? new Map() : velocities, histories: masked ? new Map() : histories,
-      showTrails: this.options.trails, showArrows: measurements && this.options.arrows,
-      centroids: masked ? new Map() : teamCentroids(sample.objects),
+      showTrails: !tacticalEvent && this.options.trails, showArrows: !tacticalEvent && measurements && this.options.arrows,
+      centroids: masked || tacticalEvent ? new Map() : teamCentroids(sample.objects), tacticalEvent,
     }) ?? null;
     this.#autoPlace(time);
     // Panneaux : aussitôt que l'image analysée change (après un déplacement), sinon 5 fois par seconde.
@@ -1422,10 +1597,18 @@ class MatchVisualizer {
    */
   #renderFrameInfo(sample, velocities) {
     this.#renderMask(sample.frame);
-    byId('frame-calibration').textContent = this.#positionsMasked()
-      ? `Calibration automatique rejetée au contrôle visuel : ${this.calibrationCheck.note} `
-        + 'Positions, vitesses et distances masquées ; les détections restent affichées sur la vidéo.'
-      : describeCalibration(sample.frame?.calibration ?? null);
+    const technical = byId('frame-technical');
+    const calibration = byId('frame-calibration');
+    const base = describeCalibration(sample.frame?.calibration ?? null);
+    const rejected = this.#positionsMasked();
+    const accepted = !rejected && sample.frame?.calibration?.status === 'ok';
+    calibration.dataset.tone = accepted ? 'good' : 'warn';
+    calibration.textContent = rejected ? 'Calibration rejetée. Positions masquées.'
+      : accepted ? 'Positions estimées sur le terrain.' : 'Calibration impossible à cet instant.';
+    if (technical) {
+      const explanation = rejected ? this.calibrationCheck.note : base;
+      if (technical.textContent !== explanation) technical.textContent = explanation;
+    }
     const trackedPlayers = sample.objects.filter(({ role }) => role === 'player' || role === 'goalkeeper').length;
     const partial = this.store.analysis?.calibration?.source === 'soccertrack-fixed' && trackedPlayers < 18;
     byId('frame-counts').textContent = sample.frame
@@ -1632,6 +1815,15 @@ class MatchVisualizer {
       if (this.demoTarget) void this.openAnalysis(this.demoTarget);
       else void this.setMode('demo');
     });
+    byId('tactical-replay')?.addEventListener('click', () => {
+      if (this.activeTactic) void this.#showTacticalEvent(this.activeTactic, true);
+    });
+    byId('tactical-toggle')?.addEventListener('click', (event) => {
+      this.tacticalVisible = !this.tacticalVisible;
+      event.currentTarget.setAttribute('aria-pressed', String(this.tacticalVisible));
+      event.currentTarget.textContent = this.tacticalVisible ? 'Masquer les tracés' : 'Afficher les tracés';
+    });
+    byId('tactical-export')?.addEventListener('click', () => this.#exportTacticalReport());
     // Thème partagé avec le tableau tactique : Auto, Clair, Sombre, mémorisé si le navigateur le permet.
     const themeButton = byId('theme-toggle');
     const themeLabels = { auto: 'Auto', light: 'Clair', dark: 'Sombre' };
@@ -1681,7 +1873,13 @@ class MatchVisualizer {
       if (this.mode === 'demo' && this.currentAnalysis === this.video.dataset.analysis && !this.demoFailed) this.#demoFeedback('');
     });
     this.video.addEventListener('error', () => this.#recoverVideo());
-    this.video.addEventListener('seeking', () => this.#ensureWindow(this.video.currentTime));
+    this.video.addEventListener('seeking', () => {
+      const time = this.video.currentTime;
+      if (this.replayUntil !== null && (time < this.activeTactic.start - 0.02 || time > this.replayUntil + 0.02)) {
+        this.replayUntil = null;
+      }
+      this.#ensureWindow(time);
+    });
     byId('resume-analysis').addEventListener('click', async () => {
       const id = this.currentAnalysis;
       const source = this.local;
@@ -1849,6 +2047,9 @@ class MatchVisualizer {
       connection: this.connection,
       source: this.source?.kind ?? null,
       analysis: this.currentAnalysis,
+      tactics: { selected: this.activeTactic?.id ?? null, count: this.tacticalReport?.events.length ?? 0,
+        replayUntil: this.replayUntil, visible: this.overlay?.tactical.group.visible ?? false,
+        highlighted: this.overlay?.tactical.rings.count ?? 0 },
       calibrationCheck: this.calibrationCheck?.verdict ?? null,
       teamCheck: this.teamCheck?.verdict ?? null,
       gallery: [...document.querySelectorAll('#demo-gallery .vz-match')].map((card) => ({

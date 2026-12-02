@@ -1,0 +1,173 @@
+{
+  "match": "soccertrack-m2",
+  "sourceFootCrosswalkWorstMedianPx": 29.16,
+  "candidates": [
+    {
+      "event": "collective-shift-0-3200",
+      "kind": "collective-shift",
+      "time": 1.6,
+      "measuredChangeM": 7.4,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 7.49,
+      "absoluteChangeErrorM": 0.09,
+      "positionErrorP90M": 1.67,
+      "matchedActorMinShare": 0.857,
+      "directionCosine": 0.996
+    },
+    {
+      "event": "collective-shift-1-3200",
+      "kind": "collective-shift",
+      "time": 1.6,
+      "measuredChangeM": 7.96,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 9.14,
+      "absoluteChangeErrorM": 1.18,
+      "positionErrorP90M": 2.2,
+      "matchedActorMinShare": 0.952,
+      "directionCosine": 0.995
+    },
+    {
+      "event": "relative-spacing-0-7200",
+      "kind": "relative-spacing",
+      "time": 5.6,
+      "measuredChangeM": -3.19,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": -3.31,
+      "absoluteChangeErrorM": 0.12,
+      "positionErrorP90M": 1.51,
+      "matchedActorMinShare": 1.0,
+      "directionCosine": null
+    },
+    {
+      "event": "collective-shift-1-7200",
+      "kind": "collective-shift",
+      "time": 5.6,
+      "measuredChangeM": 7.23,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 5.63,
+      "absoluteChangeErrorM": 1.6,
+      "positionErrorP90M": 1.76,
+      "matchedActorMinShare": 0.952,
+      "directionCosine": 1.0
+    },
+    {
+      "event": "width-0-11200",
+      "kind": "width",
+      "time": 9.6,
+      "measuredChangeM": -7.33,
+      "verified": false,
+      "reason": "correspondance de la cohorte insuffisante"
+    },
+    {
+      "event": "width-1-11200",
+      "kind": "width",
+      "time": 9.6,
+      "measuredChangeM": -8.62,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": -8.91,
+      "absoluteChangeErrorM": 0.29,
+      "positionErrorP90M": 1.4,
+      "matchedActorMinShare": 0.952,
+      "directionCosine": null
+    },
+    {
+      "event": "collective-shift-0-15200",
+      "kind": "collective-shift",
+      "time": 13.6,
+      "measuredChangeM": 7.78,
+      "verified": false,
+      "reason": "correspondance de la cohorte insuffisante"
+    },
+    {
+      "event": "width-1-15200",
+      "kind": "width",
+      "time": 13.6,
+      "measuredChangeM": -9.83,
+      "verified": false,
+      "reason": "correspondance de la cohorte insuffisante"
+    },
+    {
+      "event": "collective-shift-0-19200",
+      "kind": "collective-shift",
+      "time": 17.6,
+      "measuredChangeM": 9.68,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 10.0,
+      "absoluteChangeErrorM": 0.32,
+      "positionErrorP90M": 1.88,
+      "matchedActorMinShare": 0.952,
+      "directionCosine": 1.0
+    },
+    {
+      "event": "collective-shift-1-19200",
+      "kind": "collective-shift",
+      "time": 17.6,
+      "measuredChangeM": 9.28,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 9.65,
+      "absoluteChangeErrorM": 0.37,
+      "positionErrorP90M": 2.06,
+      "matchedActorMinShare": 0.952,
+      "directionCosine": 1.0
+    },
+    {
+      "event": "collective-shift-0-23200",
+      "kind": "collective-shift",
+      "time": 21.6,
+      "measuredChangeM": 9.47,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 9.27,
+      "absoluteChangeErrorM": 0.2,
+      "positionErrorP90M": 2.11,
+      "matchedActorMinShare": 0.905,
+      "directionCosine": 0.989
+    },
+    {
+      "event": "collective-shift-1-23200",
+      "kind": "collective-shift",
+      "time": 21.6,
+      "measuredChangeM": 11.39,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 11.25,
+      "absoluteChangeErrorM": 0.14,
+      "positionErrorP90M": 1.94,
+      "matchedActorMinShare": 1.0,
+      "directionCosine": 0.999
+    },
+    {
+      "event": "collective-shift-0-27200",
+      "kind": "collective-shift",
+      "time": 25.6,
+      "measuredChangeM": 5.3,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 6.02,
+      "absoluteChangeErrorM": 0.72,
+      "positionErrorP90M": 2.88,
+      "matchedActorMinShare": 0.857,
+      "directionCosine": 0.99
+    },
+    {
+      "event": "collective-shift-1-27200",
+      "kind": "collective-shift",
+      "time": 25.6,
+      "measuredChangeM": 7.49,
+      "verified": true,
+      "reason": null,
+      "referenceChangeM": 8.43,
+      "absoluteChangeErrorM": 0.94,
+      "positionErrorP90M": 2.99,
+      "matchedActorMinShare": 0.905,
+      "directionCosine": 0.931
+    }
+  ]
+}

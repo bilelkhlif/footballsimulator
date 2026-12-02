@@ -11,6 +11,7 @@ API (JSON) :
 - GET  /api/analyses/<id>/tracking : document de suivi (contract.py) ;
 - GET  /api/analyses/<id>/manifest : en-tête et disponibilité, sans images ;
 - GET  /api/analyses/<id>/frames?from=0&to=17 : fenêtre horodatée de trente secondes au plus ;
+- GET  /api/analyses/<id>/tactics : synthèse des preuves pour la révision publiée ;
 - POST /api/analyses/<id>/resume : reprise explicite d'une analyse interrompue ;
 - POST /api/analyses/<id>/interrupt : interruption au prochain lot d'images, reprenable ensuite ;
 - GET  /api/analyses/<id>/video : vidéo source, avec lecture partielle (Range) pour l'avance rapide.
@@ -36,6 +37,7 @@ Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
 """
 from __future__ import annotations
 
+from collections import OrderedDict
 import json
 import mimetypes
 import re
@@ -51,6 +53,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from .jobs import AnalysisWorker, JobStore
 from .chunk_storage import ChunkStore
+from .tactical_reports import TacticalChunkView
 
 #: Extensions vidéo acceptées et leur type MIME.
 VIDEO_TYPES = {
@@ -81,7 +84,10 @@ LOOPBACK_NAMES = ("127.0.0.1", "localhost", "[::1]")
 #: Taille maximale d'une vidéo téléversée, en octets (4 Go).
 MAX_UPLOAD_BYTES = 4 * 2 ** 30
 
-ROUTE = re.compile(r"^/api/analyses/(?P<id>[^/]+)(?:/(?P<part>tracking|video|manifest|frames|resume|interrupt))?$")
+ROUTE = re.compile(r"^/api/analyses/(?P<id>[^/]+)(?:/(?P<part>tracking|video|manifest|frames|tactics|resume|interrupt))?$")
+
+#: Rapports récents gardés en mémoire. Leur liste d'événements est bornée par le générateur.
+TACTICAL_CACHE_SIZE = 4
 
 
 def is_loopback(host: str) -> bool:
@@ -170,6 +176,33 @@ class VisualizerServer(ThreadingHTTPServer):
         self.connection_slots = threading.BoundedSemaphore(16)
         self.upload_slots = threading.BoundedSemaphore(2)
         self.request_timeout = 30
+        self.tactical_lock = threading.Lock()
+        self.tactical_cache = OrderedDict()
+
+    def tactical_report(self, job_id: str, database: TacticalChunkView) -> dict:
+        """Sert un rapport cohérent et mutualise les lectures de la même révision.
+
+        Une seule lecture longue est exécutée à la fois. Les relectures de la même
+        révision réutilisent le rapport, y compris avant la fin du traitement.
+
+        @responsable Bilel Khlif
+        @date 2026-12-02
+        @role Analyse vidéo — cache borné des rapports tactiques
+        """
+        with self.tactical_lock, database.read_snapshot():
+            manifest = database.manifest()
+            file = database.path.stat()
+            version = (file.st_dev, file.st_ino, manifest["storage"]["revision"], manifest["complete"])
+            cached = self.tactical_cache.get(job_id)
+            if cached is not None and cached[0] == version:
+                self.tactical_cache.move_to_end(job_id)
+                return cached[1]
+            report = database.tactical_report(manifest)
+            self.tactical_cache[job_id] = (version, report)
+            self.tactical_cache.move_to_end(job_id)
+            if len(self.tactical_cache) > TACTICAL_CACHE_SIZE:
+                self.tactical_cache.popitem(last=False)
+            return report
 
     def process_request(self, request, client_address) -> None:
         """Borne les connexions actives avant de créer un fil de requête.
@@ -461,10 +494,12 @@ class RequestHandler(BaseHTTPRequestHandler):
                 self.send_error_json(HTTPStatus.NOT_FOUND, "Vidéo introuvable.")
             else:
                 self.send_file(source, VIDEO_TYPES.get(source.suffix.lower(), "application/octet-stream"), allow_range=True)
-        elif match["part"] in ("manifest", "frames", "tracking") and store.database(match["id"]).is_file():
+        elif match["part"] in ("manifest", "frames", "tactics", "tracking") and store.database(match["id"]).is_file():
             self.get_chunked(match["id"], match["part"])
-        elif match["part"] in ("manifest", "frames") and status["status"] in ("receiving", "queued", "running"):
+        elif match["part"] in ("manifest", "frames", "tactics") and status["status"] in ("receiving", "queued", "running"):
             self.send_error_json(HTTPStatus.CONFLICT, "Résultats en cours d'initialisation : aucun segment publié.")
+        elif match["part"] == "tactics":
+            self.send_error_json(HTTPStatus.NOT_FOUND, "Rapport tactique indisponible pour cette ancienne analyse.")
         elif match["part"] != "tracking":
             self.send_error_json(HTTPStatus.NOT_FOUND, "Lecture par fenêtres indisponible pour cette ancienne analyse.")
         elif status["status"] != "done" or not store.tracking(match["id"]).is_file():
@@ -480,13 +515,21 @@ class RequestHandler(BaseHTTPRequestHandler):
         @role Analyse vidéo — API des analyses longues
         """
         try:
-            database = ChunkStore(self.server.store.database(job_id))
+            reader = TacticalChunkView if part == "tactics" else ChunkStore
+            database = reader(self.server.store.database(job_id))
         except (ValueError, sqlite3.DatabaseError):
             self.send_error_json(HTTPStatus.CONFLICT, "Résultats en cours d'initialisation ou base incompatible.")
             return
         with database:
             if part == "manifest":
-                self.send_json(database.manifest())
+                self.send_json({**database.manifest(), "tactics": True})
+            elif part == "tactics":
+                try:
+                    report = self.server.tactical_report(job_id, database)
+                except (OSError, ValueError, sqlite3.DatabaseError):
+                    self.send_error_json(HTTPStatus.CONFLICT, "Rapport tactique indisponible : résultats incomplets ou illisibles.")
+                    return
+                self.send_json(report)
             elif part == "frames":
                 query = parse_qs(urlsplit(self.path).query)
                 try:

@@ -176,7 +176,8 @@ def command_export(arguments: argparse.Namespace) -> int:
     analysis_id = arguments.id or output.name
     try:
         manifest = export_analysis(database, output, video=video, analysis_id=analysis_id, title=arguments.title,
-                                   overwrite=arguments.replace, allow_other_video=arguments.other_video)
+                                   overwrite=arguments.replace, allow_other_video=arguments.other_video,
+                                   include_tactics=arguments.tactique)
         if arguments.catalog:
             check = None if arguments.calibration_check is None else {
                 "verdict": arguments.calibration_check, "note": arguments.calibration_note or ""}
@@ -272,6 +273,7 @@ def main(argv: list[str] | None = None) -> int:
     export.add_argument("--team-note", help="constat du contrôle des équipes, affiché dans le visualiseur")
     export.add_argument("--replace", action="store_true", help="remplace un export existant")
     export.add_argument("--other-video", action="store_true", help="accepte une vidéo transcodée, différente de la source")
+    export.add_argument("--tactique", action="store_true", help="joint le rapport tactique des images analysées")
     verify = commands.add_parser("verify-export", help="vérifier un export statique")
     verify.add_argument("directory")
     demo = commands.add_parser("demo", help="régénérer la fixture synthétique des tests du visualiseur")

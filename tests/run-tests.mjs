@@ -39,6 +39,7 @@ import { testRealDemo, testPublicReferenceGallery } from './visualizer-real-demo
 import { testVisualizerToolbar } from './visualizer-toolbar-tests.mjs';
 import { testGalleryNavigation } from './visualizer-gallery-tests.mjs';
 import { testDemoSwitching } from './visualizer-switching-tests.mjs';
+import { testTacticalWorkspace } from './visualizer-tactical-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -2495,6 +2496,7 @@ async function main() {
     const switchingBrowser = await chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS });
     try {
       await testDemoSwitching(switchingBrowser, subPath.url, record);
+      await testTacticalWorkspace(switchingBrowser, subPath.url, record);
     } finally {
       await switchingBrowser.close();
     }

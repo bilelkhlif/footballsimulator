@@ -139,6 +139,26 @@ class StaticExportTest(unittest.TestCase):
             self.assertEqual(path_problems(json.loads(text)), [], path.name)
         self.assertFalse(any(item.name.startswith(".") for item in self.root.iterdir()), "aucun dossier temporaire laissé")
 
+    def test_tactical_attachment_is_opt_in_and_checked(self):
+        """Le rapport facultatif se calcule sur la base et son empreinte vérifie l'export.
+
+        @responsable Bilel Khlif
+        @date 2026-12-02
+        @role Tests de l'export statique — pièce jointe tactique
+        """
+        self.assertNotIn("tactics.json", self.export().get("files", {}))
+        manifest = self.export(name="tactique", include_tactics=True)
+        output = self.root / "tactique"
+        self.assertEqual(verify_bundle(output), [])
+        attachment = manifest["files"]["tactics.json"]
+        report = json.loads((output / attachment["file"]).read_bytes())
+        self.assertEqual(report["format"], "football-tactical-events")
+        self.assertTrue(report["complete"])
+        self.assertEqual(report["availableUntil"], manifest["storage"]["availableUntil"])
+        self.assertEqual(report["events"], [])
+        (output / attachment["file"]).write_text("{}", encoding="utf-8")
+        self.assertIn("empreinte ou taille différente : tactics.json", verify_bundle(output))
+
     def test_export_conforms_to_json_schemas(self):
         """Les fichiers exportés respectent les schémas JSON publiés avec le visualiseur.
 

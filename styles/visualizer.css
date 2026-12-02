@@ -6,20 +6,16 @@
  */
 :root {
   color-scheme: dark;
-  --vz-bg: #0b100e;
-  --vz-ambient: radial-gradient(110% 70% at 8% -10%, rgba(120, 190, 140, .14), transparent 60%),
-    radial-gradient(80% 60% at 100% 110%, rgba(70, 110, 200, .10), transparent 55%);
-  --vz-glass: rgba(22, 29, 26, .66);
-  --vz-glass-strong: rgba(26, 34, 30, .88);
-  --vz-surface: rgba(255, 255, 255, .045);
+  --vz-bg: #101515;
+  --vz-glass: #192020;
   --vz-surface-2: rgba(255, 255, 255, .08);
   --vz-surface-hover: rgba(255, 255, 255, .13);
   --vz-border: rgba(255, 255, 255, .10);
   --vz-border-strong: rgba(255, 255, 255, .20);
-  --vz-highlight: rgba(255, 255, 255, .10);
+  --vz-highlight: rgba(255, 255, 255, .04);
   --vz-text: #f1f5f2;
   --vz-muted: #a9b7ae;
-  --vz-accent: #f4c542;
+  --vz-accent: #9cdeb1;
   --vz-green: #b7efbe;
   --vz-green-ink: #10221a;
   --vz-green-soft: rgba(183, 239, 190, .14);
@@ -27,11 +23,9 @@
   --vz-good: #8fe3a8;
   --vz-warn: #f4c542;
   --vz-bad: #ff9a8a;
-  --vz-shadow: 0 2px 6px rgba(0, 0, 0, .22), 0 18px 44px rgba(0, 0, 0, .34);
-  --vz-shadow-sm: 0 1px 2px rgba(0, 0, 0, .2), 0 6px 16px rgba(0, 0, 0, .22);
-  --vz-blur: saturate(150%) blur(16px);
-  --vz-radius: 14px;
-  --vz-radius-lg: 20px;
+  --vz-shadow-sm: 0 2px 6px rgba(0, 0, 0, .12);
+  --vz-radius: 9px;
+  --vz-radius-lg: 12px;
   --vz-ease: cubic-bezier(.22, .8, .26, 1);
   --vz-spring: cubic-bezier(.32, 1.28, .62, 1);
   --vz-fast: 120ms;
@@ -41,12 +35,8 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     color-scheme: light;
-    --vz-bg: #edf2ef;
-    --vz-ambient: radial-gradient(110% 70% at 8% -10%, rgba(140, 210, 160, .40), transparent 60%),
-      radial-gradient(80% 60% at 100% 110%, rgba(120, 150, 230, .22), transparent 55%);
-    --vz-glass: rgba(255, 255, 255, .66);
-    --vz-glass-strong: rgba(255, 255, 255, .88);
-    --vz-surface: rgba(255, 255, 255, .62);
+    --vz-bg: #eff2f0;
+    --vz-glass: #fcfdfc;
     --vz-surface-2: rgba(16, 36, 26, .06);
     --vz-surface-hover: rgba(16, 36, 26, .11);
     --vz-border: rgba(16, 36, 26, .11);
@@ -54,7 +44,7 @@
     --vz-highlight: rgba(255, 255, 255, .85);
     --vz-text: #13201a;
     --vz-muted: #4a5951;
-    --vz-accent: #7d5800;
+    --vz-accent: #246943;
     --vz-green: #1d7a45;
     --vz-green-ink: #ffffff;
     --vz-green-soft: rgba(29, 122, 69, .12);
@@ -62,18 +52,13 @@
     --vz-good: #1d7a45;
     --vz-warn: #8a5a00;
     --vz-bad: #b3261e;
-    --vz-shadow: 0 2px 6px rgba(20, 40, 30, .06), 0 18px 44px rgba(20, 40, 30, .14);
-    --vz-shadow-sm: 0 1px 2px rgba(20, 40, 30, .06), 0 6px 16px rgba(20, 40, 30, .09);
+    --vz-shadow-sm: 0 2px 6px rgba(20, 40, 30, .07);
   }
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --vz-bg: #edf2ef;
-  --vz-ambient: radial-gradient(110% 70% at 8% -10%, rgba(140, 210, 160, .40), transparent 60%),
-    radial-gradient(80% 60% at 100% 110%, rgba(120, 150, 230, .22), transparent 55%);
-  --vz-glass: rgba(255, 255, 255, .66);
-  --vz-glass-strong: rgba(255, 255, 255, .88);
-  --vz-surface: rgba(255, 255, 255, .62);
+  --vz-bg: #eff2f0;
+  --vz-glass: #fcfdfc;
   --vz-surface-2: rgba(16, 36, 26, .06);
   --vz-surface-hover: rgba(16, 36, 26, .11);
   --vz-border: rgba(16, 36, 26, .11);
@@ -81,7 +66,7 @@
   --vz-highlight: rgba(255, 255, 255, .85);
   --vz-text: #13201a;
   --vz-muted: #4a5951;
-  --vz-accent: #7d5800;
+  --vz-accent: #246943;
   --vz-green: #1d7a45;
   --vz-green-ink: #ffffff;
   --vz-green-soft: rgba(29, 122, 69, .12);
@@ -89,8 +74,7 @@
   --vz-good: #1d7a45;
   --vz-warn: #8a5a00;
   --vz-bad: #b3261e;
-  --vz-shadow: 0 2px 6px rgba(20, 40, 30, .06), 0 18px 44px rgba(20, 40, 30, .14);
-  --vz-shadow-sm: 0 1px 2px rgba(20, 40, 30, .06), 0 6px 16px rgba(20, 40, 30, .09);
+  --vz-shadow-sm: 0 2px 6px rgba(20, 40, 30, .07);
 }
 
 * { box-sizing: border-box; }
@@ -101,8 +85,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--vz-ambient), var(--vz-bg);
-  background-attachment: fixed;
+  background: var(--vz-bg);
   color: var(--vz-text);
   display: flex;
   flex-direction: column;
@@ -110,32 +93,26 @@ body {
 }
 a { color: inherit; }
 
-/* Surfaces de verre : barre du haut, commandes, panneaux. Sans flou disponible : surface opaque. */
-.vz-bar, .vz-controls, .vz-card, .vz-match-nav, .vz-match, .vz-help {
-  -webkit-backdrop-filter: var(--vz-blur);
-  backdrop-filter: var(--vz-blur);
-}
+/* Le verre appartient au terrain flottant. Sans flou, sa barre reste lisible sur la vidéo. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --vz-glass: var(--vz-glass-strong); }
+  .vz-match-layout[data-floating="true"] .vz-panel-bar { background: rgba(8, 14, 11, .86); }
 }
 
-/* Barre du haut : verre flottant, collée en haut au défilement */
+/* Navigation persistante vers le tableau, les deux modes et la chronologie. */
 .vz-bar {
   position: sticky;
-  top: 10px;
+  top: 0;
   z-index: 10;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  margin: 10px 14px 0;
-  padding: 10px 14px;
-  border: 1px solid var(--vz-border);
-  border-radius: var(--vz-radius-lg);
+  gap: 7px 10px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--vz-border);
   background: var(--vz-glass);
-  box-shadow: inset 0 1px var(--vz-highlight), var(--vz-shadow-sm);
 }
 .vz-title { font-size: 1.02rem; font-weight: 650; letter-spacing: -.02em; margin: 0 4px 0 0; }
+.vz-title small { margin-inline-start: .35rem; font-size: .7em; font-weight: 500; color: var(--vz-muted); }
 .vz-status { margin: 0; color: var(--vz-muted); font-size: 0.88rem; flex: 1 1 240px; }
 .vz-status[data-kind="error"] { color: var(--vz-error); }
 body[data-mode="demo"] .vz-bar .vz-status:not([data-kind="error"]) {
@@ -163,7 +140,6 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
 .vz-button--primary:hover { background: var(--vz-green); filter: brightness(1.06); }
 .vz-back { text-decoration: none; display: inline-flex; align-items: center; }
 .vz-back::before { content: "←"; margin-right: 6px; }
-.vz-beta { display: inline-block; margin-left: 6px; color: var(--vz-muted); font-size: .7rem; font-weight: 600; vertical-align: middle; }
 .vz-button:focus-visible, .vz-chip:focus-visible, .vz-icon:focus-visible, .vz-select:focus-visible,
 .vz-match:focus-visible { outline: 3px solid var(--vz-accent); outline-offset: 2px; }
 .vz-chip { padding: 4px 11px; font-size: 0.78rem; border-radius: 999px; }
@@ -172,15 +148,17 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
 .vz-theme { margin-left: auto; }
 
 /* Choix du mode : démonstration (sans serveur) ou analyse locale (serveur Python) */
-.vz-modes { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--vz-border); border-radius: 13px; background: var(--vz-surface-2); }
+.vz-modes { display: inline-flex; gap: 3px; }
 .vz-mode {
   font: inherit; font-size: 0.875rem; color: var(--vz-muted); background: transparent; border: 0; border-radius: 10px;
   padding: 7px 14px; cursor: pointer; min-height: 36px;
   transition: color var(--vz-fast) var(--vz-ease), background-color var(--vz-fast) var(--vz-ease);
 }
 .vz-mode:hover { color: var(--vz-text); }
-.vz-mode[aria-pressed="true"] { color: var(--vz-text); background: var(--vz-glass-strong); font-weight: 600; box-shadow: inset 0 1px var(--vz-highlight), var(--vz-shadow-sm); }
+.vz-mode[aria-pressed="true"] { color: var(--vz-text); background: var(--vz-green-soft); font-weight: 600; }
 .vz-mode:focus-visible, .vz-input:focus-visible { outline: 3px solid var(--vz-accent); outline-offset: 2px; }
+.vz-moments-link { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+.vz-moments-link:hover { background: var(--vz-surface-2); }
 .vz-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vz-server { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--vz-muted); }
 .vz-input {
@@ -316,25 +294,26 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
 }
 /* Écrans étroits : boutons du mode sur toute la largeur */
 @media (max-width: 600px) {
-  .vz-bar { margin: 6px 8px 0; padding: 6px 10px; top: 6px; gap: 5px 8px; }
+  .vz-bar { padding: 6px 10px; gap: 5px 8px; }
   .vz-bar .vz-back, .vz-bar .vz-theme { width: 40px; height: 40px; justify-content: center; padding: 0; font-size: 0; }
   .vz-bar .vz-back::before, .vz-bar .vz-theme::before { margin: 0; font-size: 1rem; }
   .vz-bar .vz-theme::before { content: '◐'; }
-  .vz-modes { width: 100%; }
-  .vz-mode { flex: 1; min-height: 40px; }
+  .vz-modes { flex: 1 1 auto; }
+  .vz-mode { padding-inline: 8px; flex: 1; min-height: 40px; font-size: .81rem; }
+  .vz-moments-link { flex: 0 0 auto; }
   .vz-button, .vz-select { min-height: 40px; }
   .vz-group, .vz-server { width: 100%; }
   .vz-group .vz-select { flex: 1 1 100%; width: 100%; }
   .vz-input { flex: 1; width: auto; max-width: none; }
-  body[data-mode="demo"] .vz-bar .vz-state {
-    position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
+}
+body[data-mode="demo"] .vz-state[data-state="demo"] {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
 /* Téléphone en paysage : barre compacte, non collée, pour laisser la hauteur à la vidéo. Les messages
    d'état restent lus par les technologies d'assistance ; une erreur reste visible. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .vz-bar { position: static; margin: 6px 8px 0; padding: 6px 10px; gap: 6px 8px; }
+  .vz-bar { position: static; padding: 6px 10px; gap: 6px 8px; }
   .vz-state, .vz-status:not([data-kind="error"]) {
     position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
@@ -342,14 +321,14 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
   .vz-stage { max-height: calc(100vh - 16px); }
 }
 
-/* La vidéo occupe la majeure partie de l'écran, avec le terrain dans sa propre zone. */
+/* La vidéo et sa commande de lecture forment le plan de travail principal. */
 .vz-main {
   flex: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 14px;
-  padding: 14px;
+  gap: 12px;
+  padding: 14px 16px;
   min-height: 0;
 }
 @media (max-width: 600px) {
@@ -361,47 +340,57 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
 .vz-match-layout {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 460px);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) clamp(290px, 22vw, 350px);
+  grid-template-areas: "video dock" "video context";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 10px;
 }
 .vz-match-layout[data-floating="true"], .vz-match-layout[data-minimized="true"] {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "video context";
+  grid-template-rows: auto;
 }
-.vz-video-column { display: grid; align-content: start; gap: 8px; min-width: 0; }
-.vz-provenance { grid-column: 1 / -1; align-self: start; }
+.vz-video-column { grid-area: video; display: grid; align-content: start; min-width: 0; }
 .vz-pitch-dock {
-  min-height: 270px;
+  grid-area: dock;
+  height: clamp(182px, 15.5vw, 218px);
   border: 1px solid var(--vz-border);
   border-radius: var(--vz-radius-lg);
   background: var(--vz-glass);
 }
-.vz-match-layout[data-panoramic="true"] .vz-pitch-dock { height: 318px; }
 .vz-match-layout[data-floating="true"] .vz-pitch-dock,
 .vz-match-layout[data-minimized="true"] .vz-pitch-dock { display: none; }
-@media (min-width: 801px) {
-  .vz-match-layout[data-panoramic="true"]:not([data-floating="true"], [data-minimized="true"]) {
-    grid-template-columns: minmax(300px, 460px) minmax(0, 1fr);
+@media (max-width: 1099px) {
+  .vz-match-layout {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    grid-template-areas: "video video" "dock context";
+    grid-template-rows: auto auto;
   }
-  .vz-match-layout[data-panoramic="true"] .vz-video-column { grid-column: 1 / -1; }
-  .vz-match-layout[data-panoramic="true"]:not([data-floating="true"], [data-minimized="true"]) .vz-provenance {
-    grid-column: 2;
-    grid-row: 2;
+  .vz-match-layout[data-floating="true"], .vz-match-layout[data-minimized="true"] {
+    grid-template-areas: "video video" "context context";
+    grid-template-rows: auto auto;
   }
+  .vz-pitch-dock { height: clamp(183px, 24vw, 264px); }
 }
-@media (max-width: 800px) {
-  .vz-match-layout { grid-template-columns: minmax(0, 1fr); }
-  .vz-pitch-dock { height: clamp(250px, 56vw, 340px); }
-  .vz-match-layout[data-panoramic="true"] .vz-pitch-dock { min-height: 0; height: clamp(175px, 41vw, 300px); }
+@media (max-width: 600px) {
+  .vz-match-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "video" "dock" "context";
+    grid-template-rows: auto auto auto;
+  }
+  .vz-match-layout[data-floating="true"], .vz-match-layout[data-minimized="true"] {
+    grid-template-areas: "video" "context";
+  }
+  .vz-pitch-dock { height: clamp(175px, 47vw, 290px); }
 }
 .vz-stage {
   position: relative;
   background: #000;
-  border-radius: var(--vz-radius-lg);
+  border-radius: var(--vz-radius-lg) var(--vz-radius-lg) 0 0;
   overflow: hidden;
   aspect-ratio: 16 / 9;
   max-height: calc(100vh - 150px);
   width: 100%;
-  box-shadow: var(--vz-shadow);
 }
 .vz-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .vz-annotations { position: absolute; inset: 0; cursor: pointer; }
@@ -562,8 +551,8 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
 /* Commandes de lecture : barre de verre sous la vidéo */
 .vz-controls {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  padding: 8px 10px; border: 1px solid var(--vz-border); border-radius: var(--vz-radius-lg);
-  background: var(--vz-glass); box-shadow: inset 0 1px var(--vz-highlight), var(--vz-shadow-sm);
+  padding: 8px 10px; border: 1px solid var(--vz-border); border-top: 0;
+  border-radius: 0 0 var(--vz-radius-lg) var(--vz-radius-lg); background: var(--vz-glass);
 }
 @media (pointer: coarse) {
   .vz-controls .vz-chip, .vz-controls .vz-icon { min-width: 40px; min-height: 40px; }
@@ -591,26 +580,74 @@ body[data-mode="demo"]:has(#demo-feedback:not([hidden])) .vz-bar .vz-status { di
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .12);
 }
 
-/* Détails à consulter sous la vidéo et le terrain. */
-.vz-side { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px; min-width: 0; }
-.vz-side #legal-notice { grid-column: 1 / -1; }
-.vz-side #legal-notice p { margin: 0; }
-@media (max-width: 960px) {
-  .vz-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Le contexte n'apparaît que lorsque le lecteur dispose d'un résultat à présenter. */
+.vz-side { grid-area: context; display: grid; gap: 8px; min-width: 0; }
+.vz-context { min-width: 0; padding: 11px 13px; border-radius: var(--vz-radius-lg); background: var(--vz-glass); }
+.vz-context h2 { margin: 0 0 7px; font-size: .91rem; line-height: 1.3; font-weight: 650; }
+.vz-selection:not(:has(#selection-details:not([hidden]))),
+.vz-reliability:not(:has(#frame-counts:not(:empty), #tracking-availability:not(:empty))) { display: none; }
+.vz-reliability-status {
+  width: fit-content; margin: 0 0 5px; padding: 3px 7px; border-radius: 5px; background: var(--vz-surface-2);
+  color: var(--vz-text); font-size: .8rem; line-height: 1.35;
 }
-@media (max-width: 600px) {
-  .vz-side { grid-template-columns: minmax(0, 1fr); }
+.vz-reliability-status[data-tone="good"] { color: var(--vz-good); background: var(--vz-green-soft); }
+.vz-reliability-status[data-tone="warn"] { color: var(--vz-warn); }
+.vz-reliability-status[data-tone="bad"] { color: var(--vz-bad); }
+.vz-reliability p:empty, #frame-technical:empty { display: none; }
+.vz-tactical-details { border-inline-start: 3px solid var(--vz-green); }
+.vz-tactical-details h2 { color: var(--vz-green); }
+.vz-tactical-evidence { margin-bottom: 8px; color: var(--vz-muted); font-size: .86rem; line-height: 1.45; }
+.vz-tactical-evidence p { margin: 0 0 5px; }
+.vz-event-basis { color: var(--vz-text); font-size: .77rem; font-weight: 620; }
+.vz-event-actors { font-size: .78rem; }
+
+/* Chronologie. Les textes et les instants viennent exclusivement des événements affichés. */
+.vz-timeline {
+  min-width: 0; padding: 10px 12px; border: 1px solid var(--vz-border); border-radius: var(--vz-radius-lg);
+  background: var(--vz-glass); scroll-margin-top: 116px;
 }
+.vz-timeline:not(:has(#tactical-events > *, #tactical-status:not(:empty))) { display: none; }
+.vz-timeline:not(:has(#tactical-events:not([hidden]) > *)) { background: transparent; border: 0; padding: 4px 2px; }
+.vz-timeline__head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.vz-timeline__head h2 { margin: 0; font-size: .94rem; font-weight: 650; }
+.vz-timeline__actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.vz-timeline__actions:not(:has(button:not([hidden]))) { display: none; }
+#tactical-status { margin: 3px 0 0; }
+#tactical-status:empty { display: none; }
+.vz-timeline__events {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(10.5rem, 14rem); justify-content: start;
+  gap: 8px; margin: 5px 0 0; padding: 5px 3px 10px; overflow-x: auto; scrollbar-width: thin;
+  overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 3px; list-style: none;
+  border-bottom: 2px solid var(--vz-border);
+}
+.vz-timeline__events li { min-width: 0; scroll-snap-align: start; }
+.vz-event {
+  display: grid; gap: 3px; align-content: center; width: 100%; min-height: 52px; height: 100%;
+  border: 1px solid transparent; border-radius: var(--vz-radius); padding: 6px 9px; font: inherit;
+  font-size: .84rem; line-height: 1.28; text-align: start; color: var(--vz-text);
+  background: var(--vz-surface-2); cursor: pointer;
+}
+.vz-event:hover { background: var(--vz-surface-hover); }
+.vz-event[aria-pressed="true"] { border-color: var(--vz-green); background: var(--vz-green-soft); }
+.vz-event:focus-visible { outline: 2px solid var(--vz-accent); outline-offset: 2px; }
+.vz-event time { display: block; font-size: .74rem; font-variant-numeric: tabular-nums; color: var(--vz-muted); }
+@media (pointer: coarse) { .vz-timeline__actions .vz-chip { min-height: 44px; } }
+
+.vz-technical { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 8px; }
+.vz-technical:not(:has(details[open], #quality-list > *, #limitations-list > *, #provenance-panel:not([hidden]))),
+.vz-quality:not(:has(#quality-list > *, #frame-technical:not(:empty))),
+.vz-limitations:not(:has(#limitations-list > *)) { display: none; }
+#legal-notice { border-top: 1px solid var(--vz-border); padding: 8px 2px 1px; }
+#legal-notice p { margin: 0; font-size: .74rem; }
+@media (max-width: 780px) { .vz-technical { grid-template-columns: minmax(0, 1fr); } }
 .vz-card {
-  background: var(--vz-glass); border: 1px solid var(--vz-border); border-radius: var(--vz-radius-lg);
-  padding: 13px 15px; box-shadow: inset 0 1px var(--vz-highlight);
+  background: var(--vz-glass); border-radius: var(--vz-radius-lg); padding: 10px 13px;
 }
-.vz-card h2 { font-size: 0.9rem; font-weight: 650; margin: 0 0 9px; letter-spacing: -.01em; }
 .vz-card summary { cursor: pointer; font-size: 0.9rem; font-weight: 650; }
 .vz-card summary:focus-visible { outline: 3px solid var(--vz-accent); outline-offset: 3px; border-radius: 3px; }
 .vz-card[open] summary { margin-bottom: 9px; }
 .vz-muted { color: var(--vz-muted); font-size: 0.86rem; line-height: 1.45; margin: 0 0 4px; }
-.vz-list { display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; margin: 0; font-size: 0.83rem; line-height: 1.4; }
+.vz-list { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 4px 9px; margin: 0; font-size: 0.81rem; line-height: 1.4; }
 .vz-list dt { color: var(--vz-muted); }
 .vz-list dd { margin: 0; overflow-wrap: anywhere; }
 .vz-limits { margin: 0; padding-left: 18px; font-size: 0.81rem; line-height: 1.45; color: var(--vz-muted); display: grid; gap: 6px; }

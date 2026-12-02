@@ -134,6 +134,22 @@ export class LocalAnalysisSource {
   }
 
   /**
+   * Calcule ou relit le rapport tactique de l'analyse dans le serveur local.
+   * @param {string} id
+   * @param {{signal?: AbortSignal}} [options]
+   * @returns {Promise<object|null>}
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — moments tactiques d'une analyse locale
+   */
+  async getTacticalReport(id, { signal } = {}) {
+    const response = await this.fetch(`api/analyses/${encodeURIComponent(id)}/tactics`, { signal, cache: 'no-store' });
+    if ([404, 409].includes(response.status)) return null;
+    if (!response.ok) throw new Error('Le serveur ne peut pas préparer les moments tactiques.');
+    return response.json();
+  }
+
+  /**
    * Reprend une analyse interrompue.
    * @param {string} id
    * @returns {Promise<object>}

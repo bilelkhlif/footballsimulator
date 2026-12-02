@@ -440,7 +440,7 @@ def _provenance(store_signature: Any, header: dict, provided: dict | None) -> di
 
 def export_analysis(database: Path, output: Path, *, video: Path, analysis_id: str, title: str | None = None,
                     provenance: dict | None = None, overwrite: bool = False, allow_other_video: bool = False,
-                    extra_files: dict[str, Path] | None = None) -> dict:
+                    extra_files: dict[str, Path] | None = None, include_tactics: bool = False) -> dict:
     """Exporte une analyse terminée vers un dossier statique ; renvoie le manifeste écrit.
 
     Args:
@@ -453,6 +453,7 @@ def export_analysis(database: Path, output: Path, *, video: Path, analysis_id: s
         overwrite: remplace un export existant, de façon atomique.
         allow_other_video: accepte une vidéo différente de la source analysée (transcodage), signalé.
         extra_files: fichiers publics à joindre (nom relatif → chemin), par exemple une affiche.
+        include_tactics: produit un rapport tactique à partir des segments de cette base.
 
     Raises:
         ExportError: base absente, illisible, incomplète ou invalide ; vidéo refusée ; export invalide.
@@ -473,8 +474,14 @@ def export_analysis(database: Path, output: Path, *, video: Path, analysis_id: s
         raise ExportError(f"Vidéo source introuvable : {video.name}")
     if output.exists() and not overwrite:
         raise ExportError(f"Le dossier {output.name} existe déjà : ajoutez --remplacer pour le remplacer.")
+    if include_tactics and "tactics.json" in (extra_files or {}):
+        raise ExportError("Le nom tactics.json est réservé au rapport produit par l'export.")
     try:
-        store = ChunkStore(database)
+        if include_tactics:
+            from .tactical_reports import TacticalChunkView
+            store = TacticalChunkView(database)
+        else:
+            store = ChunkStore(database)
     except (ValueError, sqlite3.DatabaseError) as error:
         raise ExportError(f"Base d'analyse illisible ou incompatible : {error}") from error
     temporary = output.parent / f".{output.name}.partiel-{os.getpid()}"
@@ -525,6 +532,14 @@ def export_analysis(database: Path, output: Path, *, video: Path, analysis_id: s
                 shutil.copyfile(path, target)
                 digest, size = _digest_file(target)
                 extras[relative] = {"file": relative, "bytes": size, "sha256": digest}
+            if include_tactics:
+                name = "tactics.json"
+                try:
+                    report = store.tactical_report(state)
+                except (sqlite3.DatabaseError, ValueError) as error:
+                    raise ExportError(f"Rapport tactique illisible : {error}") from error
+                digest, size = _write_json(temporary / name, report)
+                extras[name] = {"file": name, "bytes": size, "sha256": digest}
             provenance = _provenance(signature, header, provenance)
             if expected and expected != video_digest:
                 provenance.setdefault("notes", []).append("Vidéo jointe différente de la source analysée (transcodage).")

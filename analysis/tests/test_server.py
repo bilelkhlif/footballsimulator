@@ -18,6 +18,7 @@ from unittest.mock import patch
 from football_analysis.jobs import AnalysisWorker, JobStore
 from football_analysis.server import VisualizerServer, parse_range
 from football_analysis.chunk_storage import ChunkStore
+from football_analysis.tactical_reports import TacticalChunkView
 
 VIDEO_BYTES = bytes(range(256)) * 40
 
@@ -140,6 +141,7 @@ class ServerTest(unittest.TestCase):
         status, headers, body = self.request(f"/api/analyses/{job['id']}/tracking")
         self.assertEqual(status, 200)
         self.assertEqual(json.loads(body)["source"]["name"], "match.mp4")
+        self.assertEqual(self.request(f"/api/analyses/{job['id']}/tactics")[0], 404)
         status, headers, body = self.request(f"/api/analyses/{job['id']}/video", headers={"Range": "bytes=100-199"})
         self.assertEqual(status, 206)
         self.assertEqual(headers["Content-Range"], f"bytes 100-199/{len(VIDEO_BYTES)}")
@@ -230,6 +232,7 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(headers["Cache-Control"], "no-store")
             self.assertFalse(json.loads(body)["complete"])
             self.assertEqual(json.loads(body)["storage"]["frameCount"], 20)
+            self.assertIs(json.loads(body)["tactics"], True)
             status, _, body = self.request(f"/api/analyses/{job_id}/frames?from=0.5&to=1&selected=7")
             self.assertEqual(status, 200)
             self.assertGreater(len(json.loads(body)["frames"]), 0)
@@ -246,6 +249,53 @@ class ServerTest(unittest.TestCase):
             status, _, body = self.request(f"/api/analyses/{job_id}/tracking")
             self.assertEqual(status, 200)
             self.assertEqual(json.loads(body)["frames"], document["frames"][:20])
+
+    def test_tactics_cache_follows_ready_revision_and_completion(self):
+        """Le rapport lit un instantané cohérent et quitte le cache si une révision change.
+
+        @responsable Bilel Khlif
+        @date 2026-12-02
+        @role Tests de l'analyse vidéo — rapport tactique partiel, cache et publication atomique
+        """
+        job_id, source = self.store.create("long.mp4", ".mp4")
+        source.write_bytes(VIDEO_BYTES)
+        self.store.update(job_id, status="running", video={"fps": 25})
+        uri = f"/api/analyses/{job_id}/tactics"
+        self.assertEqual(self.request(uri)[0], 409)
+        path = self.store.database(job_id)
+        header = {"source": {"duration": 90 * 60}}
+        first = {"index": 0, "time": 0, "shot": 0, "objects": []}
+        previous = {**first, "index": 1, "time": 1}
+        replacement = {**previous, "time": 2}
+        with ChunkStore(path, header) as writer:
+            writer.commit_raw(0, [first, previous], [], {"seq": 0})
+            writer.publish(0, [first, previous])
+            with patch.object(TacticalChunkView, "tactical_report", autospec=True,
+                              side_effect=TacticalChunkView.tactical_report) as compute:
+                status, headers, initial = self.request(uri)
+                self.assertEqual(status, 200)
+                self.assertEqual(headers["Cache-Control"], "no-store")
+                report = json.loads(initial)
+                self.assertEqual(report, {"format": "football-tactical-events", "version": 1, "duration": 90 * 60,
+                                          "complete": False, "availableUntil": 1, "revision": 1, "events": []})
+                origin = "https://bilelkhlif.github.io"
+                status, headers, cached = self.request(uri, headers={"Origin": origin, "Sec-Fetch-Site": "cross-site"})
+                self.assertEqual(status, 200)
+                self.assertEqual(headers["Access-Control-Allow-Origin"], origin)
+                self.assertEqual(cached, initial)
+                self.assertEqual(self.request(uri, headers={"Origin": "https://example.net"})[0], 403)
+                self.assertEqual(compute.call_count, 1)
+                with TacticalChunkView(path) as reader, reader.read_snapshot():
+                    self.assertEqual(reader.manifest()["storage"]["revision"], 1)
+                    writer.publish(0, [first, replacement])
+                    self.assertEqual(list(reader.iter_ready()), [[first, previous]])
+                revised = json.loads(self.request(uri)[2])
+                self.assertEqual((revised["revision"], revised["availableUntil"]), (2, 2))
+                self.assertEqual(compute.call_count, 2)
+                writer.finish(header, {})
+                completed = json.loads(self.request(uri)[2])
+                self.assertTrue(completed["complete"])
+                self.assertEqual(compute.call_count, 3)
 
 
 class RecoveryTest(unittest.TestCase):

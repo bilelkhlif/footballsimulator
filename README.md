@@ -312,8 +312,8 @@ Extension après le projet, en version bêta : entrée « Analyse de match » du
 - calibration de la caméra et position de chacun sur le terrain.
 
 La vidéo occupe la zone principale. Les annotations peuvent être masquées. Le terrain 3D WebGPU,
-synchronisé image par image, s’ouvre dans une zone séparée à côté de la vidéo ou sous celle-ci sur
-un écran étroit ou pour une vidéo panoramique. Le bouton **Incruster** permet de placer le terrain
+synchronisé image par image, s’ouvre à côté de la vidéo sur grand écran et sous celle-ci sur
+un écran étroit. Le bouton **Incruster** permet de placer le terrain
 sur la vidéo. Le terrain se déplace, se redimensionne, se tourne, se zoome, se réduit et se verrouille.
 La sélection d’un joueur fonctionne dans les deux vues.
 
@@ -325,6 +325,12 @@ précédent et suivant lorsque plusieurs extraits sont disponibles. À chaque ch
 démarre en pause à zéro et la sélection est effacée. Le point de vue et les réglages du terrain
 restent disponibles. Après une erreur de chargement, **Réessayer le match** relance la demande.
 Les crédits de la vidéo et la qualité de l’analyse sont consultables dans leurs panneaux.
+
+Les **Moments clés** synchronisent la vidéo, le terrain et un constat sur les déplacements suivis.
+Le panneau montre l’équipe, les trajectoires et la base de l’estimation. Le rejeu respecte la
+vitesse choisie et s’arrête à la fin du moment. Les tracés peuvent être masqués. Les deux clips
+SoccerTrack contiennent uniquement des moments retenus après comparaison avec leurs références.
+[Utilisation, preuves et mesures de durée](docs/visualiseur/visualiseur-moments.md)
 
 **Analyser ma vidéo** utilise le serveur local pour le téléversement, la progression, les résultats
 partiels, l’interruption et la reprise. Les annotations et les positions sont des estimations.
