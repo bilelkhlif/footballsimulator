@@ -8,7 +8,9 @@ SoccerTrack. [Galerie et validation des matchs](visualiseur-galerie.md)
 1. Choisissez un **moment clé** pour afficher la même image dans la vidéo et le terrain. Le panneau
    indique l'équipe, les identifiants suivis et les mesures qui ont motivé le constat.
 2. **Rejouer le mouvement** lit son intervalle à la vitesse choisie, puis s’arrête à la dernière
-   image de la fenêtre. Utilisez **Masquer les tracés** pour retrouver immédiatement le terrain seul.
+   image de la fenêtre. Si la lecture se bloque, le lecteur recharge une fois la même vidéo au
+   dernier instant atteint. Un message signale un nouvel échec. Utilisez **Masquer les tracés** pour
+   retrouver immédiatement le terrain seul.
 3. **Exporter les moments** télécharge le rapport JSON du match ouvert. Les temps sont exprimés
    en secondes depuis le début de la vidéo et les coordonnées sont en mètres du plan du terrain.
 

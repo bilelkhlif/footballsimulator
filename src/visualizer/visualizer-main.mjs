@@ -44,6 +44,7 @@ const PANORAMIC_ASPECT = 2.4;
 /** Un appel natif requestAdapter/requestDevice n'est pas annulable : un seul appel de secours peut le dépasser. */
 const MAX_PENDING_GPU_ATTEMPTS = 2;
 const GPU_ATTEMPT_TIMEOUT_MS = 10000;
+const REPLAY_STALL_MS = 3000;
 
 /** Rôles, en clair. */
 const ROLE_LABELS = Object.freeze({ player: 'Joueur', goalkeeper: 'Gardien', referee: 'Arbitre' });
@@ -156,7 +157,7 @@ class MatchVisualizer {
     this.tacticalKey = null;
     this.activeTactic = null;
     this.tacticalVisible = true;
-    this.replayUntil = null;
+    this.replay = null;
     this.openGeneration = 0;
     this.manifestTimer = null;
     this.lastWindowCheck = 0;
@@ -861,6 +862,7 @@ class MatchVisualizer {
    * @role Visualiseur de match — erreur de chargement
    */
   #failDemo(message) {
+    this.#cancelReplay();
     this.video.pause();
     this.selectedId = null;
     this.setStatus(message, 'error');
@@ -880,7 +882,7 @@ class MatchVisualizer {
     this.tacticalKey = null;
     this.tacticalReport = null;
     this.activeTactic = null;
-    this.replayUntil = null;
+    this.#cancelReplay();
     this.#renderTacticalTimeline();
   }
 
@@ -968,10 +970,10 @@ class MatchVisualizer {
    */
   async #showTacticalEvent(event, replay = false) {
     if (!this.video.getAttribute('src') || this.demoFailed || !this.tacticalReport?.events.includes(event)) return;
+    this.#cancelReplay();
     this.video.pause();
     this.activeTactic = event;
     this.selectedId = null;
-    this.replayUntil = replay ? event.end : null;
     byId('tactical-title').textContent = event.title;
     const basis = document.createElement('p');
     basis.className = 'vz-event-basis';
@@ -994,15 +996,82 @@ class MatchVisualizer {
     this.video.currentTime = replay ? event.start : event.time;
     this.#ensureWindow(this.video.currentTime);
     if (!replay) return;
+    this.replay = { end: event.end, time: event.start, progressAt: performance.now(),
+      retried: false, restoring: false, abort: new AbortController() };
+    await this.#playReplay(this.replay);
+  }
+
+  /**
+   * Annule une restauration en cours quand l'utilisateur change de lecture ou de match.
+   * @responsable Bilel Khlif
+   * @date 2026-12-03
+   * @role Visualiseur de match — annulation du rejeu
+   */
+  #cancelReplay() {
+    this.replay?.abort.abort();
+    this.replay = null;
+  }
+
+  /**
+   * Ignore une promesse de lecture interrompue par une commande plus récente.
+   * @param {object} replay
+   * @responsable Bilel Khlif
+   * @date 2026-12-03
+   * @role Visualiseur de match — démarrage du rejeu
+   */
+  async #playReplay(replay) {
     const revision = this.videoLoadRevision;
     try {
       await this.video.play();
     } catch {
-      if (revision === this.videoLoadRevision && this.activeTactic === event) {
-        this.replayUntil = null;
-        this.setStatus('Le navigateur a interrompu le rejeu. Relancez la lecture.', 'error');
+      if (revision === this.videoLoadRevision && this.replay === replay) {
+        this.#cancelReplay();
+        this.setStatus('Le navigateur a interrompu le rejeu. Relancez le moment.', 'error');
       }
     }
+  }
+
+  /**
+   * Arrête le rejeu à sa borne. Un décodeur bloqué peut repartir au même instant après un
+   * seul rechargement, même quand le navigateur n'émet aucune erreur média.
+   * @responsable Bilel Khlif
+   * @date 2026-12-03
+   * @role Visualiseur de match — rejeu borné et reprise du lecteur
+   */
+  #updateReplay() {
+    const replay = this.replay;
+    if (!replay) return;
+    const now = performance.now();
+    const time = this.video.currentTime;
+    if (!replay.restoring && time >= replay.end) {
+      this.#cancelReplay();
+      this.video.pause();
+      this.video.currentTime = replay.end;
+      return;
+    }
+    if (!replay.restoring && time !== replay.time) {
+      replay.time = time;
+      replay.progressAt = now;
+    }
+    if (now - replay.progressAt < REPLAY_STALL_MS) return;
+    if (replay.retried) {
+      this.#cancelReplay();
+      this.video.pause();
+      this.setStatus('Le rejeu est bloqué. Vous pouvez relancer le moment.', 'error');
+      return;
+    }
+    replay.retried = true;
+    replay.restoring = true;
+    replay.progressAt = now;
+    this.videoLoadRevision += 1;
+    this.video.addEventListener('loadedmetadata', () => {
+      this.video.currentTime = replay.time;
+      this.video.playbackRate = Number(byId('speed').value);
+      replay.restoring = false;
+      void this.#playReplay(replay);
+    }, { once: true, signal: replay.abort.signal });
+    this.video.load();
+    this.#watchPresentedVideo();
   }
 
   /**
@@ -1207,6 +1276,7 @@ class MatchVisualizer {
     if (!error || !source) {
       return;
     }
+    this.#cancelReplay();
     if (error.code !== MediaError.MEDIA_ERR_DECODE || this.videoRecovery === source) {
       const message = VIDEO_ERRORS[error.code] ?? `Vidéo illisible : ${error.message}`;
       if (this.mode === 'demo') this.#failDemo(message);
@@ -1451,12 +1521,7 @@ class MatchVisualizer {
    */
   #loop() {
     requestAnimationFrame(() => this.#loop());
-    if (this.replayUntil !== null && this.video.currentTime >= this.replayUntil) {
-      const end = this.replayUntil;
-      this.replayUntil = null;
-      this.video.pause();
-      this.video.currentTime = end;
-    }
+    this.#updateReplay();
     // Sans rappel d'image : currentTime ramené au début de l'image affichée, si la cadence est fixe
     // (indiqué par l'analyse) ; à cadence variable, currentTime tel quel, à une image près.
     const fps = this.store?.source.fps ?? 25;
@@ -1751,6 +1816,7 @@ class MatchVisualizer {
     if (!this.store) {
       return;
     }
+    this.#cancelReplay();
     this.video.pause();
     const store = this.store;
     const time = this.video.currentTime;
@@ -1873,12 +1939,9 @@ class MatchVisualizer {
       if (this.mode === 'demo' && this.currentAnalysis === this.video.dataset.analysis && !this.demoFailed) this.#demoFeedback('');
     });
     this.video.addEventListener('error', () => this.#recoverVideo());
+    this.video.addEventListener('timeupdate', () => this.#updateReplay());
     this.video.addEventListener('seeking', () => {
-      const time = this.video.currentTime;
-      if (this.replayUntil !== null && (time < this.activeTactic.start - 0.02 || time > this.replayUntil + 0.02)) {
-        this.replayUntil = null;
-      }
-      this.#ensureWindow(time);
+      this.#ensureWindow(this.video.currentTime);
     });
     byId('resume-analysis').addEventListener('click', async () => {
       const id = this.currentAnalysis;
@@ -1911,6 +1974,7 @@ class MatchVisualizer {
     });
     byId('play').addEventListener('click', async () => {
       if (this.mode === 'demo' && (!this.store || this.demoFailed)) return;
+      this.#cancelReplay();
       if (!this.video.paused) {
         this.video.pause();
         return;
@@ -1924,7 +1988,10 @@ class MatchVisualizer {
         }
       }
     });
-    byId('seek').addEventListener('input', (event) => { this.video.currentTime = Number(event.target.value); });
+    byId('seek').addEventListener('input', (event) => {
+      this.#cancelReplay();
+      this.video.currentTime = Number(event.target.value);
+    });
     byId('speed').addEventListener('change', (event) => { this.video.playbackRate = Number(event.target.value); });
     byId('mute').addEventListener('click', (event) => {
       this.video.muted = !this.video.muted;
@@ -2048,7 +2115,7 @@ class MatchVisualizer {
       source: this.source?.kind ?? null,
       analysis: this.currentAnalysis,
       tactics: { selected: this.activeTactic?.id ?? null, count: this.tacticalReport?.events.length ?? 0,
-        replayUntil: this.replayUntil, visible: this.overlay?.tactical.group.visible ?? false,
+        replayUntil: this.replay?.end ?? null, visible: this.overlay?.tactical.group.visible ?? false,
         highlighted: this.overlay?.tactical.rings.count ?? 0 },
       calibrationCheck: this.calibrationCheck?.verdict ?? null,
       teamCheck: this.teamCheck?.verdict ?? null,

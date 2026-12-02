@@ -61,23 +61,73 @@ export async function testTacticalWorkspace(browser, url, record) {
 
     phase = 'rejeu et export';
     await page.selectOption('#speed', '2');
+    // Le contrôle porte sur la vitesse et la borne du rejeu d'un intervalle déjà chargé.
+    await page.waitForFunction(({ start, end }) => {
+      const ranges = window.__matchVisualizer.video.buffered;
+      for (let index = 0; index < ranges.length; index += 1) {
+        if (ranges.start(index) <= start && ranges.end(index) >= end) return true;
+      }
+      return false;
+    }, moment);
+    await page.evaluate(({ start, end }) => {
+      const app = window.__matchVisualizer;
+      const { video } = app;
+      const trace = [];
+      const observe = ({ type }) => {
+        trace.push([type, video.currentTime, app.replay?.end ?? null, video.readyState, video.error?.code]);
+        if (trace.length > 32) trace.shift();
+      };
+      for (const type of ['seeking', 'seeked', 'play', 'playing', 'pause', 'waiting', 'ended', 'error']) {
+        video.addEventListener(type, observe);
+      }
+      window.__tacticalReplayTrace = trace;
+      const onFrame = (_now, frame) => {
+        if (!video.paused && video.playbackRate === 2 && frame.mediaTime > start + 0.15 && frame.mediaTime <= end) {
+          window.__tacticalReplayFrame = frame.mediaTime;
+        } else {
+          video.requestVideoFrameCallback(onFrame);
+        }
+      };
+      video.requestVideoFrameCallback(onFrame);
+    }, moment);
     await page.click('#tactical-replay');
-    await page.waitForFunction((start) => {
-      const { video } = window.__matchVisualizer;
-      return !video.paused && video.currentTime > start + 0.15 && video.playbackRate === 2;
-    }, moment.start);
     await page.waitForFunction((end) => {
       const app = window.__matchVisualizer;
-      return app.video.paused && app.replayUntil === null && Math.abs(app.video.currentTime - end) < 0.1;
+      return app.video.paused && app.replay === null && Math.abs(app.video.currentTime - end) < 0.1;
     }, moment.end);
+    const replayFrame = await page.evaluate(() => window.__tacticalReplayFrame);
+    assert.ok(replayFrame > moment.start + 0.15 && replayFrame <= moment.end, `Aucune image du rejeu à 2× : ${replayFrame}`);
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#tactical-export')]);
     const report = JSON.parse(await readFile(await download.path(), 'utf8'));
     assert.equal(report.format, 'football-tactical-events');
     assert.ok(report.events.some(({ id }) => id === moment.id));
+
+    // Arrête volontairement le temps vidéo pendant le rejeu pour exercer la reprise d'un lecteur bloqué.
+    await page.evaluate((start) => {
+      const app = window.__matchVisualizer;
+      const { video } = app;
+      const revision = app.videoLoadRevision;
+      const onFrame = (_now, frame) => {
+        if (!video.paused && frame.mediaTime > start + 0.4) {
+          video.pause();
+          window.__tacticalReplayStall = { time: frame.mediaTime, revision };
+        } else {
+          video.requestVideoFrameCallback(onFrame);
+        }
+      };
+      video.requestVideoFrameCallback(onFrame);
+    }, moment.start);
+    await page.click('#tactical-replay');
+    await page.waitForFunction(({ id, end }) => {
+      const app = window.__matchVisualizer;
+      const stalled = window.__tacticalReplayStall;
+      return stalled && app.videoLoadRevision === stalled.revision + 1 && app.video.paused && app.replay === null
+        && app.activeTactic?.id === id && app.video.playbackRate === 2 && Math.abs(app.video.currentTime - end) < 0.1;
+    }, moment);
     const outside = moment.start > 0.5 ? 0 : moment.end + 0.25;
     await page.evaluate((time) => { window.__matchVisualizer.video.currentTime = time; }, outside);
     await page.waitForFunction(() => !window.__matchVisualizer.video.seeking && !window.__matchVisualizer.snapshot().tactics.visible);
-    record('Analyse tactique : rejeu à 2×, arrêt borné et export JSON', 'ok', `${moment.start}–${moment.end} s`);
+    record('Analyse tactique : rejeu à 2×, déblocage, arrêt borné et export JSON', 'ok', `${moment.start}–${moment.end} s`);
 
     phase = 'changement de match et perte du GPU';
     await page.locator('#demo-gallery [data-demo-id="soccertrack-m2"]').click();
@@ -126,7 +176,17 @@ export async function testTacticalWorkspace(browser, url, record) {
     assert.deepEqual(errors, []);
     record('Analyse tactique : un rapport corrompu ne bloque ni la vidéo ni le suivi', 'ok');
   } catch (error) {
-    record(`Analyse tactique : ${phase}`, 'échec', error.stack ?? error.message);
+    const trace = phase === 'rejeu et export'
+      ? await page.evaluate(() => {
+        const app = window.__matchVisualizer;
+        const { video } = app;
+        const buffered = Array.from({ length: video.buffered.length }, (_, index) => [video.buffered.start(index), video.buffered.end(index)]);
+        return { trace: window.__tacticalReplayTrace, time: video.currentTime, paused: video.paused,
+          until: app.replay?.end ?? null, frame: window.__tacticalReplayFrame, buffered, recovery: Boolean(app.videoRecovery),
+          status: document.querySelector('#job-status')?.textContent };
+      }).catch(() => null)
+      : null;
+    record(`Analyse tactique : ${phase}`, 'échec', `${error.stack ?? error.message}${trace ? `\n${JSON.stringify(trace)}` : ''}`);
   } finally {
     await context.close();
   }
