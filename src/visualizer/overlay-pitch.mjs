@@ -392,19 +392,29 @@ export class OverlayPitch {
   /**
    * Prépare les réserves de pions avec les couleurs des équipes de l'analyse.
    * @param {{id: number, color: string|null}[]} teams
+   * @param {{reset?: boolean}} [options] vide les réserves au changement d'analyse
    * @responsable Bilel Khlif
    * @date 2026-11-17
    * @role Visualiseur de match — terrain 3D (pions)
    */
-  setTeams(teams) {
+  setTeams(teams, { reset = false } = {}) {
+    const colors = { ...NEUTRAL_COLORS };
+    for (const team of teams) colors[String(team.id)] = team.color ?? NEUTRAL_COLORS.unknown;
+    const key = Object.keys(POOL_SIZES).map((group) => colors[group]).join('/');
+    if (!reset && key === this.kitColors) return;
+    this.kitColors = key;
     for (const pool of this.pools.values()) {
       pool.meshes.dispose();
       pool.group.removeFromParent();
     }
     this.pools.clear();
-    const colors = { ...NEUTRAL_COLORS };
-    for (const team of teams) {
-      colors[String(team.id)] = team.color ?? NEUTRAL_COLORS.unknown;
+    // Le même numéro de suivi peut appartenir à un autre maillot dans le match suivant.
+    for (const cache of [this.factory.labelMaterials, this.factory.shirtNumberMaterials]) {
+      for (const material of cache.values()) {
+        material.map?.dispose();
+        material.dispose();
+      }
+      cache.clear();
     }
     for (const [key, size] of Object.entries(POOL_SIZES)) {
       const css = colors[key] ?? NEUTRAL_COLORS.unknown;

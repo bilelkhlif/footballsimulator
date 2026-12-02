@@ -37,10 +37,10 @@ export async function testRealDemo(browser, urls, record) {
         JSON.stringify({ analysis: initial.analysis, mode: initial.mode, webgpu: initial.webgpu,
           credit: initial.credit, links: initial.links, gallery: initial.gallery }));
       // Contrôle visuel des équipes : verdict et indicateur sur chaque carte réelle, sans saisie manuelle des taux.
-      const teamCards = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#demo-gallery .vz-match')].map((card) => [
-        card.dataset.demoId, {
-          verdict: card.querySelector('.vz-match__verdict[data-kind="teams"]')?.dataset.verdict ?? null,
-          tone: card.querySelector('.vz-metric[data-metric="teams"]')?.dataset.tone ?? null }])));
+      const teamCards = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#demo-gallery .vz-match')].map((card) => {
+        const badge = card.querySelector('.vz-match__verdict[data-kind="teams"]');
+        return [card.dataset.demoId, { verdict: badge?.dataset.verdict ?? null, tone: badge?.dataset.tone ?? null }];
+      })));
       record(`Vidéo réelle (${scope}) : verdicts et indicateurs des équipes dans la galerie`,
         teamCards['samsunspor-trabzonspor-2025']?.tone === 'good' && teamCards['samsunspor-rizespor-2024']?.tone === 'good'
           && teamCards['samsunspor-altinordu-2023']?.verdict === 'wrong' && teamCards['samsunspor-altinordu-2023']?.tone === 'bad'
@@ -132,7 +132,7 @@ export async function testRealDemo(browser, urls, record) {
 }
 
 /**
- * Vérifie la seule démo publiée, y compris quand la page reçoit un lien historique.
+ * Vérifie les démos publiées, y compris quand la page reçoit un lien historique.
  * @param {import('playwright-core').Browser} browser
  * @param {string} url
  * @param {Function} record
@@ -145,14 +145,17 @@ export async function testPublicReferenceGallery(browser, url, record, { package
   const id = 'soccertrack-m7';
   const name = `Galerie publique (${new URL(url).pathname}) : SoccerTrack réel, crédits et suivi sans Python`;
   const context = await browser.newContext();
+  let phase = name;
   try {
     await context.route('http://127.0.0.1:8765/**', (route) => route.abort('connectionrefused'));
     const page = await context.newPage();
+    const { matches } = await (await context.request.get(`${url}demo/index.json`)).json();
+    const expectedIds = matches.map(({ id }) => id);
     const media = [];
     const errors = [];
     page.on('request', (request) => {
       const file = new URL(request.url()).pathname;
-      if (file.includes('/demo/matches/')) media.push(file);
+      if (file.includes('/demo/matches/') && /\.(?:mp4|webm|json)$/i.test(file)) media.push(file);
     });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(`${url}visualizer.html`);
@@ -194,15 +197,47 @@ export async function testPublicReferenceGallery(browser, url, record, { package
       && document.getElementById('match-video').readyState >= 2, id);
     const onlyReference = media.length > 0 && media.every((file) => file.includes(`/demo/matches/${id}/`));
     const retiredStatus = packaged ? (await context.request.get(`${url}demo/matches/match-synthetique/video.mp4`)).status() : null;
-    const ok = state.mode === 'demo' && state.calibrationCheck === 'approximate' && state.cards.length === 1
+    const ok = state.mode === 'demo' && state.calibrationCheck === 'approximate'
+      && state.cards.map(({ id }) => id).join() === expectedIds.join()
       && state.cards[0].id === id && state.cards[0].pressed
       && state.credit?.includes('Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii')
       && state.links.includes('https://creativecommons.org/licenses/by/4.0/')
       && state.links.includes('https://drive.google.com/file/d/1ytY7us9G0b04NbEszBex1Bxb9gmt0_2K/view')
       && estimatesDisabled && onlyReference && errors.length === 0 && (!packaged || retiredStatus === 404);
     record(name, ok ? 'ok' : 'échec', JSON.stringify({ ...state, estimatesDisabled, onlyReference, retiredStatus, seeks, errors }));
+    for (const { id: candidate, duration } of matches.slice(1)) {
+      phase = `Galerie publique (${new URL(url).pathname}) : lecture et recherches (${candidate})`;
+      await page.locator(`#demo-gallery [data-demo-id="${candidate}"]`).click();
+      await page.waitForFunction((id) => {
+        const app = window.__matchVisualizer;
+        const state = app.snapshot();
+        return app.currentAnalysis === id && app.video.readyState >= 2 && app.video.paused
+          && state.webgpu && state.window && document.getElementById('demo-feedback').hidden;
+      }, candidate, { timeout: 30000 });
+      await page.selectOption('#speed', '2');
+      await page.click('#play');
+      await page.waitForFunction(() => window.__matchVisualizer.video.currentTime > 0.6
+        && window.__matchVisualizer.video.playbackRate === 2 && window.__matchVisualizer.snapshot().overlay?.placed > 0);
+      await page.evaluate(() => window.__matchVisualizer.video.pause());
+      const positions = [];
+      for (const time of [0.8, duration / 2, duration - 0.8]) {
+        await page.evaluate((target) => { window.__matchVisualizer.video.currentTime = target; }, time);
+        await page.waitForFunction((target) => {
+          const { mediaTime, sampleTime, overlay } = window.__matchVisualizer.snapshot();
+          return !window.__matchVisualizer.video.seeking && Math.abs(mediaTime - target) < 0.13
+            && Math.abs(mediaTime - sampleTime) < 0.08 && overlay?.placed > 0;
+        }, time, { timeout: 20000 });
+        positions.push(await page.evaluate(() => {
+          const { mediaTime, sampleTime, overlay } = window.__matchVisualizer.snapshot();
+          return { mediaTime, sampleTime, placed: overlay.placed };
+        }));
+      }
+      const estimatesDisabled = await page.locator('#toggle-arrows').isDisabled();
+      record(phase, estimatesDisabled && !errors.length ? 'ok' : 'échec',
+        JSON.stringify({ positions, estimatesDisabled, errors }));
+    }
   } catch (error) {
-    record(name, 'échec', error.message.split('\n')[0]);
+    record(phase, 'échec', error.message.split('\n')[0]);
   } finally {
     await context.close();
   }

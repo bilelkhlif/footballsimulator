@@ -23,7 +23,7 @@ d'ici : ce README → le [guide du code](docs/guide-du-code.md) → le module ; 
 | 3. Où est WebGPU ? | moteur **sans repli WebGL**, scène, boucle de rendu | [`src/renderer/webgpu.mjs`](src/renderer/webgpu.mjs) · [dossier `renderer/`](src/renderer/README.md) |
 | 4. Où est WebXR ? | session `immersive-ar`, hit test, ancre, saisie en AR | [`src/ar/xr-session.mjs`](src/ar/xr-session.mjs) · [`src/ar/ar-surface.mjs`](src/ar/ar-surface.mjs) · [dossier `ar/`](src/ar/README.md) |
 | 5. Où sont les formations et les flèches ? | formations (patron Strategy), règles des flèches, commandes annulables (patron Command), flèches 3D | [`formations.mjs`](src/tactics/formations.mjs) · [`arrow-rules.mjs`](src/tactics/arrow-rules.mjs) · [`commands.mjs`](src/tactics/commands.mjs) · [`tactical-arrows.mjs`](src/renderer/tactical-arrows.mjs) |
-| 6. Où est le visualiseur IA ? | Vidéo et terrain 3D WebGPU synchronisés, avec analyse Python locale en option | [Code du visualiseur](src/visualizer/README.md) · [Serveur local](analysis/README.md) · [Extrait SoccerTrack](docs/visualiseur/visualiseur-reference-soccertrack.md) · [Visualiseur publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) |
+| 6. Où est le visualiseur IA ? | Vidéo et terrain 3D WebGPU synchronisés, avec analyse Python locale en option | [Code du visualiseur](src/visualizer/README.md) · [Serveur local](analysis/README.md) · [Galerie et critères de publication](docs/visualiseur/visualiseur-galerie.md) · [Visualiseur publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) |
 | 7. Quels modèles, et pourquoi ? | Roboflow Sports (joueurs, ballon, 32 points du terrain), ByteTrack, SigLIP pour les équipes, homographie OpenCV ; choisis pour leur licence et leur taille (GPU de 4 Go) | [modèles verrouillés](analysis/models.lock.json) · [recherche et comparaison](docs/visualiseur/opensource-research.md) · [limites mesurées](docs/visualiseur/visualiseur-demos-reelles.md) |
 | 8. Où sont les tests ? | tests unitaires, vérifications dans Chrome (AR émulée), tests Python | [Tests](tests/README.md) · [`analysis/tests/`](analysis/tests/) |
 | 9. Quelles exigences sont satisfaites ? | 54 exigences tracées, avec leur preuve | [Conformité au cahier des charges](docs/conformite-cahier-des-charges.md) |
@@ -55,12 +55,11 @@ le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 | Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
 | Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
 
-**Version de soutenance.** Le tableau de coaching et l’AR utilisent WebGPU. Le paquet Pages du
-visualiseur propose un extrait réel de 29,04 s du match M7 de SoccerTrack v2. Le jeu synthétique sert
-aux tests seulement et l’analyse de vidéos reste disponible par le serveur local. Le dossier de
-l’extrait précise la méthode de validation et les limites des positions estimées. Les PR de
-recherche #43–#45 et les six clips historiques conservent leur documentation.
-[Source, droits et protocole de validation](docs/visualiseur/visualiseur-reference-soccertrack.md)
+**Version de soutenance.** Le tableau de coaching et l’AR utilisent WebGPU. La galerie du visualiseur
+ouvre par défaut l’extrait réel de 29,04 s du match M7 de SoccerTrack v2. Chaque extrait du catalogue
+public passe une revue des droits et de la qualité. Le jeu synthétique et les six clips historiques
+servent aux tests et à la traçabilité. L’analyse de vidéos reste disponible par le serveur local.
+[Galerie, sources et critères](docs/visualiseur/visualiseur-galerie.md)
 
 **Équipe.** Iyed Rachdi, Bilel Khlif, Ghassen Dalleji ; encadrant : Dr. Ing. Mohamed-Bécha Kaâniche. Le code
 a été réalisé avec des assistants d'IA (Claude Code, Codex) sur les consignes de Bilel Khlif, qui a relu,
@@ -83,7 +82,7 @@ testé des versions antérieures sur téléphone et assuré leur intégration. [
 - **Espaces de coaching.** Rail sombre compact et sept espaces fonctionnels : Accueil, Équipes et formations, Outils tactiques, Animation et séquences, Réalité augmentée, Plus d'outils, Réglages et aide. Une seule scène, un seul tableau et un seul historique sont conservés entre les espaces. Navigation basse en portrait, panneaux défilants et contrôles de vue persistants. L'[inventaire, l'architecture, les correspondances et les captures avant / après](docs/architecture/espaces-coaching.md) détaillent cette évolution.
 - **Validation.** Les vérifications automatisées, les mesures historiques et le protocole natif sont distingués dans le [dossier d'évaluation](docs/dossier-evaluation.md). Le TECNO POVA 6 Pro 5G a exécuté l’AR WebGPU le 14 novembre 2026 sur une version antérieure. Les mesures natives de la version de soutenance restent à faire sur téléphone ([liste courte](docs/validation/recette.md#6-liste-courte-pour-le-tecno-pova-6-pro-5g)).
 
-- **Analyse de match intégrée.** L'espace Analyse de match ouvre le visualiseur bêta sans perdre la tactique en cours. La démo lit l’extrait SoccerTrack et son suivi sur un hébergement statique. L’analyse des vidéos de l’utilisateur se fait sur son PC. [Serveur local](analysis/README.md) · [Extrait SoccerTrack M7](docs/visualiseur/visualiseur-reference-soccertrack.md) · [Évaluation historique des six clips](docs/visualiseur/visualiseur-demos-reelles.md)
+- **Analyse de match intégrée.** L’espace Analyse de match ouvre le visualiseur bêta en gardant la tactique en cours. La galerie lit les extraits et le suivi stockés sur un hébergement statique. L’analyse des vidéos de l’utilisateur se fait sur son PC. [Serveur local](analysis/README.md) · [Galerie publique](docs/visualiseur/visualiseur-galerie.md) · [Évaluation historique des six clips](docs/visualiseur/visualiseur-demos-reelles.md)
 
 ## Aperçu
 
@@ -320,19 +319,25 @@ La sélection d’un joueur fonctionne dans les deux vues.
 
 L'analyse réutilise des composants libres (Roboflow Sports, Ultralytics, ByteTrack, PySceneDetect, OpenCV). Elle tourne sur un serveur Python local ([analysis/](analysis/README.md)), avec un GPU NVIDIA de préférence. L'application AR n'en dépend pas : elle n'y ajoute qu'un lien, masqué pendant une session AR. Le visualiseur n'est pas dans la coquille hors ligne de l'application.
 
-Deux modes, une seule interface. **Explorer la démo** lit l’extrait réel SoccerTrack v2 M7 de
-29,04 s et ses résultats d’analyse pré-calculés. **Analyser ma vidéo** utilise le serveur local pour
-le téléversement, la progression, les résultats partiels, l’interruption et la reprise. Les
-annotations et les positions sont estimées à partir de la vidéo. Pour l’extrait SoccerTrack, les
-vitesses, distances, la possession et la projection du ballon restent indisponibles. L’interface
-signale les images dont la calibration est indisponible et masque leurs positions.
+**Explorer la démo** charge la vidéo et les segments de suivi du match choisi. Utilisez le sélecteur
+**Matchs** au-dessus de la vidéo, les vignettes défilantes sous les commandes ou les boutons
+précédent et suivant lorsque plusieurs extraits sont disponibles. À chaque changement, la vidéo
+démarre en pause à zéro et la sélection est effacée. Le point de vue et les réglages du terrain
+restent disponibles. Après une erreur de chargement, **Réessayer le match** relance la demande.
+Les crédits de la vidéo et la qualité de l’analyse sont consultables dans leurs panneaux.
+
+**Analyser ma vidéo** utilise le serveur local pour le téléversement, la progression, les résultats
+partiels, l’interruption et la reprise. Les annotations et les positions sont des estimations.
+Le visualiseur signale les images dont la calibration est indisponible et masque leurs positions.
+Les vitesses, distances, la possession et la projection du ballon restent indisponibles pour les
+extraits dont ces mesures ne sont pas validées.
 
 Pour essayer la démo, ouvrez le visualiseur sur GitHub Pages ou servez le paquet avec un serveur
 statique local. Pour analyser vos vidéos, installez
 le serveur local sur un PC avec GPU NVIDIA, lancez `python -m football_analysis serve`, puis
 ouvrez l’adresse affichée. [Paquet Pages](#déploiement) · [Visualiseur publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) · [Installation locale](analysis/README.md)
 
-- Démonstration, droits, mesures et reproduction de l’analyse. [Extrait SoccerTrack M7](docs/visualiseur/visualiseur-reference-soccertrack.md)
+- Galerie, droits, décisions d’admission et vérifications. [Galerie du visualiseur](docs/visualiseur/visualiseur-galerie.md) · [Méthode et mesures de SoccerTrack M7](docs/visualiseur/visualiseur-reference-soccertrack.md)
 - Export statique, analyse locale, sécurité et licences de redistribution. [Modes du visualiseur](docs/visualiseur/visualiseur-modes.md)
 - Licences, composants livrés et décisions réservées au propriétaire : [docs/academic/licences-et-distribution.md](docs/academic/licences-et-distribution.md), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - Qui a fait quoi, avec quelles preuves : [docs/academic/attribution-visualiseur.md](docs/academic/attribution-visualiseur.md)
@@ -452,16 +457,17 @@ Le protocole de validation finale, avec le tableau des résultats à remplir, es
 | « Modèles non vérifiés » ou « Poids absent » | Lancer `python -m football_analysis models --download` dans `analysis/`. Si un poids est refusé, le supprimer, puis relancer : une empreinte différente n'est jamais acceptée |
 | « PyTorch vulnérable » | Environnement ancien : recréer `.venv` avec la recette de [analysis/README.md](analysis/README.md) (PyTorch 2.14.1) |
 | Analyse sur `cpu` alors qu'un GPU NVIDIA est présent | Installer PyTorch depuis l'index `cu126`. `nvidia-smi` doit afficher « CUDA Version » 12.6 ou plus |
+| Démonstration indisponible | Rétablissez la connexion et utilisez **Réessayer le match** ou choisissez un autre extrait dans **Matchs** |
 | Terrain 3D après une réinitialisation du processeur graphique | Le visualiseur tente de relancer le terrain. Si le bouton de nouvelle tentative apparaît dans le panneau, utilisez-le. La vidéo et la sélection restent disponibles |
 | Port 8765 déjà utilisé | `python -m football_analysis serve --port 8766`, puis indiquer cette adresse dans le visualiseur |
 
 ## Déploiement
 
-Le paquet candidat se prépare localement et se sert en HTTPS sous `/footballsimulator/`. Il
-contient les pages, la démonstration SoccerTrack M7, les distributions Three.js et IWER verrouillées
-et les notices associées. Le serveur Python et les poids de modèles sont installés séparément sur le
-PC de l’utilisateur. Le [site GitHub Pages](https://bilelkhlif.github.io/footballsimulator/) sert la
-version de soutenance déjà publiée.
+Le paquet se prépare localement et se sert en HTTPS sous `/footballsimulator/`. Il contient les
+pages, les démonstrations approuvées, les distributions Three.js et IWER verrouillées et les notices
+associées. Le serveur Python et les poids de modèles s’installent séparément sur le PC de
+l’utilisateur. Le Service Worker laisse au navigateur les lectures vidéo par plages d’octets et
+garde la coquille du tableau disponible hors ligne. [Site GitHub Pages](https://bilelkhlif.github.io/footballsimulator/)
 
 ```bash
 npm ci
@@ -575,7 +581,7 @@ Résultat le 23 novembre 2026, après les retours de l'évaluation : 226 tests u
 ├── analysis/                    Serveur d'analyse du visualiseur (Python, local) : détection, suivi,
 │                                équipes, identités, calibration, analyse par segments, export ; tests
 ├── vendor/three-r187-webgpu/    Distribution Three.js r187 WebGPU (MIT, ISC pour Earcut)
-├── demo/                        Extrait SoccerTrack candidat et archives de validation
+├── demo/                        Démonstrations autorisées et archives de validation
 ├── tests/
 │   ├── serve.mjs          Serveur local (npm start), aussi utilisé par les tests
 │   ├── run-tests.mjs      Tests de bout en bout dans Chrome (npm run test:e2e)

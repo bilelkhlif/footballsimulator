@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from validation.soccertrack_calibration import FixedView, calibrate_frames
+from validation.soccertrack_calibration import M7, FixedView, calibrate_frames
 
 
 class SoccerTrackCalibrationTest(unittest.TestCase):
@@ -47,6 +47,7 @@ class SoccerTrackCalibrationTest(unittest.TestCase):
         capture.grab.return_value = True
         capture.retrieve.return_value = True, np.zeros((4, 4, 3), np.uint8)
         camera = Mock()
+        camera.profile = M7
         camera.report = {"fitLandmarks": 48, "selectedFit": {"rawPx": {"median": 0.2}, "pitchM": {"median": 0.01}},
                          "selected": {"rawPx": {"median": 5.6}, "pitchM": {"median": 0.4}}}
         camera.homography.inliers = 48

@@ -1,4 +1,4 @@
-"""Calibre l'export réel SoccerTrack M7 sans changer les observations du suivi.
+"""Calibre un export réel SoccerTrack sans changer les observations du suivi.
 
 Les paramètres de l'objectif et les repères manuels viennent de SoccerTrack v2.
 Les boîtes, rôles, équipes, identifiants et instants restent ceux de l'analyse.
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
@@ -34,6 +35,26 @@ INTRINSICS_SHA256 = "1ad3071516e4993969512f0da57f81c7ddc1a2f5293cb1a4d37bc5f82f9
 GSR_SAMPLE_SHA256 = "a0bdbb057179ddd0554478d1097e67bf8779a55f01aa8a8bf8cb77283b621244"
 
 
+@dataclass(frozen=True)
+class CameraProfile:
+    """Épinglage des données et du format d'un panorama de match.
+
+    @responsable Bilel Khlif
+    @date 2026-12-01
+    @role Visualiseur — calibration propre à chaque caméra
+    """
+
+    keypoints_sha256: str
+    intrinsics_sha256: str
+    video_sha256: str
+    image_size: tuple[int, int]
+    fps: float
+    frame_count: int
+
+
+M7 = CameraProfile(KEYPOINTS_SHA256, INTRINSICS_SHA256, VIDEO_SHA256, IMAGE_SIZE, FPS, FRAME_COUNT)
+
+
 def require_sha256(path: Path, expected: str) -> None:
     """Vérifie l'empreinte de la version et du match attendus.
 
@@ -42,7 +63,7 @@ def require_sha256(path: Path, expected: str) -> None:
     @role Visualiseur — provenance de la calibration épinglée
     """
     if _digest_file(path)[0] != expected:
-        raise ValueError(f"Empreinte différente du fichier SoccerTrack M7 attendu : {path.name}")
+        raise ValueError(f"Empreinte différente du fichier SoccerTrack attendu : {path.name}")
 
 
 def quantiles(errors: np.ndarray) -> dict:
@@ -63,15 +84,16 @@ class FixedCamera:
     @role Visualiseur — calibration hors ligne du match de référence
     """
 
-    def __init__(self, keypoints: Path, intrinsics: Path):
-        """Ajuste sur 48 repères et réserve les 17 autres à la sélection de méthode.
+    def __init__(self, keypoints: Path, intrinsics: Path, profile: CameraProfile = M7):
+        """Ajuste sur 48 repères de cette caméra et réserve les 17 autres au contrôle.
 
         @responsable Bilel Khlif
         @date 2026-12-01
         @role Visualiseur — ajustement et comparaison de calibration
         """
-        require_sha256(keypoints, KEYPOINTS_SHA256)
-        require_sha256(intrinsics, INTRINSICS_SHA256)
+        self.profile = profile
+        require_sha256(keypoints, profile.keypoints_sha256)
+        require_sha256(intrinsics, profile.intrinsics_sha256)
         with np.load(intrinsics, allow_pickle=False) as matrices:
             self.lens = matrices["K"]
             self.distortion = matrices["D"]
@@ -83,7 +105,7 @@ class FixedCamera:
         rectified = self.rectify(raw)
         held_out = np.arange(len(pitch)) % 4 == 0
         training = ~held_out
-        self.homography = estimate_homography(rectified[training], pitch[training], IMAGE_SIZE)
+        self.homography = estimate_homography(rectified[training], pitch[training], profile.image_size)
         if self.homography.image_to_pitch is None:
             raise ValueError(f"Ajustement refusé : {self.homography.reason}")
         self.inverse_homography = np.linalg.inv(self.homography.image_to_pitch)
@@ -226,19 +248,20 @@ def calibrate_frames(frames: list[dict], video: Path, camera: FixedCamera) -> di
     @date 2026-12-01
     @role Visualiseur — export du suivi 3D et refus de calibration
     """
-    require_sha256(video, VIDEO_SHA256)
+    profile = camera.profile
+    require_sha256(video, profile.video_sha256)
     capture = cv2.VideoCapture(str(video))
     image_index = -1
     fixed_view = None
     rejected = []
     try:
         shape = (int(capture.get(cv2.CAP_PROP_FRAME_WIDTH)), int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT)))
-        if shape != IMAGE_SIZE or capture.get(cv2.CAP_PROP_FPS) != FPS \
-                or int(capture.get(cv2.CAP_PROP_FRAME_COUNT)) != FRAME_COUNT:
-            raise ValueError("Taille, cadence ou nombre d'images différent de la vidéo M7.")
+        if shape != profile.image_size or capture.get(cv2.CAP_PROP_FPS) != profile.fps \
+                or int(capture.get(cv2.CAP_PROP_FRAME_COUNT)) != profile.frame_count:
+            raise ValueError("Taille, cadence ou nombre d'images différent de la vidéo épinglée.")
         for frame in frames:
             index = frame["index"]
-            if index <= image_index or index >= FRAME_COUNT or abs(frame["time"] - index / FPS) >= 0.001:
+            if index <= image_index or index >= profile.frame_count or abs(frame["time"] - index / profile.fps) >= 0.001:
                 raise ValueError(f"Indice ou horodatage incohérent : image {index}, temps {frame['time']}.")
             while image_index < index:
                 if not capture.grab():
@@ -280,7 +303,7 @@ def calibrate_frames(frames: list[dict], video: Path, camera: FixedCamera) -> di
         capture.release()
     return {"analysedFrames": len(frames), "acceptedFrames": len(frames) - len(rejected),
             "rejectedFrames": len(rejected), "rejectedSourceIndices": rejected,
-            "maxTimestampErrorMs": round(max(abs(frame["time"] - frame["index"] / FPS) for frame in frames) * 1000, 3)}
+            "maxTimestampErrorMs": round(max(abs(frame["time"] - frame["index"] / profile.fps) for frame in frames) * 1000, 3)}
 
 
 def export_calibration(source: Path, output: Path, camera: FixedCamera) -> dict:
@@ -294,8 +317,8 @@ def export_calibration(source: Path, output: Path, camera: FixedCamera) -> dict:
     if problems:
         raise ValueError(problems[0])
     manifest = _read_json(source / "manifest.json")
-    if manifest["provenance"]["analysis"]["sourceSha256"] != VIDEO_SHA256:
-        raise ValueError("L'analyse de départ n'a pas traité la vidéo M7 épinglée.")
+    if manifest["provenance"]["analysis"]["sourceSha256"] != camera.profile.video_sha256:
+        raise ValueError("L'analyse de départ n'a pas traité la vidéo épinglée.")
     if output.exists():
         raise ValueError(f"Le dossier de destination existe déjà : {output.name}")
     storage = manifest["storage"]
@@ -316,8 +339,8 @@ def export_calibration(source: Path, output: Path, camera: FixedCamera) -> dict:
         *(note for note in manifest["limitations"] if not note.startswith((
             "Stabilisation :", "Calibration automatique ", "Le ballon est placé ")) and "déplacements mesurés dépassent" not in note),
     ]
-    manifest["provenance"]["calibration"] = {"source": SOURCE, "keypointsSha256": KEYPOINTS_SHA256,
-                                            "intrinsicsSha256": INTRINSICS_SHA256, **camera.report, **report}
+    manifest["provenance"]["calibration"] = {"source": SOURCE, "keypointsSha256": camera.profile.keypoints_sha256,
+                                            "intrinsicsSha256": camera.profile.intrinsics_sha256, **camera.report, **report}
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as staging:
         bundle = Path(staging) / output.name
@@ -353,12 +376,18 @@ def main() -> None:
     parser.add_argument("output", nargs="?", type=Path, help="nouveau dossier d'export calibré")
     parser.add_argument("--keypoints", required=True, type=Path)
     parser.add_argument("--intrinsics", required=True, type=Path)
-    parser.add_argument("--gsr", type=Path, help="référence indépendante utilisée uniquement pour les mesures")
+    parser.add_argument("--profile", type=Path, help="format vidéo et SHA-256 de la caméra de l'extrait ; défaut : M7")
+    parser.add_argument("--gsr", type=Path, help="référence indépendante M7 utilisée uniquement pour les mesures")
     parser.add_argument("--evidence", type=Path, help="fichier de mesures JSON à écrire en plus de stdout")
     args = parser.parse_args()
     if (args.source is None) != (args.output is None):
         parser.error("fournissez l'export source et sa destination, ou omettez les deux pour mesurer seulement")
-    camera = FixedCamera(args.keypoints, args.intrinsics)
+    profile = M7
+    if args.profile is not None:
+        data = _read_json(args.profile)
+        data["image_size"] = tuple(data["image_size"])
+        profile = CameraProfile(**data)
+    camera = FixedCamera(args.keypoints, args.intrinsics, profile)
     report = camera.report.copy()
     if args.gsr is not None:
         report["gsr"] = gsr_report(camera, args.gsr)

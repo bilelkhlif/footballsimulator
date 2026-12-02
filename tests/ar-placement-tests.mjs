@@ -174,9 +174,12 @@ async function testArPitchRotation(browser, url, record) {
     const spot = await page.evaluate(() => window.__aim.spot([[-0.05, 0.05], [-0.08, -0.04], [0.02, 0.08]]));
     if (target && spot) {
       await page.mouse.click(target.x, target.y);
-      await page.waitForTimeout(150);
+      await page.waitForFunction((number) => {
+        const selection = window.__footballSimulator.interaction.selection;
+        return selection?.teamId === 'red' && selection.number === number;
+      }, target.number, { timeout: 8000 });
       await page.mouse.click(spot.sx, spot.sy);
-      await page.waitForTimeout(500);
+      await page.waitForFunction(() => window.__footballSimulator.interaction.selection === null, null, { timeout: 8000 });
       const placedPlayer = await page.evaluate((number) => window.__footballSimulator.board.getPlayerPosition('red', number), target.number);
       const gap = Math.hypot(placedPlayer.x - spot.x, placedPlayer.z - spot.z) * 1000;
       if (gap > 1) problems.push(`joueur placé à ${gap.toFixed(2)} mm du point touché`);

@@ -266,6 +266,7 @@ export class StaticAnalysisSource {
     this.catalog = null;
     this.bundles = new Map();
     this.resolvedBundles = new Map();
+    this.tracks = new Map();
     this.chunks = new Map();
   }
 
@@ -279,6 +280,7 @@ export class StaticAnalysisSource {
    * @role Visualiseur de match — source « démonstration »
    */
   async #readJson(url, { sha256: expected = null, signal, label }) {
+    signal?.throwIfAborted();
     let response;
     try {
       response = await this.fetcher(url.href, { signal });
@@ -298,6 +300,7 @@ export class StaticAnalysisSource {
         throw new StaticDataError(`Fichier de démonstration abîmé (${label}) : empreinte différente du manifeste.`);
       }
     }
+    signal?.throwIfAborted();
     try {
       return JSON.parse(new TextDecoder().decode(buffer));
     } catch {
@@ -344,34 +347,52 @@ export class StaticAnalysisSource {
   }
 
   /**
+   * Partage un téléchargement valable, sans réutiliser ni effacer la requête d'une autre sélection.
+   * @param {Map} cache
+   * @param {string} key
+   * @param {AbortSignal|undefined} signal
+   * @param {() => Promise<unknown>} load
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — cache des réponses statiques
+   */
+  #cached(cache, key, signal, load) {
+    signal?.throwIfAborted();
+    let entry = cache.get(key);
+    cache.delete(key);
+    if (!entry || entry.signal?.aborted || (entry.signal && entry.signal !== signal)) {
+      entry = { signal, promise: Promise.resolve().then(load) };
+      entry.promise.then(() => { entry.signal = null; }, () => {
+        if (cache.get(key) === entry) cache.delete(key);
+      });
+    }
+    cache.set(key, entry);
+    return entry.promise;
+  }
+
+  /**
    * Manifeste contrôlé d'un export, et adresse de son dossier.
    * @param {string} id
-   * @returns {Promise<{manifest: object, base: URL, tracks: Promise<Map<number, object>>|null}>}
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<{manifest: object, base: URL}>}
    * @responsable Bilel Khlif
    * @date 2026-11-24
    * @role Visualiseur de match — source « démonstration »
    */
-  async #bundle(id) {
-    if (!this.bundles.has(id)) {
-      const pending = this.#entries().then(async (entries) => {
-        const entry = entries.find((candidate) => candidate.id === id);
-        if (!entry) {
-          throw new StaticDataError(`Démonstration inconnue : ${id}`);
-        }
-        const base = this.#inside(new URL('./', this.catalogUrl), entry.path);
-        const manifest = await this.#readJson(new URL('manifest.json', base), { label: 'manifeste' });
-        const problems = manifestProblems(manifest);
-        if (problems.length) {
-          throw new StaticDataError(`Export de démonstration invalide : ${problems[0]}`);
-        }
-        const bundle = { manifest, base, entry, tracks: null };
-        this.resolvedBundles.set(id, bundle);
-        return bundle;
-      });
-      this.bundles.set(id, pending);
-      pending.catch(() => this.bundles.delete(id));
-    }
-    return this.bundles.get(id);
+  async #bundle(id, signal) {
+    const bundle = await this.#cached(this.bundles, id, signal, async () => {
+      const entries = await this.#entries();
+      const entry = entries.find((candidate) => candidate.id === id);
+      if (!entry) throw new StaticDataError(`Démonstration inconnue : ${id}`);
+      const base = this.#inside(new URL('./', this.catalogUrl), entry.path);
+      const manifest = await this.#readJson(new URL('manifest.json', base), { signal, label: 'manifeste' });
+      const problems = manifestProblems(manifest);
+      if (problems.length) throw new StaticDataError(`Export de démonstration invalide : ${problems[0]}`);
+      return { manifest, base };
+    });
+    signal?.throwIfAborted();
+    this.resolvedBundles.set(id, bundle);
+    return bundle;
   }
 
   /**
@@ -416,13 +437,14 @@ export class StaticAnalysisSource {
   /**
    * Manifeste au format attendu par PagedTrackingStore (celui de l'API locale), plus la provenance.
    * @param {string} id
+   * @param {{signal?: AbortSignal}} [options]
    * @returns {Promise<object>}
    * @responsable Bilel Khlif
    * @date 2026-11-24
    * @role Visualiseur de match — source « démonstration »
    */
-  async getTrackingManifest(id) {
-    const { manifest } = await this.#bundle(id);
+  async getTrackingManifest(id, { signal } = {}) {
+    const { manifest } = await this.#bundle(id, signal);
     const { storage } = manifest;
     return {
       // Les images suivent le contrat football-tracking ; le format de l'export reste consultable.
@@ -446,26 +468,22 @@ export class StaticAnalysisSource {
   /**
    * Résumés des trajectoires, lus et vérifiés une fois par démonstration.
    * @param {string} id
+   * @param {object} bundle
    * @param {AbortSignal} [signal]
    * @returns {Promise<Map<number, object>>}
    * @responsable Bilel Khlif
    * @date 2026-11-24
    * @role Visualiseur de match — source « démonstration »
    */
-  async #tracks(id, signal) {
-    const bundle = await this.#bundle(id);
-    if (!bundle.tracks) {
+  async #tracks(id, bundle, signal) {
+    return this.#cached(this.tracks, id, signal, async () => {
       const { file, sha256: digest, count } = bundle.manifest.storage.tracks;
-      bundle.tracks = this.#readJson(this.#inside(bundle.base, file), { sha256: digest, signal, label: 'trajectoires' })
-        .then((data) => {
-          if (data?.format !== TRACKS_FORMAT || !Array.isArray(data.tracks) || data.tracks.length !== count) {
-            throw new StaticDataError('Trajectoires de démonstration invalides.');
-          }
-          return new Map(data.tracks.map((track) => [track.id, track]));
-        });
-      bundle.tracks.catch(() => { bundle.tracks = null; });
-    }
-    return bundle.tracks;
+      const data = await this.#readJson(this.#inside(bundle.base, file), { sha256: digest, signal, label: 'trajectoires' });
+      if (data?.format !== TRACKS_FORMAT || !Array.isArray(data.tracks) || data.tracks.length !== count) {
+        throw new StaticDataError('Trajectoires de démonstration invalides.');
+      }
+      return new Map(data.tracks.map((track) => [track.id, track]));
+    });
   }
 
   /**
@@ -481,21 +499,14 @@ export class StaticAnalysisSource {
    */
   async #chunk(id, bundle, entry, signal) {
     const key = `${id}/${entry.seq}`;
-    let pending = this.chunks.get(key);
-    if (pending) {
-      this.chunks.delete(key);
-    } else {
-      pending = this.#readJson(this.#inside(bundle.base, entry.file), { sha256: entry.sha256, signal, label: `segment ${entry.seq}` })
-        .then((chunk) => {
-          const problems = chunkProblems(chunk, entry);
-          if (problems.length) {
-            throw new StaticDataError(`Segment de démonstration invalide : ${problems[0]}`);
-          }
-          return chunk.frames;
-        });
-      pending.catch(() => this.chunks.delete(key));
-    }
-    this.chunks.set(key, pending);
+    const pending = this.#cached(this.chunks, key, signal, async () => {
+      const chunk = await this.#readJson(this.#inside(bundle.base, entry.file), {
+        sha256: entry.sha256, signal, label: `segment ${entry.seq}`,
+      });
+      const problems = chunkProblems(chunk, entry);
+      if (problems.length) throw new StaticDataError(`Segment de démonstration invalide : ${problems[0]}`);
+      return chunk.frames;
+    });
     while (this.chunks.size > this.cacheSize) {
       this.chunks.delete(this.chunks.keys().next().value);
     }
@@ -523,7 +534,7 @@ export class StaticAnalysisSource {
     }
     const start = Math.max(0, from);
     const end = Math.max(0, to);
-    const bundle = await this.#bundle(id);
+    const bundle = await this.#bundle(id, signal);
     const { chunks } = bundle.manifest.storage;
     const inside = chunks.filter((entry) => entry.end >= start && entry.start <= end);
     const wanted = new Set(inside);
@@ -536,7 +547,7 @@ export class StaticAnalysisSource {
     }
     wanted.delete(undefined);
     const ordered = chunks.filter((entry) => wanted.has(entry));
-    const [tracks, ...loaded] = await Promise.all([this.#tracks(id, signal),
+    const [tracks, ...loaded] = await Promise.all([this.#tracks(id, bundle, signal),
       ...ordered.map((entry) => this.#chunk(id, bundle, entry, signal))]);
     const frames = [];
     let predecessor = null;

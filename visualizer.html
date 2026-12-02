@@ -44,10 +44,6 @@
       <button id="mode-local" class="vz-mode" type="button" aria-pressed="false">Analyser ma vidéo</button>
     </div>
     <p id="connection-state" class="vz-state" role="status" aria-live="polite"></p>
-    <!-- Mode démonstration : exports statiques lus dans demo/, sans serveur ni GPU -->
-    <div id="demo-controls" class="vz-group" hidden>
-      <select id="demo-select" class="vz-select" aria-label="Match de démonstration"></select>
-    </div>
     <!-- Mode analyse locale : serveur Python sur la boucle locale de cet ordinateur -->
     <div id="local-controls" class="vz-group" hidden>
       <form id="server-form" class="vz-server" hidden>
@@ -73,6 +69,20 @@
 
   <main class="vz-main">
     <section class="vz-player" aria-label="Vidéo du match">
+      <div id="demo-controls" class="vz-match-nav" hidden>
+        <label for="demo-select">Matchs</label>
+        <select id="demo-select" class="vz-select"></select>
+        <button id="demo-prev" class="vz-icon" type="button" aria-label="Match précédent" aria-controls="demo-gallery" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+        <button id="demo-next" class="vz-icon" type="button" aria-label="Match suivant" aria-controls="demo-gallery" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div id="demo-feedback" class="vz-match-feedback" hidden>
+        <p id="demo-feedback-text" role="status"></p>
+        <button id="demo-retry" class="vz-button" type="button" hidden>Réessayer le match</button>
+      </div>
       <!-- La vidéo et ses commandes restent groupées sur tous les écrans. -->
       <div id="match-layout" class="vz-match-layout">
         <div class="vz-video-column">
@@ -98,6 +108,9 @@
             <button id="pitch-restore" class="vz-chip" type="button" aria-controls="pitch-panel" hidden>Rouvrir le terrain 3D</button>
             <span id="team-legend" class="vz-legend"></span>
           </div>
+          <section id="demo-gallery-section" class="vz-gallery" aria-label="Choisir un match" hidden>
+            <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
+          </section>
         </div>
         <div id="pitch-dock" class="vz-pitch-dock" aria-hidden="true"></div>
         <div id="pitch-panel" class="vz-panel" role="group" aria-label="Terrain 3D">
@@ -122,19 +135,15 @@
           <div id="pitch-view" class="vz-panel-view"></div>
           <div id="pitch-panel-resize" class="vz-resize" title="Redimensionner" aria-hidden="true"></div>
         </div>
-        <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
+        <details id="provenance-panel" class="vz-card vz-provenance" hidden>
+          <summary>Source et licence de la vidéo</summary>
+          <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
+        </details>
       </div>
     </section>
 
     <!-- Panneaux : joueur sélectionné, image affichée, qualité de l'analyse et limites -->
     <aside class="vz-side">
-    <!-- Galerie : matchs de démonstration du catalogue (vignette, catégorie, crédit, qualité mesurée) -->
-    <section id="demo-gallery-section" class="vz-gallery" aria-labelledby="demo-gallery-title" hidden>
-      <div class="vz-gallery__head">
-        <h2 id="demo-gallery-title">Matchs de démonstration</h2>
-      </div>
-      <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
-    </section>
       <section class="vz-card">
         <h2>Joueur sélectionné</h2>
         <p id="selection-empty" class="vz-muted">Cliquez sur un joueur, sur la vidéo ou sur le terrain 3D.</p>

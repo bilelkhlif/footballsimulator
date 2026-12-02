@@ -104,6 +104,8 @@ Aucun modèle 3D, aucune texture et aucune police n'est importé d'une source ex
 
     * **Modifications :** sélection des 726 premières images du clip à sa résolution originale, retrait de l’audio et remise à zéro des horodatages. L’affiche, la vignette et les captures d’évaluation montrent des images de cet extrait.
 
+*   **Asset :** extrait M2 (`117093`) de SoccerTrack v2, affiche, vignette, captures et échantillons de référence. Les mêmes auteurs et la même licence CC BY 4.0 s’appliquent. L’extrait sans audio couvre les images 100 à 849 du clip MOT. [Source, modifications et empreintes](demo/matches/soccertrack-m2/SOURCE.md)
+
 **Vérification du 29 novembre 2026 (historique Git des PR #32 à #41) :** aucun fichier d'asset ajouté. Les footballeurs 3D (PR #36), les coupes et teints (PR #38), les zones et les calques du terrain (PR #40) sont dessinés par le code : géométries three.js et vignettes SVG écrites dans `src/ui/player-customization-panel.mjs`, sans modèle ni texture importés. Les situations de jeu (`src/scenarios/*.json`) sont des données ajoutées par les PR #33 (Iyed Rachdi) et #40 (Ghassen Dalleji), sans source externe citée.
 
 ---
@@ -543,6 +545,14 @@ Après la revue de Bilel Khlif sur la PR #47, Codex a corrigé les textes du cat
 commandes du terrain et ajouté la récupération WebGPU du visualiseur. Les tests distinguent le
 redémarrage du processus GPU dans Chrome, les refus d’initialisation provoqués et les captures
 automatisées selon la taille de l’écran. Cette révision conserve la vidéo et les données de suivi.
+
+**Galerie et changement de match.** Bilel Khlif a demandé une galerie intégrée et fixé les conditions
+d’admission des nouveaux extraits. Codex a réalisé le sélecteur, la navigation responsive, l’annulation
+des anciens chargements, le réessai du match et le contrôle du lot publié par Pages. Codex a également
+préparé les essais sur ordinateur, la calibration propre à M2 et les règles de maillots étudiées sur
+ses images de mise au point. Les annotations MOT et GSR fournies par SoccerTrack servent à évaluer
+les sorties du pipeline. Les positions et les identifiants affichés proviennent du suivi calculé.
+[Galerie, protocole et décisions d’admission](docs/visualiseur/visualiseur-galerie.md)
 
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 

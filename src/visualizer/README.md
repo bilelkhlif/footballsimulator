@@ -1,12 +1,19 @@
 # Visualiseur de match (extension IA)
 
-Extension du tableau AR. Le visualiseur lit l’extrait de 29,04 s du match M7 de SoccerTrack v2
-et ses résultats d’analyse, ou une vidéo analysée sur le serveur Python local. Le jeu synthétique sert
-aux tests. [Extrait SoccerTrack, droits et validation](../../docs/visualiseur/visualiseur-reference-soccertrack.md)
+Extension du tableau AR. Le visualiseur lit les extraits publiés dans le catalogue ou une vidéo
+analysée sur le serveur Python local. Le match M7 de SoccerTrack v2 est la démonstration de référence.
+Le jeu synthétique sert aux tests. [Galerie, droits et validation](../../docs/visualiseur/visualiseur-galerie.md)
 
 **Commencer par** [`visualizer-main.mjs`](visualizer-main.mjs).
 
 **Comment les modules s'articulent.** `visualizer.html` charge `visualizer-main.mjs`, qui choisit une source (`static-source.mjs` pour `demo/`, `local-source.mjs` et `api-client.mjs` pour le serveur local), lit le suivi (`tracking-store.mjs`, `paged-tracking-store.mjs`) et l'affiche sur la vidéo (`video-annotations.mjs`) et dans le terrain 3D (`overlay-pitch.mjs`).
+
+Le sélecteur **Matchs** et les vignettes utilisent le catalogue. Un changement annule les requêtes en
+cours et prépare le manifeste et le premier segment du nouvel extrait avant d’y attacher la vidéo.
+La lecture commence à zéro en pause, avec la sélection précédente effacée et le point de vue du
+terrain conservé. Le panneau 3D reste opérationnel dans le même moteur WebGPU, qui retrouve les
+couleurs du match actif. Les autres segments arrivent à la demande. En cas d’échec, **Réessayer le
+match** et le sélecteur restent accessibles.
 
 La vidéo reste au premier plan. Le terrain 3D WebGPU est placé à côté ou en dessous selon la largeur
 d’écran et le format source. La barre du terrain donne accès à l’incrustation, à la réduction et au
@@ -31,10 +38,12 @@ maximum.
 | [`overlay-frame.mjs`](overlay-frame.mjs) | Déplacement, redimensionnement, réduction et verrouillage du panneau 3D. |
 | [`auto-placement.mjs`](auto-placement.mjs) | Placement automatique quand le panneau 3D est incrusté. |
 | [`video-annotations.mjs`](video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). |
-| [`demo-gallery.mjs`](demo-gallery.mjs) | Galerie des démonstrations, verdicts de contrôle et masquage d'une calibration rejetée. |
+| [`demo-gallery.mjs`](demo-gallery.mjs) | Vignettes défilantes, navigation circulaire, verdicts et masquage d'une calibration rejetée. |
 | [`analytics.mjs`](analytics.mjs) | Indicateurs tactiques estimés à partir des positions projetées. |
 | [`format.mjs`](format.mjs) | Mise en forme des valeurs affichées (durées, distances, vitesses). |
 
-**Tests.** unitaires `visualizer`, `visualizer-sources`, `paged-tracking`, `theme-gallery` ; navigateur : `tests/visualizer-*.mjs` ; serveur : `analysis/tests/`.
+**Tests.** Les tests unitaires couvrent les sources, les segments, le rendu et les états du catalogue.
+Les parcours Chrome vérifient la navigation et les changements de match, y compris avec des requêtes
+retardées. [Navigation dans la galerie](../../tests/visualizer-gallery-tests.mjs) · [Changement de match](../../tests/visualizer-switching-tests.mjs)
 
 Vue d'ensemble : [guide du code](../../docs/guide-du-code.md) et [architecture](../../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../../ATTRIBUTION.md).

@@ -1,4 +1,4 @@
-"""Prépare l'export brut et les visuels du match M7 à partir de l'analyse locale achevée.
+"""Prépare l'export brut et les visuels d'un match SoccerTrack analysé localement.
 
 Pour les positions 3D publiables, appliquer ensuite soccertrack_calibration.py.
 Assistance à l'implémentation : voir ATTRIBUTION.md.
@@ -24,15 +24,19 @@ def main():
     parser.add_argument("video", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--licenses", type=Path, default=Path("demo/media-licenses.json"))
+    parser.add_argument("--id", default=MATCH_ID, help="identifiant du match dans le registre des droits")
+    parser.add_argument("--poster-frame", type=int, default=624, help="indice vidéo zéro de l'affiche")
     args = parser.parse_args()
-    approval = json.loads(args.licenses.read_text(encoding="utf-8"))["matches"][MATCH_ID]
+    approval = json.loads(args.licenses.read_text(encoding="utf-8"))["matches"][args.id]
+    if args.poster_frame < 0:
+        parser.error("l'indice de l'affiche doit être positif ou nul")
     media = {key: approval[key] for key in ("author", "license", "licenseUrl", "sourceUrl", "changes")}
     capture = cv2.VideoCapture(str(args.video))
     try:
-        capture.set(cv2.CAP_PROP_POS_FRAMES, 624)
+        capture.set(cv2.CAP_PROP_POS_FRAMES, args.poster_frame)
         ok, frame = capture.read()
         if not ok:
-            raise ValueError("Impossible de lire l'image de l'affiche du match M7.")
+            raise ValueError("Impossible de lire l'image de l'affiche.")
     finally:
         capture.release()
     with tempfile.TemporaryDirectory() as temporary:
@@ -44,7 +48,7 @@ def main():
             if not cv2.imwrite(str(target), picture, [cv2.IMWRITE_JPEG_QUALITY, quality]):
                 raise ValueError(f"Échec de l'écriture : {name}")
             extra_files[name] = target
-        export_analysis(args.database, args.output, video=args.video, analysis_id=MATCH_ID,
+        export_analysis(args.database, args.output, video=args.video, analysis_id=args.id,
                         title=approval["title"], provenance={"kind": "analysis", "media": media},
                         extra_files=extra_files)
 

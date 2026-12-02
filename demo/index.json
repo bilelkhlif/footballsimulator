@@ -4,7 +4,7 @@
   "matches": [
     {
       "id": "soccertrack-m7",
-      "title": "Match universitaire au Japon — SoccerTrack v2, match M7 (128057)",
+      "title": "SoccerTrack M7 — Coup d’envoi",
       "path": "matches/soccertrack-m7/",
       "kind": "analysis",
       "duration": 29.04,
@@ -29,6 +29,37 @@
         "calibratedShare": 1.0,
         "medianTrackSeconds": 2.24,
         "uncertainIdentitySeconds": 0,
+        "implausibleSpeedShare": null,
+        "cuts": 0
+      }
+    },
+    {
+      "id": "soccertrack-m2",
+      "title": "SoccerTrack M2 — Remise en jeu et attaque",
+      "path": "matches/soccertrack-m2/",
+      "kind": "analysis",
+      "duration": 30,
+      "description": "Remise en jeu et attaque en vue panoramique. Le suivi projette les joueurs sur le terrain ; le ballon et les mesures de déplacement sont masqués.",
+      "category": "Remise en jeu et attaque",
+      "credit": "SoccerTrack v2 · CC BY 4.0",
+      "order": 1,
+      "thumbnail": "matches/soccertrack-m2/thumbnail.jpg",
+      "calibrationCheck": {
+        "verdict": "approximate",
+        "note": "375 images contrôlées. Sur 507 joueurs et gardiens appariés à SoccerTrack GSR, l’écart médian est de 1,35 m (90 % sous 2,37 m)."
+      },
+      "teamCheck": {
+        "verdict": "partial",
+        "note": "447 joueurs de champ appariés correctement classés, 9 erreurs et 4 inconnus. Maillots et rôles relus sur les couleurs de cet extrait ; les officiels ne sont pas couverts par la référence."
+      },
+      "quality": {
+        "knownTeamShare": 0.984,
+        "teamMajorityShare": 0.5,
+        "playersPerFrame": 19.39,
+        "ballShare": 0,
+        "calibratedShare": 1,
+        "medianTrackSeconds": 9.52,
+        "uncertainIdentitySeconds": 0.24,
         "implausibleSpeedShare": null,
         "cuts": 0
       }

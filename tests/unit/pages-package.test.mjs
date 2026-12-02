@@ -47,7 +47,7 @@ function importsOf(source) {
 }
 
 /**
- * Réintroduit un exemple réel au registre relu dans une copie de test isolée.
+ * Réintroduit dans un site de test un exemple aux droits relus mais à la calibration rejetée.
  * @param {string} root site temporaire
  * @responsable Bilel Khlif
  * @date 2026-12-01
@@ -93,9 +93,16 @@ test('la préparation Pages contient la coquille et tout le visualiseur, sans se
     const files = listFiles(output);
     assert.deepEqual(files.filter((file) => /\.(?:pt|pth|onnx|safetensors|sqlite3?|db|tgz|zip|tar|gz|patch)$/i.test(file)), [], 'aucun poids, base ou archive de sources');
     const catalog = JSON.parse(readFileSync(path.join(output, 'demo/index.json'), 'utf8'));
-    assert.deepEqual(catalog.matches.map(({ id, kind }) => [id, kind]), [['soccertrack-m7', 'analysis']]);
-    assert.deepEqual(files.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)),
-      ['demo/matches/soccertrack-m7/video.mp4'], 'seul l’extrait de référence est publié');
+    const register = JSON.parse(readFileSync(path.join(output, 'demo/media-licenses.json'), 'utf8'));
+    const approved = Object.entries(register.matches).filter(([, review]) => review.publication).map(([id]) => id).sort();
+    assert.equal(catalog.matches[0].id, 'soccertrack-m7');
+    assert.ok(catalog.matches.every(({ kind }) => kind === 'analysis'));
+    assert.deepEqual(catalog.matches.map(({ id }) => id).sort(), approved);
+    const expectedMedia = catalog.matches.map(({ path: bundle }) => {
+      const manifest = JSON.parse(readFileSync(path.join(output, 'demo', bundle, 'manifest.json'), 'utf8'));
+      return `demo/${bundle}${manifest.video.file}`;
+    }).sort();
+    assert.deepEqual(files.filter((file) => /\.(?:mp4|webm|mov)$/i.test(file)), expectedMedia);
     assert.throws(() => preparePages({ output }), /existe déjà/);
   } finally {
     assert.ok(output.startsWith(path.join(os.tmpdir(), 'football-pages-preview-')));
@@ -135,16 +142,33 @@ test('une fixture synthétique ou un catalogue vide bloque la préparation publi
 });
 
 test('la préparation refuse une vidéo approuvée dont les octets ont changé', () => {
-  const root = mkdtempSync(path.join(os.tmpdir(), 'football-pages-root-'));
+  const root = preparePages();
   const output = path.join(root, 'site');
   try {
-    mkdirSync(path.join(root, 'demo'));
-    writeFileSync(path.join(root, 'demo/index.json'), JSON.stringify({ matches: [] }));
-    cpSync(path.join(REPO_ROOT, 'demo/media-licenses.json'), path.join(root, 'demo/media-licenses.json'));
-    addReviewedRealFixture(root);
-    writeFileSync(path.join(root, 'demo/matches/france-allemagne-2018/video.mp4'), 'modified');
+    writeFileSync(path.join(root, 'demo/matches/soccertrack-m7/video.mp4'), 'modified');
     assert.throws(() => preparePages({ root, output }), /Octets média différents/);
     assert.equal(existsSync(output), false);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('la licence seule ne rend pas publiable une analyse rejetée', () => {
+  const root = preparePages();
+  try {
+    addReviewedRealFixture(root);
+    assert.throws(() => preparePages({ root }), /Évaluation de publication manquante ou refusée/);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+
+test('la préparation refuse un segment modifié après la validation', () => {
+  const root = preparePages();
+  try {
+    const file = path.join(root, 'demo/matches/soccertrack-m7/chunks/00000.json');
+    writeFileSync(file, readFileSync(file, 'utf8').replace('"time":0.0', '"time":0.1'));
+    assert.throws(() => preparePages({ root }), /Octets d’analyse différents du manifeste/);
   } finally {
     rmSync(root, { recursive: true });
   }
@@ -154,16 +178,21 @@ test('un clip privé non déclaré dans un export ou dans demo ne rejoint jamais
   const root = preparePages();
   let output;
   try {
-    addReviewedRealFixture(root);
+    const bundle = 'demo/matches/soccertrack-m7';
     writeFileSync(path.join(root, 'demo/private-broadcast.mp4'), 'private');
-    writeFileSync(path.join(root, 'demo/matches/france-allemagne-2018/private-broadcast.mp4'), 'private');
+    writeFileSync(path.join(root, bundle, 'private-broadcast.mp4'), 'private');
     output = preparePages({ root });
     assert.equal(listFiles(output).some((file) => file.includes('private-broadcast')), false);
-    const manifestPath = path.join(root, 'demo/matches/france-allemagne-2018/manifest.json');
+    const manifestPath = path.join(root, bundle, 'manifest.json');
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
     manifest.files['private-broadcast.mp4'] = { file: 'private-broadcast.mp4', bytes: 7,
       sha256: createHash('sha256').update('private').digest('hex') };
     writeFileSync(manifestPath, JSON.stringify(manifest));
+    assert.throws(() => preparePages({ root }), /Manifeste différent de la version évaluée/);
+    const registerPath = path.join(root, 'demo/media-licenses.json');
+    const register = JSON.parse(readFileSync(registerPath, 'utf8'));
+    register.matches['soccertrack-m7'].publication.manifestSha256 = createHash('sha256').update(readFileSync(manifestPath)).digest('hex');
+    writeFileSync(registerPath, JSON.stringify(register));
     assert.throws(() => preparePages({ root }), /Média non approuvé/);
   } finally {
     if (output) rmSync(output, { recursive: true });

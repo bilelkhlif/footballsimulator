@@ -147,6 +147,9 @@ class MatchVisualizer {
     /** Contrôle visuel des équipes du match ouvert (catalogue). */
     this.teamCheck = null;
     this.demoEntries = new Map();
+    this.demoRequest = null;
+    this.demoTarget = null;
+    this.demoFailed = false;
     this.openGeneration = 0;
     this.manifestTimer = null;
     this.lastWindowCheck = 0;
@@ -282,11 +285,17 @@ class MatchVisualizer {
 
   /**
    * Ferme l'analyse ouverte : suivi, minuteries, vidéo et bandeau de provenance.
+   * @param {{keepPoster?: boolean}} [options] garde l'affiche pendant le passage à un autre match
    * @responsable Bilel Khlif
    * @date 2026-11-24
    * @role Visualiseur de match — choix du mode
    */
-  #closeAnalysis() {
+  #closeAnalysis({ keepPoster = false } = {}) {
+    this.demoRequest?.controller.abort();
+    this.demoRequest?.store?.dispose();
+    this.demoRequest = null;
+    this.demoTarget = null;
+    this.#demoFeedback('');
     this.videoLoadRevision += 1;
     clearTimeout(this.manifestTimer);
     clearTimeout(this.jobTimer);
@@ -308,10 +317,16 @@ class MatchVisualizer {
       URL.revokeObjectURL(this.video.src);
     }
     this.video.removeAttribute('src');
-    this.video.removeAttribute('poster');
+    if (!keepPoster) this.video.removeAttribute('poster');
     this.video.dataset.analysis = '';
     this.video.load();
-    byId('stage-empty').hidden = false;
+    this.#watchPresentedVideo();
+    byId('stage-empty').hidden = this.video.hasAttribute('poster');
+    const provenance = byId('provenance-panel');
+    if (provenance) {
+      provenance.hidden = true;
+      provenance.open = false;
+    }
     byId('provenance-banner').hidden = true;
     byId('provenance-banner').textContent = '';
     byId('provenance-banner').dataset.kind = '';
@@ -364,14 +379,12 @@ class MatchVisualizer {
       renderGallery(byId('demo-gallery'), demos, {
         selectedId: chosen?.id ?? null,
         onSelect: (id) => {
-          if (id !== this.currentAnalysis || this.source !== this.demo) {
-            byId('demo-select').value = id;
-            this.openAnalysis(id);
-          }
+          if (id !== this.demoTarget && this.source === this.demo) void this.openAnalysis(id);
         },
       });
       if (!chosen) {
         this.setStatus('Aucune démonstration disponible.', 'error');
+        this.#demoFeedback('Aucune démonstration disponible.');
         return;
       }
       select.value = chosen.id;
@@ -380,6 +393,7 @@ class MatchVisualizer {
       if (generation === this.openGeneration) {
         this.setConnectionState('failed', 'Démonstration indisponible');
         this.setStatus(error.message, 'error');
+        this.#demoFeedback(error.message, true);
       }
     }
   }
@@ -708,9 +722,10 @@ class MatchVisualizer {
     if (!this.#isCurrentSource(generation, source)) {
       return;
     }
+    if (source.kind === 'demo') return this.#openDemo(id, generation);
     clearTimeout(this.manifestTimer);
     try {
-      this.setStatus(source.kind === 'demo' ? 'Chargement de la démonstration…' : 'Chargement de l\'analyse…');
+      this.setStatus('Chargement de l\'analyse…');
       const manifest = providedManifest ?? await source.getTrackingManifest(id);
       if (!this.#isCurrentSource(generation, source)) {
         return;
@@ -724,13 +739,10 @@ class MatchVisualizer {
         ? new PagedTrackingStore(manifest, (from, to, options) => source.getTrackingWindow(id, from, to, options))
         : TrackingStore.fromDocument(tracking);
       this.currentAnalysis = id;
-      this.calibrationCheck = source.kind === 'demo' ? this.demoEntries.get(id)?.calibrationCheck ?? null : null;
-      this.teamCheck = source.kind === 'demo' ? this.demoEntries.get(id)?.teamCheck ?? null : null;
       this.#renderMask();
-      markSelected(byId('demo-gallery'), source.kind === 'demo' ? id : null);
       this.selectedId = null;
       this.placer.reset();
-      this.overlay?.setTeams(this.store.teams);
+      this.overlay?.setTeams(this.store.teams, { reset: true });
       if (!keepVideo || !this.video.src) {
         this.#showVideo(source.videoUrl(id), id, { poster: source.posterUrl?.(id) ?? null });
       }
@@ -741,23 +753,106 @@ class MatchVisualizer {
           return;
         }
       }
-      byId(source.kind === 'demo' ? 'demo-select' : 'analysis-select').value = id;
+      byId('analysis-select').value = id;
       this.#renderProvenance(manifest?.provenance ?? null);
       this.#renderQuality();
       this.layout();
       this.#rememberInAddress(id);
-      this.setStatus(`${source.kind === 'demo' ? 'Démonstration ouverte' : 'Analyse ouverte'} : ${manifest?.title ?? tracking.source.name}`);
-      if (source.kind === 'local' && manifest && !manifest.complete) {
+      this.setStatus(`Analyse ouverte : ${manifest?.title ?? tracking.source.name}`);
+      if (manifest && !manifest.complete) {
         this.#refreshManifest(id, generation, source);
       }
     } catch (error) {
       if (this.#isCurrentSource(generation, source)) {
         this.setStatus(error.message, 'error');
-        if (source.kind === 'demo') {
-          this.setConnectionState('failed', 'Démonstration illisible');
-        }
       }
     }
+  }
+
+  /**
+   * Prépare le manifeste et la première fenêtre avant d'installer la vidéo et ses données ensemble.
+   * Chaque sélection démarre à zéro, en pause ; le point de vue et le panneau 3D restent où ils sont.
+   * @param {string} id
+   * @param {number} generation
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — changement de démonstration
+   */
+  async #openDemo(id, generation) {
+    const entry = this.demoEntries.get(id);
+    const source = this.demo;
+    const request = { controller: new AbortController(), store: null };
+    this.#closeAnalysis({ keepPoster: true });
+    this.demoTarget = id;
+    this.demoRequest = request;
+    byId('demo-select').value = id;
+    markSelected(byId('demo-gallery'), id);
+    this.setConnectionState('demo');
+    this.#demoFeedback(`Chargement de ${entry?.name ?? 'la démonstration'}…`);
+    try {
+      const manifest = await source.getTrackingManifest(id, { signal: request.controller.signal });
+      if (!this.#isCurrentSource(generation, source)) return;
+      request.store = new PagedTrackingStore(manifest, (from, to, options) => source.getTrackingWindow(id, from, to, options));
+      await request.store.ensureTime(0);
+      if (!this.#isCurrentSource(generation, source)) return;
+      const video = source.videoUrl(id);
+      this.#showVideo(video, id, { poster: source.posterUrl(id) });
+      this.video.playbackRate = Number(byId('speed').value);
+      this.store = request.store;
+      request.store = null;
+      this.currentAnalysis = id;
+      this.calibrationCheck = entry?.calibrationCheck ?? null;
+      this.teamCheck = entry?.teamCheck ?? null;
+      this.placer.reset();
+      this.overlay?.setTeams(this.store.teams, { reset: true });
+      this.#renderMask();
+      this.#renderProvenance(manifest.provenance);
+      this.#renderQuality();
+      this.layout();
+      this.#rememberInAddress(id);
+      this.setStatus(`Démonstration ouverte : ${manifest.title}`);
+      // Le calque n'est rouvert qu'après la première image de la nouvelle vidéo.
+    } catch (error) {
+      if (this.#isCurrentSource(generation, source)) this.#failDemo(error.message);
+    } finally {
+      request.store?.dispose();
+      if (this.demoRequest === request) this.demoRequest = null;
+    }
+  }
+
+  /**
+   * Indique l'attente ou laisse réessayer le match sélectionné sans quitter la galerie.
+   * @param {string} message
+   * @param {boolean} [failed]
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — retour de chargement et réessai
+   */
+  #demoFeedback(message, failed = false) {
+    this.demoFailed = failed;
+    for (const id of ['play', 'seek', 'frame-previous', 'frame-next']) {
+      byId(id).disabled = this.mode === 'demo' && Boolean(message);
+    }
+    const feedback = byId('demo-feedback');
+    if (!feedback) return;
+    byId('demo-feedback-text').textContent = message;
+    byId('demo-retry').hidden = !failed;
+    feedback.hidden = !message;
+  }
+
+  /**
+   * Garde le sélecteur disponible quand une ressource du match ne peut pas être chargée.
+   * @param {string} message
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — erreur de chargement
+   */
+  #failDemo(message) {
+    this.video.pause();
+    this.selectedId = null;
+    this.setStatus(message, 'error');
+    this.setConnectionState('failed', 'Démonstration indisponible');
+    this.#demoFeedback(message, true);
   }
 
   /**
@@ -769,6 +864,7 @@ class MatchVisualizer {
    */
   #renderProvenance(provenance) {
     const banner = byId('provenance-banner');
+    banner.replaceChildren();
     if (provenance?.kind === 'synthetic') {
       banner.textContent = 'Démonstration synthétique : vidéo et annotations générées ensemble, sans modèle. '
         + 'Elle montre l\'interface et le format des données, pas la précision de l\'analyse IA.';
@@ -780,7 +876,8 @@ class MatchVisualizer {
       const media = provenance.media;
       const credit = document.createElement('span');
       credit.className = 'vz-media-credit';
-      credit.append(document.createTextNode(`Vidéo : ${String(media.title ?? '')} — ${String(media.author ?? '')}. `));
+      const title = media.title ? `${media.title} — ` : '';
+      credit.append(document.createTextNode(`Vidéo : ${title}${String(media.author ?? '')}. `));
       for (const [label, address] of [[String(media.license ?? 'Licence'), media.licenseUrl], ['Source', media.sourceUrl]]) {
         try {
           const url = new URL(address);
@@ -804,6 +901,8 @@ class MatchVisualizer {
     }
     banner.dataset.kind = provenance?.kind ?? '';
     banner.hidden = !provenance;
+    const panel = byId('provenance-panel');
+    if (panel) panel.hidden = !provenance;
   }
 
   /**
@@ -882,12 +981,14 @@ class MatchVisualizer {
    */
   #ensureWindow(time) {
     const store = this.store;
-    if (!(store instanceof PagedTrackingStore)) {
+    if (!(store instanceof PagedTrackingStore) || this.demoFailed) {
       return;
     }
     store.ensureTime(time, { selectedId: this.selectedId }).catch((error) => {
       if (this.store === store) {
-        this.setStatus(`Chargement du suivi : ${error.message}`, 'error');
+        const message = `Chargement du suivi : ${error.message}`;
+        if (this.mode === 'demo') this.#failDemo(message);
+        else this.setStatus(message, 'error');
       }
     });
   }
@@ -915,9 +1016,10 @@ class MatchVisualizer {
     } else {
       this.video.removeAttribute('poster');
     }
-    this.video.src = source;
     this.videoLoadRevision += 1;
     this.video.dataset.analysis = id ?? '';
+    this.video.src = source;
+    this.#watchPresentedVideo();
     this.videoRecovery = null;
     byId('stage-empty').hidden = true;
   }
@@ -939,11 +1041,13 @@ class MatchVisualizer {
       return;
     }
     if (error.code !== MediaError.MEDIA_ERR_DECODE || this.videoRecovery === source) {
-      this.setStatus(VIDEO_ERRORS[error.code] ?? `Vidéo illisible : ${error.message}`, 'error');
+      const message = VIDEO_ERRORS[error.code] ?? `Vidéo illisible : ${error.message}`;
+      if (this.mode === 'demo') this.#failDemo(message);
+      else this.setStatus(message, 'error');
       return;
     }
     this.videoRecovery = source;
-    const revision = this.videoLoadRevision;
+    const revision = ++this.videoLoadRevision;
     const time = this.video.currentTime;
     this.video.addEventListener('loadedmetadata', () => {
       if (this.videoLoadRevision === revision && this.video.getAttribute('src') === source) {
@@ -951,6 +1055,7 @@ class MatchVisualizer {
       }
     }, { once: true });
     this.video.load();
+    this.#watchPresentedVideo();
     this.setStatus(`Erreur de décodage : vidéo rechargée à ${formatTime(time)} ; relancez la lecture.`, 'error');
   }
 
@@ -1086,6 +1191,7 @@ class MatchVisualizer {
    * @role Visualiseur de match — application
    */
   select(id) {
+    if (!this.lastSample?.frame || this.demoFailed) return;
     this.selectedId = id === this.selectedId ? null : id;
     this.#ensureWindow(this.video.currentTime);
     this.lastPanelUpdate = 0;
@@ -1145,11 +1251,29 @@ class MatchVisualizer {
     // affichée, le remplace jusqu'au prochain rappel (que tous les navigateurs ne donnent pas à l'arrêt).
     this.video.addEventListener('seeking', () => { this.mediaTime = null; });
     this.video.addEventListener('emptied', () => { this.mediaTime = null; });
+  }
+
+  /**
+   * Ne laisse aucun rappel d'image de la source précédente après un changement de vidéo.
+   * @responsable Bilel Khlif
+   * @date 2026-12-01
+   * @role Visualiseur de match — horloge de la vidéo active
+   */
+  #watchPresentedVideo() {
+    this.mediaTime = null;
+    if (!this.video.requestVideoFrameCallback) return;
+    if (this.videoFrameRequest !== undefined) this.video.cancelVideoFrameCallback(this.videoFrameRequest);
+    if (!this.video.getAttribute('src')) {
+      this.videoFrameRequest = undefined;
+      return;
+    }
+    const revision = this.videoLoadRevision;
     const onFrame = (now, metadata) => {
+      if (revision !== this.videoLoadRevision) return;
       this.mediaTime = metadata.mediaTime;
-      this.video.requestVideoFrameCallback(onFrame);
+      this.videoFrameRequest = this.video.requestVideoFrameCallback(onFrame);
     };
-    this.video.requestVideoFrameCallback(onFrame);
+    this.videoFrameRequest = this.video.requestVideoFrameCallback(onFrame);
   }
 
   /**
@@ -1165,7 +1289,9 @@ class MatchVisualizer {
     const fps = this.store?.source.fps ?? 25;
     const snap = this.store?.source.constantFrameRate !== false;
     const time = this.mediaTime ?? (snap ? Math.floor(this.video.currentTime * fps + 1e-3) / fps : this.video.currentTime);
-    if (!this.store) {
+    if (!this.store || (this.mode === 'demo' && (this.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || this.demoFailed))) {
+      this.lastSample = null;
+      this.lastUpdate = null;
       this.annotations.draw({ objects: [], ball: null }, { content: this.content, source: { width: 1, height: 1 }, teamColor: () => null, selectedId: null });
       this.overlay?.update({ frame: null, objects: [], ball: null }, { selectedId: null,
         velocities: new Map(), histories: new Map(), showTrails: false, showArrows: false, centroids: new Map() });
@@ -1498,7 +1624,14 @@ class MatchVisualizer {
         }
       }
     });
-    byId('demo-select').addEventListener('change', (event) => event.target.value && this.openAnalysis(event.target.value));
+    byId('demo-select').addEventListener('change', (event) => {
+      const { value } = event.target;
+      if (value && value !== this.demoTarget) void this.openAnalysis(value);
+    });
+    byId('demo-retry')?.addEventListener('click', () => {
+      if (this.demoTarget) void this.openAnalysis(this.demoTarget);
+      else void this.setMode('demo');
+    });
     // Thème partagé avec le tableau tactique : Auto, Clair, Sombre, mémorisé si le navigateur le permet.
     const themeButton = byId('theme-toggle');
     const themeLabels = { auto: 'Auto', light: 'Clair', dark: 'Sombre' };
@@ -1544,6 +1677,9 @@ class MatchVisualizer {
       this.select(this.annotations.pick(event.clientX - rect.left, event.clientY - rect.top));
     });
     this.video.addEventListener('loadedmetadata', () => this.layout());
+    this.video.addEventListener('loadeddata', () => {
+      if (this.mode === 'demo' && this.currentAnalysis === this.video.dataset.analysis && !this.demoFailed) this.#demoFeedback('');
+    });
     this.video.addEventListener('error', () => this.#recoverVideo());
     this.video.addEventListener('seeking', () => this.#ensureWindow(this.video.currentTime));
     byId('resume-analysis').addEventListener('click', async () => {
@@ -1576,6 +1712,7 @@ class MatchVisualizer {
       }
     });
     byId('play').addEventListener('click', async () => {
+      if (this.mode === 'demo' && (!this.store || this.demoFailed)) return;
       if (!this.video.paused) {
         this.video.pause();
         return;

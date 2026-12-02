@@ -185,9 +185,13 @@ export async function testVisualizerAsyncRegressions(browser, url, record) {
     await context.route('**/api/health', (route) => route.fulfill({ status: 503, json: { error: 'Serveur de test arrêté' } }));
     await page.goto(`${url}visualizer.html?demo=match-synthetique`);
     await demoReady(page);
+    await page.waitForFunction(() => {
+      const app = window.__matchVisualizer;
+      return app.video.readyState >= 2 && app.lastSample?.objects.length > 0;
+    });
     const target = await page.evaluate(() => {
       const app = window.__matchVisualizer;
-      const object = app.store.sample(0).objects[0];
+      const object = app.lastSample.objects[0];
       const stage = app.stage.getBoundingClientRect();
       return { x: stage.left + app.content.x + ((object.box[0] + object.box[2]) / 2 / app.store.source.width) * app.content.width,
         y: stage.top + app.content.y + ((object.box[1] + object.box[3]) / 2 / app.store.source.height) * app.content.height };

@@ -13,7 +13,7 @@ import { startServer } from './serve.mjs';
 
 const VIEWPORTS = [
   { name: 'desktop', viewport: { width: 1440, height: 960 }, hasTouch: false },
-  { name: 'tablette', viewport: { width: 834, height: 1112 }, hasTouch: true },
+  { name: 'tablette', viewport: { width: 1024, height: 1112 }, hasTouch: true },
   { name: 'mobile', viewport: { width: 390, height: 844 }, hasTouch: true },
 ];
 
@@ -57,16 +57,35 @@ export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
         const pitch = document.querySelector('#pitch-panel').getBoundingClientRect();
         const sidebar = document.querySelector('.vz-side').getBoundingClientRect();
         const gallery = document.querySelector('#demo-gallery-section').getBoundingClientRect();
+        const selector = document.querySelector('#demo-controls').getBoundingClientRect();
+        const row = document.querySelector('#demo-gallery');
         return { stageWidth: stage.width, stageTop: stage.top, pitchWidth: pitch.width, stacked: stage.bottom <= pitch.top,
-          videoFirst: sidebar.top >= stage.bottom, galleryHeight: gallery.height,
+          videoFirst: sidebar.top >= stage.bottom, galleryHeight: gallery.height, integrated: selector.bottom <= stage.top
+            && stage.bottom < gallery.top && gallery.bottom <= pitch.top && getComputedStyle(row).overflowX === 'auto',
           viewportWidth: window.innerWidth, pageWidth: document.documentElement.scrollWidth };
       });
       assert.ok(initial.stacked && initial.videoFirst, `${name}: terrain distinct et vidéo en premier`);
       assert.ok(initial.stageWidth >= initial.pitchWidth && initial.stageWidth >= viewport.width * .94, `${name}: vidéo dominante`);
-      if (name === 'mobile') assert.ok(initial.stageTop < 180, `${name}: vidéo proche du haut de l'écran`);
-      assert.ok(initial.galleryHeight <= 190, `${name}: galerie compacte (${initial.galleryHeight} px)`);
+      if (name === 'mobile') assert.ok(initial.stageTop < 180, `${name}: vidéo proche du haut (${initial.stageTop} px)`);
+      assert.ok(initial.integrated, `${name}: sélecteur avant la vidéo, galerie défilante après les commandes`);
+      assert.ok(initial.galleryHeight <= 120, `${name}: galerie compacte (${initial.galleryHeight} px)`);
       assert.equal(initial.pageWidth, initial.viewportWidth, `${name}: aucun débordement horizontal`);
       assert.ok(await pitchPixels(page, '#pitch-view canvas') > 100, `${name}: pixels visibles du terrain WebGPU`);
+      assert.equal(await page.getByLabel('Matchs', { exact: true }).inputValue(), 'soccertrack-m7');
+      const activeCard = page.locator('#demo-gallery .vz-match[aria-pressed="true"]');
+      assert.equal(await activeCard.getAttribute('data-demo-id'), 'soccertrack-m7');
+      await page.waitForFunction(() => document.querySelector('#demo-gallery .vz-match[aria-pressed="true"] img')?.naturalWidth > 0);
+      const provenance = page.locator('#provenance-panel > summary');
+      const license = page.locator('#provenance-banner a').filter({ hasText: 'CC BY 4.0' });
+      await provenance.waitFor({ state: 'visible' });
+      assert.equal(await license.isHidden(), true);
+      await provenance.focus();
+      await provenance.press('Enter');
+      assert.equal(await license.isVisible(), true);
+      assert.equal(await license.getAttribute('href'), 'https://creativecommons.org/licenses/by/4.0/');
+      await provenance.press('Enter');
+      assert.equal(await license.isHidden(), true);
+      await provenance.evaluate((summary) => summary.blur());
 
       const more = page.locator('#pitch-tools-toggle');
       const menu = page.locator('#pitch-tools');
@@ -123,7 +142,7 @@ export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
       assert.deepEqual(errors, []);
       const { attempts, xrLayerAttempts, gpuErrors } = await page.evaluate(() => window.__iwerGpuProof);
       assert.deepEqual([attempts, xrLayerAttempts, gpuErrors], [[], [], []]);
-      results.push(`${name} ${viewport.width} × ${viewport.height} · vidéo ${Math.round(initial.stageWidth)} px · barre ${bar.height} px`);
+      results.push(`${name} ${viewport.width} × ${viewport.height} · vidéo ${Math.round(initial.stageWidth)} px · galerie ${Math.round(initial.galleryHeight)} px · barre ${bar.height} px`);
     } finally {
       await context.close();
     }

@@ -11,10 +11,31 @@
       "changes": "Extrait des 726 premières images du clip MOT (29,04 s, 4096 × 1080, 25 images/s). L’audio a été retiré et la première image ramenée à 0 s, sans réencodage. Affiche et vignette tirées de l’extrait.",
       "spdx": "CC-BY-4.0",
       "reviewedSource": "Le fichier LICENSE-DATA de SoccerTrack v2 (révision a752d294df2a0e816e827b70f284980698f5a50e) couvre explicitement les vidéos et les annotations du miroir officiel Google Drive et autorise leur redistribution et adaptation avec attribution. Vérifié le 1er décembre 2026.",
+      "publication": {
+        "manifestSha256": "5e4ecbb6dc9ae98b587ef7a4ab360d1c038c00be07fd2937b5649e95d061388b"
+      },
       "files": {
         "video.mp4": "3f245b6cafcdd1c3f507f5c62639649933c9beb246b29f595aa96c986819cbfe",
         "poster.jpg": "a202a6a84859ab8fb839202d8790e79eea0f2c03482ee21b55049aae78eb71d1",
         "thumbnail.jpg": "5518cedab8797ce780f03fe4a039cf43450dfafc68dc9662839ae3acbab259b1"
+      }
+    },
+    "soccertrack-m2": {
+      "title": "Match universitaire au Japon — SoccerTrack v2, match M2 (117093)",
+      "author": "Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii — SoccerTrack v2",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://drive.google.com/file/d/1qcOv7Ub9ju5qXzx_9FeIY3jkmrFWQyZ8/view",
+      "changes": "Extrait de 4 à 34 s depuis la première image du clip MOT, 750 images à 25 images/s, réencodé en H.264 sans audio. Affiche et vignette tirées de cet extrait.",
+      "spdx": "CC-BY-4.0",
+      "reviewedSource": "Le fichier LICENSE-DATA de SoccerTrack v2 (révision a752d294df2a0e816e827b70f284980698f5a50e) couvre les vidéos et annotations du miroir officiel Google Drive et permet leur redistribution avec attribution. Source M2, licence et données contrôlées le 2 décembre 2026.",
+      "publication": {
+        "manifestSha256": "8bdbe578bae852674407b43348e53350cc8b934e3e9d470a783f5e0a6354306b"
+      },
+      "files": {
+        "video.mp4": "1a9601f515bf02c4cd5d18443526b342d153efe30ccf41550f0727eccaa843d9",
+        "poster.jpg": "ce9826c655dfe450edecb86a49f5c0488fbab12b47e87ff6ed6bb60679ff3277",
+        "thumbnail.jpg": "f503a5c131a930dae95e7b848aeea1560f506d515c41698ec4eaa0da023f33cf"
       }
     },
     "bresil-afrique-du-sud-2016": {

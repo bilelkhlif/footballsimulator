@@ -37,6 +37,8 @@ import { testVisualizerGpuReset, testVisualizerModes } from './visualizer-modes-
 import { runVisualizerReviewTests } from './visualizer-review-tests.mjs';
 import { testRealDemo, testPublicReferenceGallery } from './visualizer-real-demo-tests.mjs';
 import { testVisualizerToolbar } from './visualizer-toolbar-tests.mjs';
+import { testGalleryNavigation } from './visualizer-gallery-tests.mjs';
+import { testDemoSwitching } from './visualizer-switching-tests.mjs';
 
 /** Navigateur utilisé : Chrome par défaut. */
 const CHANNEL = process.env.BROWSER_CHANNEL ?? 'chrome';
@@ -2485,6 +2487,17 @@ async function main() {
       for (const server of [root, subPath]) server.setOverride('demo/index.json', null);
     }
     for (const server of [root, subPath]) await testPublicReferenceGallery(browser, server.url, record);
+    try {
+      record('Visualiseur : navigation tactile et clavier de la galerie', 'ok', await testGalleryNavigation(browser, root.url));
+    } catch (error) {
+      record('Visualiseur : navigation tactile et clavier de la galerie', 'échec', error.message);
+    }
+    const switchingBrowser = await chromium.launch({ channel: CHANNEL, headless: true, args: LAUNCH_ARGS });
+    try {
+      await testDemoSwitching(switchingBrowser, subPath.url, record);
+    } finally {
+      await switchingBrowser.close();
+    }
     try {
       const layouts = await testVisualizerToolbar(browser, subPath.url);
       for (const layout of layouts) record(`Visualiseur : barre compacte sur ${layout}`, 'ok');

@@ -8,6 +8,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { REPO_ROOT } from './shell-version.mjs';
 import { createHash } from 'node:crypto';
+import { chunkProblems, manifestProblems } from '../src/visualizer/static-source.mjs';
 
 const THREE_RUNTIME = 'vendor/three-r187-webgpu';
 const IWER_RUNTIME = 'src/vendor/iwer-webgpu';
@@ -18,6 +19,28 @@ const PUBLIC_TYPES = {
   assets: ['.jpg', '.png', '.svg'],
   LICENSES: ['.txt'],
 };
+
+/**
+ * Lit un fichier annoncé par le manifeste dans les limites du dossier et contrôle son empreinte.
+ * @param {string} bundle
+ * @param {{file: string, bytes: number, sha256: string}} artifact
+ * @returns {Buffer}
+ * @responsable Bilel Khlif
+ * @date 2026-12-02
+ * @role Livraison — intégrité des données d'analyse publiées
+ */
+function readMatchArtifact(bundle, artifact) {
+  const { file, bytes, sha256 } = artifact;
+  if (!/^(?:[a-z0-9-]+\/)*[a-zA-Z0-9.-]+$/.test(file) || file.split('/').includes('..')
+    || !/\.(?:json|mp4|webm|jpg|png|md)$/i.test(file)) throw new Error('Fichier non public dans la démonstration.');
+  const target = path.join(bundle, file);
+  if (!lstatSync(target).isFile()) throw new Error(`Fichier d’analyse non régulier : ${file}`);
+  const content = readFileSync(target);
+  if (content.length !== bytes || createHash('sha256').update(content).digest('hex') !== sha256) {
+    throw new Error(`Octets d’analyse différents du manifeste : ${file}`);
+  }
+  return content;
+}
 
 /**
  * Vérifie les modules Three.js produits par la recette épinglée avant de livrer leurs octets.
@@ -89,19 +112,32 @@ export function preparePages({ output, root = REPO_ROOT } = {}) {
     throw new Error('Le site public demande au moins une démonstration réelle validée.');
   }
   for (const entry of catalog.matches) {
-    if (!/^matches\/[a-z0-9-]+\/$/.test(entry.path)) throw new Error('Dossier de démonstration invalide.');
+    if (!/^[a-z0-9-]+$/.test(entry.id) || entry.path !== `matches/${entry.id}/`) throw new Error('Dossier de démonstration invalide.');
     if (entry.kind !== 'analysis') throw new Error('Les fixtures synthétiques sont réservées aux tests.');
   }
+  const published = new Map();
   for (const entry of catalog.matches) {
     const approval = reviewed?.[entry.id];
     if (!approval || !['CC-BY-SA-4.0', 'CC-BY-3.0', 'CC-BY-4.0', 'CC0-1.0'].includes(approval.spdx)
       || !entry.path.startsWith('matches/') || !/^[a-z0-9/-]+$/.test(entry.path)) {
       throw new Error('Une démo réelle demande une revue explicite des droits avant préparation publique.');
     }
-    const manifest = JSON.parse(readFileSync(path.join(root, 'demo', entry.path, 'manifest.json'), 'utf8'));
+    if (!approval.publication || !['approximate', 'exact'].includes(entry.calibrationCheck?.verdict)
+        || !['partial', 'verified', 'exact'].includes(entry.teamCheck?.verdict)) {
+      throw new Error(`Évaluation de publication manquante ou refusée : ${entry.id}`);
+    }
+    if (published.has(entry.id)) throw new Error(`Démonstration dupliquée : ${entry.id}`);
+    const bundle = path.join(root, 'demo', entry.path);
+    const manifestBytes = readFileSync(path.join(bundle, 'manifest.json'));
+    if (createHash('sha256').update(manifestBytes).digest('hex') !== approval.publication.manifestSha256) {
+      throw new Error(`Manifeste différent de la version évaluée : ${entry.id}`);
+    }
+    const manifest = JSON.parse(manifestBytes);
     if (manifest.provenance?.kind !== 'analysis') {
       throw new Error(`Le paquet public exige une analyse de vidéo réelle : ${entry.id}`);
     }
+    const manifestErrors = manifestProblems(manifest);
+    if (manifestErrors.length) throw new Error(`${entry.id} : ${manifestErrors[0]}`);
     if (['author', 'license', 'licenseUrl', 'sourceUrl', 'changes'].some((key) => !approval[key] || manifest.provenance?.media?.[key] !== approval[key])) {
       throw new Error(`Crédits différents du registre relu : ${entry.id}`);
     }
@@ -111,13 +147,26 @@ export function preparePages({ output, root = REPO_ROOT } = {}) {
       }
     }
     for (const [file, expected] of Object.entries(approval.files ?? {})) {
-      if (!/^[a-z0-9.-]+$/.test(file) || createHash('sha256').update(readFileSync(path.join(root, 'demo', entry.path, file))).digest('hex') !== expected) {
+      if (!/^[a-z0-9.-]+$/.test(file) || createHash('sha256').update(readFileSync(path.join(bundle, file))).digest('hex') !== expected) {
         throw new Error(`Octets média différents du registre relu : ${entry.id}`);
       }
     }
-    if (approval.files?.[manifest.video.file] !== manifest.video.sha256 || !existsSync(path.join(root, 'demo', entry.path, 'SOURCE.md'))) {
+    if (approval.files?.[manifest.video.file] !== manifest.video.sha256 || !existsSync(path.join(bundle, 'SOURCE.md'))
+      || !manifest.files?.['poster.jpg'] || entry.thumbnail !== `${entry.path}${manifest.files?.['thumbnail.jpg']?.file}`) {
       throw new Error(`Notice ou vidéo approuvée absente : ${entry.id}`);
     }
+    const artifacts = [manifest.video, manifest.storage.tracks, ...Object.values(manifest.files ?? {}), ...manifest.storage.chunks];
+    for (const artifact of artifacts) {
+      const bytes = readMatchArtifact(bundle, artifact);
+      if (!manifest.storage.chunks.includes(artifact)) continue;
+      const chunk = JSON.parse(bytes);
+      const problems = chunkProblems(chunk, artifact);
+      if (problems.length) throw new Error(`${entry.id} : ${problems[0]}`);
+      if (manifest.analysis?.calibration?.measurements === false && chunk.frames.some((frame) => frame.ball?.pitch)) {
+        throw new Error(`Projection du ballon sans mesures validées : ${entry.id}`);
+      }
+    }
+    published.set(entry.id, ['manifest.json', 'SOURCE.md', ...artifacts.map(({ file }) => file)]);
   }
   const vendorFiles = [
     ...threeFiles(root).map((file) => path.join(THREE_RUNTIME, file)),
@@ -146,13 +195,7 @@ export function preparePages({ output, root = REPO_ROOT } = {}) {
   if (existsSync(registerPath)) cpSync(registerPath, path.join(destination, 'demo/media-licenses.json'));
   for (const entry of catalog.matches) {
     const bundle = path.join(root, 'demo', entry.path);
-    const manifest = JSON.parse(readFileSync(path.join(bundle, 'manifest.json'), 'utf8'));
-    const files = ['manifest.json', manifest.video.file, manifest.storage.tracks.file,
-      ...manifest.storage.chunks.map((chunk) => chunk.file), ...Object.keys(manifest.files ?? {})];
-    if (existsSync(path.join(bundle, 'SOURCE.md'))) files.push('SOURCE.md');
-    for (const file of files) {
-      if (!/^(?:[a-z0-9-]+\/)*[a-zA-Z0-9.-]+$/.test(file) || file.split('/').includes('..')
-        || !/\.(?:json|mp4|webm|jpg|png|md)$/i.test(file)) throw new Error('Fichier non public dans la démonstration.');
+    for (const file of published.get(entry.id)) {
       const target = path.join(destination, 'demo', entry.path, file);
       mkdirSync(path.dirname(target), { recursive: true });
       cpSync(path.join(bundle, file), target);

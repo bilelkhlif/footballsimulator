@@ -148,6 +148,9 @@ path = [
   "demo/matches/soccertrack-m7/video.mp4",
   "demo/matches/soccertrack-m7/poster.jpg",
   "demo/matches/soccertrack-m7/thumbnail.jpg",
+  "demo/matches/soccertrack-m2/video.mp4",
+  "demo/matches/soccertrack-m2/poster.jpg",
+  "demo/matches/soccertrack-m2/thumbnail.jpg",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2025 Atom Scott, Ikuma Uchida, Kento Kuroda, Yufi Kim et Keisuke Fujii (SoccerTrack v2)"
@@ -158,7 +161,10 @@ path = [
   "analysis/validation/*soccertrack*annotations*.json",
   "analysis/validation/soccertrack-m7-annotations-mot.csv",
   "analysis/validation/soccertrack-m7-camera-intrinsics.npz",
+  "analysis/validation/soccertrack-m2-annotations-mot.csv",
+  "analysis/validation/soccertrack-m2-camera-intrinsics.npz",
   "docs/images/visualiseur/reference-soccertrack-*",
+  "docs/images/visualiseur/galerie-soccertrack-*",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [

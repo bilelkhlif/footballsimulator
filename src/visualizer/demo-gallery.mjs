@@ -1,9 +1,8 @@
 /**
  * Galerie des matchs de démonstration et masquage des positions d'une calibration rejetée.
  *
- * Les cartes reprennent le catalogue (demo/index.json) : vignette, catégorie, durée, crédit de la
- * vidéo, verdict du contrôle visuel de la calibration et indicateurs de qualité calculés à l'export
- * depuis les mesures de l'analyse. Rien n'est saisi à la main dans ces chiffres.
+ * Les cartes compactes reprennent la vignette, la durée, le type de match et les verdicts du
+ * catalogue (demo/index.json). Les chiffres détaillés et les crédits s'ouvrent sous le lecteur.
  * Le masquage ne modifie aucune donnée : le visualiseur transmet au terrain 3D une copie de l'image
  * analysée marquée « non calibrée », si bien qu'aucune position, vitesse ou distance fausse n'est montrée.
  *
@@ -138,7 +137,7 @@ export function maskUncalibrated(sample) {
 }
 
 /**
- * Crée les cartes de la galerie ; un clic ou Entrée ouvre le match.
+ * Crée les cartes de la galerie et les deux commandes de parcours circulaire.
  * @param {HTMLElement} list liste (ul) de la galerie
  * @param {object[]} demos démonstrations (StaticAnalysisSource.listAnalyses)
  * @param {{selectedId?: string|null, onSelect: (id: string) => void}} options
@@ -171,18 +170,20 @@ export function renderGallery(list, demos, { selectedId = null, onSelect }) {
     duration.className = 'vz-match__duration';
     duration.textContent = formatDuration(demo.duration);
     figure.append(duration);
-    if (demo.category) {
-      const category = document.createElement('span');
-      category.className = 'vz-match__category';
-      category.textContent = demo.category;
-      figure.append(category);
-    }
     const body = document.createElement('span');
     body.className = 'vz-match__body';
     const title = document.createElement('span');
     title.className = 'vz-match__title';
     title.textContent = demo.name;
+    title.title = demo.name;
     body.append(title);
+    if (demo.category) {
+      const category = document.createElement('span');
+      category.className = 'vz-match__category';
+      category.textContent = demo.category;
+      category.title = demo.category;
+      body.append(category);
+    }
     const verdicts = document.createElement('span');
     verdicts.className = 'vz-match__verdicts';
     if (demo.calibrationCheck) {
@@ -198,6 +199,9 @@ export function renderGallery(list, demos, { selectedId = null, onSelect }) {
       verdict.className = 'vz-match__verdict';
       verdict.dataset.kind = 'teams';
       verdict.dataset.verdict = demo.teamCheck.verdict;
+      const teamTone = describeQuality(demo.quality, demo.calibrationCheck, demo.teamCheck)
+        .find(({ key }) => key === 'teams')?.tone;
+      if (teamTone) verdict.dataset.tone = teamTone;
       verdict.textContent = TEAM_VERDICT_LABELS[demo.teamCheck.verdict] ?? demo.teamCheck.verdict;
       verdict.title = demo.teamCheck.note;
       verdicts.append(verdict);
@@ -205,39 +209,25 @@ export function renderGallery(list, demos, { selectedId = null, onSelect }) {
     if (verdicts.childElementCount) {
       body.append(verdicts);
     }
-    const chips = describeQuality(demo.quality, demo.calibrationCheck, demo.teamCheck);
-    if (chips.length) {
-      const row = document.createElement('span');
-      row.className = 'vz-match__quality';
-      for (const chip of chips) {
-        const element = document.createElement('span');
-        element.className = 'vz-metric';
-        element.dataset.tone = chip.tone;
-        element.dataset.metric = chip.key;
-        element.title = chip.title;
-        element.textContent = `${chip.label} ${chip.value}`;
-        row.append(element);
-      }
-      body.append(row);
-    }
-    if (demo.description) {
-      const description = document.createElement('span');
-      description.className = 'vz-match__description';
-      description.textContent = demo.description;
-      body.append(description);
-    }
-    if (demo.credit) {
-      const credit = document.createElement('span');
-      credit.className = 'vz-match__credit';
-      credit.textContent = demo.credit;
-      body.append(credit);
-    }
     card.append(figure, body);
     card.addEventListener('click', () => onSelect(demo.id));
     item.append(card);
     return item;
   });
   list.replaceChildren(...items);
+  for (const [buttonId, direction] of [['demo-prev', -1], ['demo-next', 1]]) {
+    const button = list.ownerDocument.getElementById(buttonId);
+    if (!button) continue;
+    button.hidden = demos.length <= 1;
+    button.onclick = () => {
+      const currentId = list.querySelector('[aria-pressed="true"]')?.dataset.demoId;
+      const index = demos.findIndex(({ id }) => id === currentId);
+      const next = index === -1 ? (direction === -1 ? demos.length - 1 : 0)
+        : (index + direction + demos.length) % demos.length;
+      if (demos[next]) onSelect(demos[next].id);
+    };
+  }
+  markSelected(list, selectedId);
 }
 
 /**
@@ -249,7 +239,18 @@ export function renderGallery(list, demos, { selectedId = null, onSelect }) {
  * @role Visualiseur de match — galerie des démonstrations
  */
 export function markSelected(list, id) {
+  let selected = null;
   for (const card of list.querySelectorAll('.vz-match')) {
-    card.setAttribute('aria-pressed', String(card.dataset.demoId === id));
+    const active = card.dataset.demoId === id;
+    card.setAttribute('aria-pressed', String(active));
+    if (active) selected = card;
+  }
+  if (selected && list.scrollWidth > list.clientWidth) {
+    // Ne défile que la rangée. Un changement de match ne déplace pas la vidéo dans la page.
+    const row = list.getBoundingClientRect();
+    const card = selected.getBoundingClientRect();
+    const left = card.left - row.left - 5;
+    const right = card.right - row.right + 5;
+    list.scrollLeft += Math.min(left, 0) || Math.max(right, 0);
   }
 }

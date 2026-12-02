@@ -22,6 +22,7 @@ const previousVersions = [
   ['fe3bb239d267d4dc6304b67a0b60b50444f7e201', 'installation Three.js historique', true],
   ['f1ca360ed19e844fea2e31cc334e2cd656c9327a', 'version WebGPU à galerie synthétique', false],
   ['25d0807702ccca281be34c2c6dd6982672530f11', 'version avec joueurs animés et galerie synthétique', false],
+  ['64100bcb6bd70928d7cba0d36b264361582aa2ed', 'première galerie SoccerTrack', false],
 ];
 /** Ancien dossier de three.js (historique), retiré du dépôt : il ne doit plus rester en cache. */
 const stockDirectory = ['src', 'vendor', 'three-r187', ''].join('/');
@@ -238,7 +239,7 @@ async function testUpgrade(browser, root, commit, label, usesOldThree) {
       const visualizer = await page.evaluate(async () => (await fetch(new URL('visualizer.html', document.baseURI))).text());
       assert.equal(visualizer, await readFile(path.join(root, 'visualizer.html'), 'utf8'), 'Carte du visualiseur après mise à jour');
       const catalog = await page.evaluate(async () => (await fetch(new URL('demo/index.json', document.baseURI))).json());
-      assert.deepEqual(catalog.matches.map(({ id }) => id), ['soccertrack-m7']);
+      assert.deepEqual(catalog, JSON.parse(await readFile(path.join(root, 'demo/index.json'), 'utf8')));
       await assertOfflineIwer(context, page, server.url);
       console.log(`PASS première ouverture IWER WebGPU hors ligne après mise à jour (${label})`);
     } finally {

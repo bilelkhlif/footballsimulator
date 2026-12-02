@@ -58,7 +58,9 @@ function demoSource(options = {}) {
 test('démonstration publique réelle : catalogue, manifeste, vidéo et affiche relatives', async () => {
   const source = demoSource({ fixture: false });
   const demos = await source.listAnalyses();
-  assert.deepEqual(demos.map(({ id, kind }) => [id, kind]), [[PUBLIC_ID, 'analysis']]);
+  const { matches } = JSON.parse(readFileSync(new URL('media-licenses.json', DEMO), 'utf8'));
+  assert.deepEqual(demos.map(({ id, kind }) => [id, kind]).sort(),
+    Object.entries(matches).filter(([, review]) => review.publication).map(([id]) => [id, 'analysis']).sort());
   const [demo] = demos;
   assert.equal(demo.id, PUBLIC_ID);
   assert.equal(demo.status, 'done');
@@ -71,6 +73,43 @@ test('démonstration publique réelle : catalogue, manifeste, vidéo et affiche 
   assert.equal(source.videoUrl(demo.id), `${SITE}demo/matches/${PUBLIC_ID}/video.mp4`);
   assert.equal(source.posterUrl(demo.id), `${SITE}demo/matches/${PUBLIC_ID}/poster.jpg`);
   assert.equal(source.videoCrossOrigin(), null);
+});
+
+test('les requêtes annulées ne remplacent ni n’effacent le résultat d’une nouvelle sélection', async () => {
+  for (const resource of ['manifest.json', 'tracks.json', 'chunks/00000.json']) {
+    const id = 'samsunspor-altinordu-2023';
+    const fetch = siteFetcher();
+    let release;
+    let started;
+    const stalled = new Promise((resolve) => { release = resolve; });
+    const firstStarted = new Promise((resolve) => { started = resolve; });
+    let hits = 0;
+    const source = new StaticAnalysisSource(`${SITE}demo/index.json`, {
+      fetcher: async (url, options) => {
+        if (url.endsWith(`/${id}/${resource}`) && ++hits === 1) {
+          started();
+          await stalled;
+        }
+        return fetch(url, options);
+      },
+    });
+    const controller = new AbortController();
+    const load = resource === 'manifest.json' ? (signal) => source.getTrackingManifest(id, { signal })
+      : (signal) => source.getTrackingWindow(id, 0, 2, { signal });
+    const discarded = assert.rejects(load(controller.signal), { name: 'AbortError' });
+    await firstStarted;
+    controller.abort();
+    try {
+      const current = await load(new AbortController().signal);
+      assert.ok(current);
+      assert.equal(hits, 2, resource);
+    } finally {
+      release();
+    }
+    await discarded;
+    await load();
+    assert.equal(hits, 2, `cache de ${resource}`);
+  }
 });
 
 test('les textes livrés pour la démonstration réelle conservent leur ponctuation et accents UTF-8', async () => {

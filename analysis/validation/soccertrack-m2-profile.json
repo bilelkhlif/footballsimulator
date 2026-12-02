@@ -1,0 +1,11 @@
+{
+  "video_sha256": "1a9601f515bf02c4cd5d18443526b342d153efe30ccf41550f0727eccaa843d9",
+  "keypoints_sha256": "bcc874620cfa1bcbd49b33a6132abf51f35525f25cafb677084e8ce3e803a94f",
+  "intrinsics_sha256": "fe3f14a96495aa6706e6bf716490d599e0818ed0a48e7bf8e4387e7fe985c720",
+  "image_size": [
+    4096,
+    1080
+  ],
+  "fps": 25,
+  "frame_count": 750
+}
