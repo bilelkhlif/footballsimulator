@@ -219,14 +219,16 @@ async function testWindowedLoading(page, url, record) {
 export function installFrameReader() {
   window.__readDisplayedFrame = () => {
     const video = document.getElementById('match-video');
-    const canvas = window.__frameCanvas ?? Object.assign(document.createElement('canvas'), { width: 320, height: 180 });
+    const canvas = window.__frameCanvas ?? Object.assign(document.createElement('canvas'), { width: 8, height: 1 });
     window.__frameCanvas = canvas;
     const context = canvas.getContext('2d', { willReadFrequently: true });
-    context.drawImage(video, 0, 0, 320, 180);
-    const band = context.getImageData(0, 0, 320, 20).data;
+    // Lit le centre de chacun des huit pavés, sans rapatrier les pixels du terrain.
+    context.imageSmoothingEnabled = false;
+    context.drawImage(video, 0, 0, video.videoWidth, video.videoHeight / 9, 0, 0, 8, 1);
+    const band = context.getImageData(0, 0, 8, 1).data;
     let index = 0;
     for (let bit = 0; bit < 8; bit += 1) {
-      const offset = (10 * 320 + bit * 40 + 20) * 4;
+      const offset = bit * 4;
       if (band[offset] > 128) {
         index += 1 << bit;
       }
@@ -348,37 +350,49 @@ export async function testMatchVisualizer(browser, url, record, recordCanvasCont
     record('Visualiseur : synchronisation à l\'arrêt (images 25, 47 et 91, entre deux analyses)', syncOk ? 'ok' : 'échec',
       checks.map((c) => `image ${c.frame} : affichée ${c.displayed}, annotée ${c.annotated}`).join(' ; '));
 
-    // Synchronisation en lecture : à chaque image peinte, l'image affichée et l'image annotée.
-    const playback = await page.evaluate(async () => {
+    // Le callback vidéo donne l'image présentée. drawImage peut lire une image plus récente
+    // quand le décodeur avance avant le compositeur : on compare les pixels des paires exactes.
+    const playback = await page.evaluate(async (fps) => {
       const video = document.getElementById('match-video');
+      const app = window.__matchVisualizer;
       video.currentTime = 0;
       await new Promise((resolve) => video.addEventListener('seeked', resolve, { once: true }));
       const samples = [];
-      await video.play();
-      await new Promise((resolve) => {
-        const step = () => {
-          const state = window.__matchVisualizer.snapshot();
-          const seven = state.objects.find((object) => object.id === 7);
-          if (seven && !video.paused) {
-            samples.push({ displayed: window.__readDisplayedFrame(), annotated: (seven.box[0] - 20) / 2 });
-          }
-          if (video.currentTime > 2.2 || video.ended) {
-            resolve();
-          } else {
-            requestAnimationFrame(step);
-          }
+      let request;
+      let timeout;
+      const capture = new Promise((resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('Le lecteur ne livre plus d’images vidéo.')), 20000);
+        const onFrame = (_now, { mediaTime }) => {
+          const presented = Math.round(mediaTime * fps);
+          const pixel = window.__readDisplayedFrame();
+          // Le visualiseur a déjà inscrit sa mise à jour pour ce même cycle d'affichage.
+          requestAnimationFrame(() => {
+            const player = app.lastSample?.objects.find(({ id }) => id === 7);
+            if (player) samples.push({ presented, pixel, annotated: (player.box[0] - 20) / 2 });
+            if (mediaTime >= 2.2 || video.ended) resolve();
+            else request = video.requestVideoFrameCallback(onFrame);
+          });
         };
-        requestAnimationFrame(step);
+        request = video.requestVideoFrameCallback(onFrame);
       });
-      video.pause();
+      try {
+        await Promise.all([video.play(), capture]);
+      } finally {
+        clearTimeout(timeout);
+        video.cancelVideoFrameCallback(request);
+        video.pause();
+      }
       return samples;
-    });
-    const gaps = playback.map((s) => Math.abs(s.annotated - s.displayed));
+    }, FPS);
+    const gaps = playback.map(({ annotated, presented }) => Math.abs(annotated - presented));
     const maxGap = Math.max(...gaps);
-    const exact = gaps.filter((g) => g < 0.01).length;
+    const pixelPairs = playback.filter(({ pixel, presented }) => pixel === presented);
+    const maxPixelGap = Math.max(...pixelPairs.map(({ pixel, annotated }) => Math.abs(pixel - annotated)));
+    const mismatches = playback.filter(({ annotated, presented }) => Math.abs(annotated - presented) > 1).slice(0, 3);
     record('Visualiseur : synchronisation en lecture (écart entre image affichée et image annotée)',
-      playback.length >= 20 && maxGap <= 1 ? 'ok' : 'échec',
-      `${playback.length} images peintes, ${exact} identiques, écart maximal ${maxGap} image(s)`);
+      playback.length >= 20 && pixelPairs.length >= 20 && maxGap <= 1 && maxPixelGap <= 1 ? 'ok' : 'échec',
+      `${playback.length} images présentées, ${pixelPairs.length} paires vérifiées par les pixels, écart maximal ${maxGap}`
+      + (mismatches.length ? ` ; ${JSON.stringify(mismatches)}` : ''));
 
     // Coupure de plan à l'image 80 : pas d'interpolation entre 78 et 80.
     const beforeCut = await seekToFrame(page, 79);

@@ -28,7 +28,7 @@ Prérequis : Node.js 18 ou plus (pour `npm start` et les tests), Chrome ou Edge 
 
 ```bash
 npm start            # sert le dépôt sur http://127.0.0.1:8080, sans npm install
-npm install          # une fois, pour les tests : playwright-core 1.64.1
+npm ci               # dépendances de test épinglées dans package-lock.json
 npm test             # tests unitaires puis tests de bout en bout dans Chrome
 ```
 

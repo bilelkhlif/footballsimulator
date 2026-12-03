@@ -5,7 +5,7 @@
 <p align="center">
   <b>Tableau tactique de football en réalité augmentée, ouvert depuis un simple lien.</b><br>
   Application web progressive · WebXR · WebGPU · three.js r187 · SUP'COM, module Réalité Étendue, 2026–2027<br>
-  <a href="#déploiement"><b>Préparer le candidat de soutenance</b></a> · <a href="https://bilelkhlif.github.io/footballsimulator/">Version publiée</a>
+  <a href="docs/dossier-evaluation.md"><b>Dossier de soutenance</b></a> · <a href="https://bilelkhlif.github.io/footballsimulator/">Version publiée</a>
 </p>
 
 ---
@@ -18,18 +18,18 @@ d'ici : ce README → le [guide du code](docs/guide-du-code.md) → le module ; 
 
 | Question | Réponse | Où regarder |
 | --- | --- | --- |
-| 1. Que fait le projet ? | Tableau tactique de football en réalité augmentée, ouvert depuis un lien ; PWA, WebGPU, WebXR | [En deux minutes](#en-deux-minutes) · [préparer le candidat](#déploiement) |
+| 1. Que fait le projet ? | Tableau tactique de football en réalité augmentée, ouvert depuis un lien ; PWA, WebGPU, WebXR | [En deux minutes](#en-deux-minutes) · [installation et déploiement](#déploiement) |
 | 2. Où est le code source ? | `src/`, rangé par responsabilité ; point d'entrée `src/main.mjs` | [Code source](src/README.md) · [guide du code](docs/guide-du-code.md) · [architecture](docs/architecture.md) |
 | 3. Où est WebGPU ? | moteur **sans repli WebGL**, scène, boucle de rendu | [`src/renderer/webgpu.mjs`](src/renderer/webgpu.mjs) · [dossier `renderer/`](src/renderer/README.md) |
 | 4. Où est WebXR ? | session `immersive-ar`, hit test, ancre, saisie en AR | [`src/ar/xr-session.mjs`](src/ar/xr-session.mjs) · [`src/ar/ar-surface.mjs`](src/ar/ar-surface.mjs) · [dossier `ar/`](src/ar/README.md) |
 | 5. Où sont les formations et les flèches ? | formations (patron Strategy), règles des flèches, commandes annulables (patron Command), flèches 3D | [`formations.mjs`](src/tactics/formations.mjs) · [`arrow-rules.mjs`](src/tactics/arrow-rules.mjs) · [`commands.mjs`](src/tactics/commands.mjs) · [`tactical-arrows.mjs`](src/renderer/tactical-arrows.mjs) |
 | 6. Où est le visualiseur IA ? | Vidéo et terrain 3D WebGPU synchronisés, avec analyse Python locale en option | [Code du visualiseur](src/visualizer/README.md) · [Serveur local](analysis/README.md) · [Galerie et critères de publication](docs/visualiseur/visualiseur-galerie.md) · [Visualiseur publié](https://bilelkhlif.github.io/footballsimulator/visualizer.html) |
 | 7. Quels modèles, et pourquoi ? | Roboflow Sports (joueurs, ballon, 32 points du terrain), ByteTrack, SigLIP pour les équipes, homographie OpenCV ; choisis pour leur licence et leur taille (GPU de 4 Go) | [modèles verrouillés](analysis/models.lock.json) · [recherche et comparaison](docs/visualiseur/opensource-research.md) · [limites mesurées](docs/visualiseur/visualiseur-demos-reelles.md) |
-| 8. Où sont les tests ? | tests unitaires, vérifications dans Chrome (AR émulée), tests Python | [Tests](tests/README.md) · [`analysis/tests/`](analysis/tests/) |
-| 9. Quelles exigences sont satisfaites ? | 54 exigences tracées, avec leur preuve | [Conformité au cahier des charges](docs/conformite-cahier-des-charges.md) |
+| 8. Où sont les tests ? | tests unitaires, vérifications dans Chrome (AR émulée), tests Python | [Résultats de la campagne](docs/validation/acceptation-soutenance.md) · [Tests](tests/README.md) · [`analysis/tests/`](analysis/tests/) |
+| 9. Quelles exigences sont satisfaites ? | 54 lignes issues du cahier et trois compléments de l'enseignant, avec leurs preuves | [Conformité au cahier des charges](docs/conformite-cahier-des-charges.md) |
 | 10. Qui a fait quoi ? | contributions d'après Git et les PR | [Matrice des contributions](docs/matrice-contributions-academiques.md) · [ATTRIBUTION.md](ATTRIBUTION.md) |
 | 11. Comment l'IA a-t-elle été utilisée ? | déclaration par composant, déclarations des coauteurs à confirmer | [ATTRIBUTION.md, §4](ATTRIBUTION.md#4-déclaration-de-lusage-des-assistants-ia-copilot-chatgpt-claude) |
-| 12. Comment reproduire la démonstration ? | parcours de soutenance, protocole sur téléphone | [Guide de démonstration](docs/guide-demonstration-soutenance.md) · [recette](docs/validation/recette.md) · [manuel](docs/guides/manuel-utilisateur.md) |
+| 12. Comment reproduire la démonstration ? | parcours de soutenance, protocole sur téléphone, storyboard | [Guide de démonstration](docs/guide-demonstration-soutenance.md) · [recette](docs/validation/recette.md) · [présentation](docs/academic/presentation/) · [manuel](docs/guides/manuel-utilisateur.md) |
 
 Pour une lecture d'ensemble : le [dossier d'évaluation](docs/dossier-evaluation.md) (résultats, preuves,
 limites) et l'[index de la documentation](docs/README.md).
@@ -47,20 +47,21 @@ le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 [matrice des contributions](docs/matrice-contributions-academiques.md). Pour le code : la
 [documentation technique](docs/architecture/technique.md), point d'entrée unique avec les améliorations à prévoir.
 
-| Point | État de la version publiée au 3 décembre 2026 |
+| Point | État de la recette au 3 décembre 2026 |
 |---|---|
 | Besoins BF1 à BF9 du cahier | Tous implémentés ; AR vérifiée en émulation, et sur téléphone pour des versions antérieures |
-| Exigences du cahier (54 tracées) | Dernier audit documenté : 42 vérifiées, 10 partielles, 1 non faite (vidéo) et 1 sans objet ; audit natif et confirmations des coauteurs toujours en attente |
-| Tests automatisés | PR #50 : 475 tests JavaScript, 256 contrôles Chrome et 163 tests Python rapportés ; la CI GitHub sur la fusion a réussi. [Résultats, date et limites](docs/dossier-evaluation.md#état-dintégration-au-3-décembre-2026) |
-| Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
-| Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
+| Exigences du cahier et compléments | [Matrice actualisée avec les preuves et les exigences restantes](docs/conformite-cahier-des-charges.md#bilan) |
+| Tests automatisés | [Résultats, version, méthodes et limites de la campagne](docs/validation/acceptation-soutenance.md) |
+| Essais sur téléphone de la version actuelle | **À faire par l'équipe**. [Protocole P0 à P13](docs/validation/recette.md) · [Fiche de relevé TECNO](docs/validation/tecno-fiche-releve.md) |
+| Vidéo de démonstration | Le [dossier de tournage et de montage](docs/guides/video-demonstration.md) prépare un film de 4 min 50. La prise native et la voix restent à enregistrer |
+| Contributions des coauteurs | Preuves Git relevées. Confirmations individuelles des contributions et de l'utilisation des assistants attendues. [Attribution](ATTRIBUTION.md) |
 
 **Version publiée.** Le tableau de coaching et l’AR utilisent WebGPU. La galerie propose deux extraits réels
 SoccerTrack v2 : M7 (29,04 s) et M2 (30 s), avec positionnements estimés et droits documentés. La PR #50
 ajoute 18 moments de géométrie collective corroborés sur ces deux clips, avec tracés WebGPU, rejeu borné,
-chronologie et export JSON. **Il ne s'agit pas d'une analyse tactique experte validée, ni d'une inférence
-validée sur 90 minutes de match inédit.** Les six clips historiques et le jeu synthétique restent destinés
-aux tests. L'analyse des vidéos personnelles fonctionne via le serveur Python local.
+chronologie et export JSON. La validation porte sur les mouvements observés dans les deux extraits.
+L'inférence sur un match inédit de 90 minutes reste à mesurer. Les six clips historiques et le jeu
+synthétique restent destinés aux tests. L'analyse des vidéos personnelles fonctionne via le serveur Python local.
 [Galerie et licences](docs/visualiseur/visualiseur-galerie.md) · [Moments, preuves et limites](docs/visualiseur/visualiseur-moments.md)
 
 **Équipe.** Iyed Rachdi, Bilel Khlif, Ghassen Dalleji ; encadrant : Dr. Ing. Mohamed-Bécha Kaâniche. Le code
@@ -295,7 +296,8 @@ Mathématiques, machine à états, patron Command, tests et protocole sur télé
 
 **Animer une action (bonus BF9).** Le bouton « Séquence » ouvre un panneau : « Image clé » enregistre la place des 22 joueurs et du ballon ; après quelques déplacements, une autre image clé, et ainsi de suite. « Lecture » fait glisser les joueurs d'une image à l'autre, selon le temps écoulé, dans le repère du terrain : en AR, l'action se joue sur la table. « Pause », « Recommencer », vitesses 0,5×, 1× et 2×. Enregistrer et effacer sont des commandes annulables ; toute action sur le tableau arrête la lecture, et la scène rejoint le tableau. La lecture est une tâche de la boucle de rendu, sans boucle à part.
 
-**Performance mesurée, puis optimisée.** `npm run bench` mesure trois scénarios dans Chrome, processeur ralenti 4 fois pour approcher un téléphone de milieu de gamme, médiane de 3 mesures. Les 22 joueurs sont désormais dessinés par 3 maillages instanciés par équipe (`InstancedMesh`) ; chaque joueur garde son objet, son numéro et sa zone de sélection :
+**Performance.** Au sprint 6, les 22 pions étaient dessinés par trois maillages instanciés par équipe. Ce
+comparatif historique utilise Chrome sur PC, avec le processeur ralenti quatre fois et la médiane de trois mesures.
 
 | Scénario (PC, processeur ralenti 4 fois) | Images/s, sprint 5 → 6 | Temps CPU du rendu | Appels de dessin |
 | --- | ---: | ---: | ---: |
@@ -303,7 +305,9 @@ Mathématiques, machine à états, patron Command, tests et protocole sur télé
 | Vue 3D, changements de formation | 46,3 → 76,9 | 18,2 → 9,8 ms | 115 → 55 |
 | AR émulée, terrain posé | 47,2 → 62,5 | 13,7 → 9,1 ms | 114 → 54 |
 
-Cette mesure compare deux versions dans les mêmes conditions ; elle ne remplace pas la mesure sur téléphone, à faire avec le mode diagnostic. Méthode, résultats complets, fiabilité de l'AR (cinq entrées et sorties de suite, suivi interrompu puis rétabli) et versions de la PWA : [docs/academic/sprint-6.md](docs/academic/sprint-6.md).
+Les footballeurs 3D actuels utilisent eux aussi l'instanciation. La [campagne de performance](docs/validation/performance-acceptance.md)
+mesure leurs appels de dessin, leurs triangles et leurs ressources après cinq cycles. Le seuil natif
+de 30 images/s relève de la [fiche TECNO](docs/validation/tecno-fiche-releve.md). [Historique du sprint 6](docs/academic/sprint-6.md)
 
 ## Visualiseur de match (prototype)
 
@@ -447,7 +451,7 @@ Il faut un téléphone compatible ARCore, avec les Services Google Play pour la 
 
 1. **Activer la liaison WebXR/WebGPU**, encore derrière un réglage de Chrome : ouvrir `chrome://flags/#webxr-webgpu-binding`, choisir « Enabled », puis relancer Chrome.
 2. **Ouvrir l'application** :
-   - par **GitHub Pages**, à l'adresse `https://bilelkhlif.github.io/footballsimulator/`, publiée depuis `main`. Chaque fusion dans `main` la met à jour en une à deux minutes ;
+   - par **GitHub Pages**, à l'adresse `https://bilelkhlif.github.io/footballsimulator/`. Le workflow Pages publie le commit de `main` après réussite de la CI. Vérifier le commit publié dans [Actions](https://github.com/bilelkhlif/footballsimulator/actions/workflows/pages.yml) ;
    - ou par **redirection de port USB** : brancher le téléphone, ouvrir `chrome://inspect/#devices` sur le PC et rediriger le port du serveur local. Sur le téléphone, `http://localhost:<port>` est alors un contexte sécurisé.
 3. **Entrer en AR**, viser une table, toucher l'écran quand le cercle doré apparaît.
 
@@ -486,13 +490,14 @@ node tools/three-webgpu/audit-pages.mjs _site
 
 La recette de mise à jour contrôle une installation neuve, le remplacement de la coquille depuis
 la version publiée, l’élimination du cache précédent et le fonctionnement d’IWER hors ligne.
+[Guide d'installation, de déploiement et de vérification](docs/guides/installation-deploiement.md)
 
 ## Tests
 
 Les vérifications faites sur PC sont automatisées. Prérequis : Node.js 18 ou plus, Google Chrome et un processeur graphique compatible WebGPU (l'application n'a pas de repli WebGL).
 
 ```bash
-npm install         # une seule fois : installe playwright-core 1.64.1
+npm ci              # installe les versions fixées dans package-lock.json
 npm test            # tests unitaires, puis tests de bout en bout
 npm run test:unit   # tests unitaires, sans navigateur
 npm run test:e2e    # vérifications dans Chrome, sans interface

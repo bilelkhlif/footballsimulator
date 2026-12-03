@@ -610,8 +610,8 @@ class RequestHandler(BaseHTTPRequestHandler):
             elif status["status"] not in ("failed", "interrupted") or not status.get("resumable"):
                 self.send_error_json(HTTPStatus.CONFLICT, "Cette analyse ne peut pas être reprise dans son état actuel.")
             else:
-                if self.server.worker.submit(match["id"]) is False:
-                    self.send_error_json(HTTPStatus.CONFLICT, "Cette analyse est déjà en file.")
+                if not self.server.worker.submit(match["id"], resume=True):
+                    self.send_error_json(HTTPStatus.CONFLICT, "Cette analyse n'est plus disponible pour une reprise.")
                 else:
                     self.send_json(self.server.store.get(match["id"]), HTTPStatus.ACCEPTED)
             return

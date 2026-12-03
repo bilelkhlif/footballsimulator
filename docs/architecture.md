@@ -1,6 +1,6 @@
 # Architecture
 
-Le tableau tactique et la démonstration synthétique du visualiseur s'exécutent dans le navigateur à partir du paquet statique. Celui-ci contient les modules WebGPU déjà compilés et se sert depuis une origine sûre.
+Le tableau tactique et les deux démonstrations SoccerTrack du visualiseur s'exécutent dans le navigateur à partir du paquet statique. Celui-ci contient les modules WebGPU déjà compilés et se sert depuis une origine sûre.
 
 ## Vue d'ensemble
 
@@ -30,7 +30,7 @@ flowchart TB
   end
   subgraph Vis["Visualiseur de match — visualizer.html (extension IA)"]
     vmain["src/visualizer/<br/>vidéo + terrain 3D synchronisés"]
-    demo["demo/<br/>galerie synthétique"]
+    demo["demo/<br/>galerie SoccerTrack M7 et M2"]
     vmain --> demo
   end
   subgraph Py["Serveur d'analyse local (optionnel)"]

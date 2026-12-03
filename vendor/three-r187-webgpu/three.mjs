@@ -10977,6 +10977,7 @@ var XRManager = class extends EventDispatcher {
     const xrRenderTarget = this._xrRenderTarget;
     if (xrRenderTarget === null || backend.isWebGPUBackend !== true) return;
     if (renderer._renderContexts && renderer._renderContexts.dispose) {
+      renderer._objects.dispose();
       renderer._renderContexts.dispose();
     }
     xrRenderTarget.dispose();

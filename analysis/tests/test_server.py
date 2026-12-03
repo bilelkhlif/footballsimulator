@@ -242,9 +242,9 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(self.request(f"/api/analyses/{job_id}/resume", data=b"", method="POST")[0], 409)
             self.store.recover()
             self.assertEqual(self.store.get(job_id)["status"], "interrupted")
-            with patch.object(self.server.worker, "submit") as submit:
+            with patch.object(self.server.worker, "submit", return_value=True) as submit:
                 self.assertEqual(self.request(f"/api/analyses/{job_id}/resume", data=b"", method="POST")[0], 202)
-                submit.assert_called_once_with(job_id)
+                submit.assert_called_once_with(job_id, resume=True)
             database.finish(header, {"teams": document["teams"], "tracks": document["tracks"]})
             status, _, body = self.request(f"/api/analyses/{job_id}/tracking")
             self.assertEqual(status, 200)
@@ -401,6 +401,74 @@ class RecoveryTest(unittest.TestCase):
             self.assertEqual(store.get(running)["status"], "failed")
             self.assertEqual(store.get(receiving)["status"], "failed")
             self.assertEqual(store.get(queued)["status"], "queued")
+
+    def test_running_interrupt_cannot_overwrite_the_terminal_status(self):
+        """Le prochain lot et l'écriture de la demande partagent la même transition d'état.
+
+        @responsable Bilel Khlif
+        @date 2026-12-03
+        @role Tests de l'analyse vidéo — interruption concurrente et reprise
+        """
+        analysing, allow_report, checkpoint = (threading.Event() for _ in range(3))
+
+        class BoundaryLock:
+            """Signale le prochain rapport avant qu'il ne tente de prendre le verrou."""
+
+            def __init__(self):
+                self.lock = threading.Lock()
+
+            def __enter__(self):
+                if threading.current_thread() is thread and allow_report.is_set():
+                    checkpoint.set()
+                self.lock.acquire()
+
+            def __exit__(self, *_):
+                self.lock.release()
+
+        class BoundaryStore(JobStore):
+            """Suspend l'écriture HTTP alors que sa copie de l'état est déjà lue."""
+
+            def write(self, identifier, status):
+                if status.get("interruptRequested"):
+                    allow_report.set()
+                    if not checkpoint.wait(5):
+                        raise TimeoutError("Le lot d'images n'a pas atteint la transition.")
+                super().write(identifier, status)
+                if status["status"] == "interrupted":
+                    # Avec l'ancienne file, le lot écrit son état terminal avant la demande HTTP.
+                    checkpoint.set()
+
+        def analyse(_path, _database, report, _name):
+            analysing.set()
+            if not allow_report.wait(5):
+                raise TimeoutError("Le test n'a pas libéré le lot d'images.")
+            report("images", 0.5, "moitié")
+            return {"complete": True}
+
+        with tempfile.TemporaryDirectory() as directory:
+            store = BoundaryStore(Path(directory))
+            job_id, _ = store.create("interruption.mp4", ".mp4")
+            worker = AnalysisWorker(store, analyse, chunked=True)
+            worker.submit(job_id)
+            worker._submission_lock = BoundaryLock()
+            thread = threading.Thread(target=worker.process, args=(job_id,))
+            thread.start()
+            try:
+                self.assertTrue(analysing.wait(5))
+                self.assertTrue(worker.interrupt(job_id)["interruptRequested"])
+            finally:
+                allow_report.set()
+                thread.join(5)
+            self.assertFalse(thread.is_alive())
+            status = store.get(job_id)
+            self.assertEqual(status["status"], "interrupted")
+            self.assertFalse(status["interruptRequested"])
+            self.assertTrue(status["resumable"])
+            self.assertTrue(worker.submit(job_id, resume=True))
+            self.assertFalse(worker.submit(job_id, resume=True))
+            worker.process(job_id)
+            self.assertEqual(store.get(job_id)["status"], "done")
+            self.assertFalse(worker.submit(job_id, resume=True), "une reprise tardive n'écrase pas le résultat")
 
     def test_stale_queue_entries_only_start_after_explicit_submission(self):
         """Une ancienne entrée ne relance ni un échec, ni un traitement déjà en cours.

@@ -115,19 +115,23 @@ sequenceDiagram
 flowchart LR
   subgraph phone ["Smartphone Android (ARCore)"]
     subgraph chrome ["Chrome"]
-      page["Page : index.html, modules src/, three.js r187 (WebGPU)"]
-      sw["Service Worker (sw.js)<br/>coquille à version de contenu"]
-      cache[("Cache football-simulator-SHELL_VERSION<br/>(48 entrées de APP_SHELL)")]
+      page["Tableau : index.html, modules src/, Three.js r187 WebGPU"]
+      sw["Service Worker (sw.mjs)<br/>coquille à version de contenu"]
+      cache[("Cache football-simulator-SHELL_VERSION<br/>coquille du tableau")]
       webxr["WebXR : immersive-ar, hit test, ancres,<br/>DOM Overlay, liaison WebXR/WebGPU"]
     end
     arcore["ARCore, caméra, processeur graphique"]
   end
-  pages["GitHub Pages (HTTPS)<br/>bilelkhlif.github.io/footballsimulator"]
+  pages["GitHub Pages (HTTPS)<br/>/footballsimulator/"]
   pages -->|première visite, mises à jour| sw
   sw <--> cache
   sw -->|réponses| page
   page <--> webxr
   webxr <--> arcore
+  viewer["Visualiseur dans le navigateur<br/>vidéo, suivi et scène WebGPU"]
+  pages -->|exports SoccerTrack et plages vidéo| viewer
+  python["Serveur Python local facultatif<br/>analyse et suivi persistants"]
+  python -->|vidéo et fenêtres de suivi sur loopback| viewer
   pc["PC (développement et tests)<br/>Chrome, émulateur IWER (?iwer), npm test"] -.->|même code| pages
 ```
 
