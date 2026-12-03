@@ -47,19 +47,21 @@ le [guide de démonstration](docs/guide-demonstration-soutenance.md) et la
 [matrice des contributions](docs/matrice-contributions-academiques.md). Pour le code : la
 [documentation technique](docs/architecture/technique.md), point d'entrée unique avec les améliorations à prévoir.
 
-| Point | État de la version de soutenance publiée le 1er décembre 2026 |
+| Point | État de la version publiée au 3 décembre 2026 |
 |---|---|
 | Besoins BF1 à BF9 du cahier | Tous implémentés ; AR vérifiée en émulation, et sur téléphone pour des versions antérieures |
-| Exigences du cahier (54 tracées) | 42 vérifiées, 10 partielles (7 mesures sur téléphone, triangles des footballeurs 3D, 2 confirmations des coauteurs), 1 non faite (vidéo), 1 sans objet |
-| Tests automatisés | 451 tests unitaires, 235 vérifications dans Chrome et 151 tests Python réussis. [Résultats et périmètre](docs/dossier-evaluation.md#3-résultats-vérifiables) |
+| Exigences du cahier (54 tracées) | Dernier audit documenté : 42 vérifiées, 10 partielles, 1 non faite (vidéo) et 1 sans objet ; audit natif et confirmations des coauteurs toujours en attente |
+| Tests automatisés | PR #50 : 475 tests JavaScript, 256 contrôles Chrome et 163 tests Python rapportés ; la CI GitHub sur la fusion a réussi. [Résultats, date et limites](docs/dossier-evaluation.md#état-dintégration-au-3-décembre-2026) |
 | Essais sur téléphone de la version actuelle | **À faire par l'équipe** (protocole P0 à P12 de [recette.md](docs/validation/recette.md)) |
 | Vidéo de démonstration | **À tourner** ([storyboard](docs/guides/video-demonstration.md)) |
 
-**Version de soutenance.** Le tableau de coaching et l’AR utilisent WebGPU. La galerie du visualiseur
-ouvre par défaut l’extrait réel de 29,04 s du match M7 de SoccerTrack v2. Chaque extrait du catalogue
-public passe une revue des droits et de la qualité. Le jeu synthétique et les six clips historiques
-servent aux tests et à la traçabilité. L’analyse de vidéos reste disponible par le serveur local.
-[Galerie, sources et critères](docs/visualiseur/visualiseur-galerie.md)
+**Version publiée.** Le tableau de coaching et l’AR utilisent WebGPU. La galerie propose deux extraits réels
+SoccerTrack v2 : M7 (29,04 s) et M2 (30 s), avec positionnements estimés et droits documentés. La PR #50
+ajoute 18 moments de géométrie collective corroborés sur ces deux clips, avec tracés WebGPU, rejeu borné,
+chronologie et export JSON. **Il ne s'agit pas d'une analyse tactique experte validée, ni d'une inférence
+validée sur 90 minutes de match inédit.** Les six clips historiques et le jeu synthétique restent destinés
+aux tests. L'analyse des vidéos personnelles fonctionne via le serveur Python local.
+[Galerie et licences](docs/visualiseur/visualiseur-galerie.md) · [Moments, preuves et limites](docs/visualiseur/visualiseur-moments.md)
 
 **Équipe.** Iyed Rachdi, Bilel Khlif, Ghassen Dalleji ; encadrant : Dr. Ing. Mohamed-Bécha Kaâniche. Le code
 a été réalisé avec des assistants d'IA (Claude Code, Codex) sur les consignes de Bilel Khlif, qui a relu,
