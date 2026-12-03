@@ -251,7 +251,17 @@ au moins 30 images par seconde ; une mesure sur PC ne valide pas cet objectif su
 
 <img src="../images/sprint6-diagnostics.jpg" alt="Le panneau du mode diagnostic sur un écran de téléphone : images par seconde, durée d'une image, CPU par image, rendu WebGPU, session XR, appels de dessin, triangles, mémoire GPU" width="300">
 
-*Capture prise sur un ordinateur : les valeurs d'un téléphone seront plus basses.*
+*Capture prise sur un ordinateur. Utilisez la [fiche de relevé TECNO](../validation/tecno-fiche-releve.md)
+pour mesurer le téléphone pendant 60 secondes, consigner les essais de sélection et suivre les ressources.*
+
+### Observer un match
+
+Ouvrez **Analyse de match** depuis le rail ou **Plus d'outils**. Choisissez M7 ou M2 dans **Matchs**,
+puis lancez la lecture. La souris ou le toucher permet de sélectionner un joueur sur la vidéo ou sur
+le terrain WebGPU. Choisissez un moment de la chronologie pour chercher l'instant correspondant et
+voir les tracés associés. Les commandes permettent de rejouer le mouvement, de masquer les tracés
+et d'exporter le rapport. La galerie publique fonctionne sans serveur Python. Le tableau et ses
+tactiques restent accessibles dans l'onglet d'origine. [Démonstrations et limites](../visualiseur/visualiseur-galerie.md)
 
 ## 14. En cas de problème
 

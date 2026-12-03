@@ -215,10 +215,16 @@ async function testIwer(page, url) {
     await page.waitForFunction((previous) => window.__iwerGpuProof.canvasSubmissions >= previous + 2,
       canvasSubmissions, { timeout: 15000 });
     samples.push(await page.evaluate(() => {
-      const { geometries, textures, renderTargets } = window.__footballSimulator.renderer.info.memory;
-      return { geometries, textures, renderTargets };
+      const { renderer } = window.__footballSimulator;
+      const { geometries, textures, renderTargets, uniformBuffers } = renderer.info.memory;
+      const contexts = new Set(Object.values(renderer._renderContexts._renderContexts));
+      const renderObjects = [...renderer._objects._renderObjects];
+      return { geometries, textures, renderTargets, uniformBuffers, renderObjects: renderObjects.length,
+        retiredContextObjects: renderObjects.filter((object) => !contexts.has(object.context)).length };
     }));
   }
+  assert.ok(samples.every(({ retiredContextObjects }) => retiredContextObjects === 0),
+    `Objets liés à des contextes retirés après les sorties : ${JSON.stringify(samples)}`);
   for (const [resource, initial] of Object.entries(samples[0])) {
     assert.ok(Number.isInteger(initial) && samples.every((sample) => sample[resource] <= initial),
       `Ressources ${resource} après les sorties : ${JSON.stringify(samples)}`);

@@ -1137,7 +1137,17 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  	}
  
  	/**
-@@ -844,7 +648,7 @@
+@@ -809,7 +613,9 @@
+ 
+ 		if ( renderer._renderContexts && renderer._renderContexts.dispose ) {
+ 
++			// Render objects keep their contexts and bindings alive after the map is reset.
++			renderer._objects.dispose();
+ 			renderer._renderContexts.dispose();
+ 
+ 		}
+ 
+@@ -844,7 +650,7 @@
  
  		for ( let i = 0; i < views.length; i ++ ) {
  
@@ -1146,7 +1156,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  			if ( viewData.colorTexture === null ) {
  
-@@ -884,7 +688,7 @@
+@@ -884,7 +690,7 @@
  	 */
  	useMultiview() {
  
@@ -1155,7 +1165,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  	}
  
-@@ -907,7 +711,7 @@
+@@ -907,7 +713,7 @@
  	createQuadLayer( width, height, translation, quaternion, pixelwidth, pixelheight, rendercall, attributes = {} ) {
  
  		const geometry = new PlaneGeometry( width, height );
@@ -1164,7 +1174,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  			pixelwidth,
  			pixelheight,
  			{
-@@ -958,26 +762,6 @@
+@@ -958,26 +764,6 @@
  
  		this._layers.push( layer );
  
@@ -1191,7 +1201,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  		return plane;
  
  	}
-@@ -1002,7 +786,7 @@
+@@ -1002,7 +788,7 @@
  	createCylinderLayer( radius, centralAngle, aspectratio, translation, quaternion, pixelwidth, pixelheight, rendercall, attributes = {} ) {
  
  		const geometry = new CylinderGeometry( radius, radius, radius * centralAngle / aspectratio, 64, 64, true, Math.PI - centralAngle / 2, centralAngle );
@@ -1200,7 +1210,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  			pixelwidth,
  			pixelheight,
  			{
-@@ -1054,26 +838,6 @@
+@@ -1054,26 +840,6 @@
  
  		this._layers.push( layer );
  
@@ -1227,7 +1237,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  		return plane;
  
  	}
-@@ -1084,90 +848,32 @@
+@@ -1084,90 +850,32 @@
  	 * This method is usually called in your animation loop before rendering
  	 * the actual scene via `renderer.render( scene, camera );`.
  	 */
@@ -1337,7 +1347,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  	/**
  	 * Returns the current XR session.
-@@ -1195,8 +901,11 @@
+@@ -1195,8 +903,11 @@
  
  		if ( renderer.initialized === false ) await renderer.init();
  
@@ -1351,7 +1361,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  		this._session = session;
  
-@@ -1211,8 +920,6 @@
+@@ -1211,8 +922,6 @@
  			session.addEventListener( 'end', this._onSessionEnd );
  			session.addEventListener( 'inputsourceschange', this._onInputSourcesChange );
  
@@ -1360,7 +1370,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  			this._currentPixelRatio = renderer.getPixelRatio();
  			renderer.getSize( this._currentSize );
  
-@@ -1222,143 +929,7 @@
+@@ -1222,143 +931,7 @@
  
  			//
  
@@ -1505,7 +1515,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  			renderer._animation.setAnimationLoop( this._onAnimationFrame );
  			renderer._animation.setContext( session );
-@@ -1394,7 +965,6 @@
+@@ -1394,7 +967,6 @@
  
  		cameraXR.near = cameraR.near = cameraL.near = depthNear;
  		cameraXR.far = cameraR.far = cameraL.far = depthFar;
@@ -1513,7 +1523,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  		if ( this._currentDepthNear !== cameraXR.near || this._currentDepthFar !== cameraXR.far ) {
  
-@@ -1587,60 +1157,10 @@
+@@ -1587,60 +1159,10 @@
  
  	this._session = null;
  	this._xrRenderTarget = null;
@@ -1575,7 +1585,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  	renderer._animation.stop();
  	renderer._animation.setAnimationLoop( this._currentAnimationLoop );
-@@ -1735,38 +1255,6 @@
+@@ -1735,38 +1257,6 @@
  
  }
  
@@ -1614,7 +1624,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  // Animation Loop
  
  function onAnimationFrame( time, frame ) {
-@@ -1777,8 +1265,6 @@
+@@ -1777,8 +1267,6 @@
  	const renderer = this._renderer;
  	const backend = renderer.backend;
  
@@ -1623,7 +1633,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  	const referenceSpace = this.getReferenceSpace();
  	const pose = frame.getViewerPose( referenceSpace );
  
-@@ -1788,13 +1274,7 @@
+@@ -1788,13 +1276,7 @@
  
  		const views = pose.views;
  
@@ -1638,7 +1648,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  		let cameraXRNeedsUpdate = false;
  
-@@ -1811,34 +1291,7 @@
+@@ -1811,34 +1293,7 @@
  
  			const view = views[ i ];
  
@@ -1674,7 +1684,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  			let camera = this._cameras[ i ];
  
-@@ -1873,7 +1326,7 @@
+@@ -1873,7 +1328,7 @@
  
  		}
  
@@ -1683,7 +1693,7 @@ diff --git a/src/renderers/common/XRManager.js b/src/renderers/common/XRManager.
  
  			backend.setXRRenderTargetTextures(
  				this._xrRenderTarget,
-@@ -1887,14 +1340,8 @@
+@@ -1887,14 +1342,8 @@
  
  		const frameBufferTarget = renderer._getFrameBufferTarget();
  

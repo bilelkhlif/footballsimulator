@@ -102,21 +102,18 @@ export async function testTacticalWorkspace(browser, url, record) {
     assert.equal(report.format, 'football-tactical-events');
     assert.ok(report.events.some(({ id }) => id === moment.id));
 
-    // Arrête volontairement le temps vidéo pendant le rejeu pour exercer la reprise d'un lecteur bloqué.
-    await page.evaluate((start) => {
+    // Arrête le lecteur dès qu'il joue. Les images soumises au compositeur peuvent sauter
+    // tout un intervalle à 2× sur un PC chargé, mais cet événement signale le début du rejeu.
+    await page.evaluate(() => {
       const app = window.__matchVisualizer;
       const { video } = app;
-      const revision = app.videoLoadRevision;
-      const onFrame = (_now, frame) => {
-        if (!video.paused && frame.mediaTime > start + 0.4) {
-          video.pause();
-          window.__tacticalReplayStall = { time: frame.mediaTime, revision };
-        } else {
-          video.requestVideoFrameCallback(onFrame);
-        }
-      };
-      video.requestVideoFrameCallback(onFrame);
-    }, moment.start);
+      video.addEventListener('playing', () => {
+        if (!app.replay || video.paused) return;
+        const { currentTime: time } = video;
+        video.pause();
+        window.__tacticalReplayStall = { time, revision: app.videoLoadRevision };
+      }, { once: true });
+    });
     await page.click('#tactical-replay');
     await page.waitForFunction(({ id, end }) => {
       const app = window.__matchVisualizer;

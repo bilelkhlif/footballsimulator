@@ -2,39 +2,42 @@
 
 | Fichier | Contenu |
 | --- | --- |
-| [football-simulator-soutenance.pptx](football-simulator-soutenance.pptx) | 13 diapositives, avec le texte à dire dans les notes de l'orateur |
-| [football-simulator-soutenance.pdf](football-simulator-soutenance.pdf) | La même présentation en PDF, lisible sur GitHub |
-| [diapositive-ouverture.png](diapositive-ouverture.png) | Diapositive d'ouverture de la vidéo (cahier §7.3) : titre, équipe et date, en 1920 × 1080 |
-| [diapositive-fin.png](diapositive-fin.png) | Diapositive de fin de la vidéo, avec le QR code de l'application |
+| [PowerPoint éditable](football-simulator-soutenance.pptx) | 14 diapositives avec notes de l’orateur |
+| [Export PDF](football-simulator-soutenance.pdf) | Les mêmes 14 diapositives, lisibles sur GitHub |
+| [Carton d’ouverture](diapositive-ouverture.png) | Titre, équipe, encadrant et date, 1920 × 1080 |
+| [Carton de fin](diapositive-fin.png) | QR vers l’application publiée, 1920 × 1080 |
 
-Déroulé, en 15 à 20 minutes :
+Déroulé en 15 à 20 minutes.
 
-1. le projet (diapositives 1 à 3) ;
-2. la démonstration, avec le scénario du cahier (4) ;
-3. la technique : architecture, chaîne WebXR, patrons, séquence animée (5 à 8) ;
-4. la qualité : performance, PWA, tests (9 à 11) ;
-5. le bilan et ce qui reste à mesurer sur téléphone (12 et 13).
+1. Le problème, l’objectif et les fonctions du cahier (diapositives 1 à 3).
+2. Le scénario d’utilisation et la démonstration en direct (4).
+3. L’architecture, le rendu WebGPU, la chaîne WebXR, les patrons et l’animation (5 à 8).
+4. La galerie réelle, les positions estimées et les constats tactiques (9).
+5. Les mesures sur PC, la PWA et les preuves de validation (10 à 12).
+6. Les mesures natives et les pièces de soutenance encore attendues, puis le QR (13 et 14).
 
-La démonstration en direct se place après la diapositive 4, ou à sa place. Ouvrir le paquet de
-soutenance pour évaluer cette version. La dernière diapositive identifie le QR code comme un accès
-à la publication antérieure du site public.
+Le [guide de démonstration en direct](../../guide-demonstration-soutenance.md) décrit les gestes.
+Le [conducteur de la vidéo commentée](../../guides/video-demonstration.md) fixe le montage à 4 min 50 s.
+Le QR ouvre la [publication GitHub Pages](https://bilelkhlif.github.io/footballsimulator/).
 
-Dans les diapositives 2, 4 et 8, les captures sont historiques. La diapositive 9 reprend le banc du
-[sprint 6](../sprint-6.md) sur les pions de l’époque. Les résultats automatisés de la version de
-soutenance figurent dans le [dossier d’évaluation](../../dossier-evaluation.md). La validation
-native reste à réaliser sur le TECNO selon la [recette](../../validation/recette.md).
+## Captures et mesures
+
+Les diapositives 2 et 8 utilisent des captures du coaching sur PC. La diapositive 4 présente
+des captures historiques sur PC, avec IWER pour la pose. La diapositive 9 présente le
+[Visualiseur SoccerTrack](../../visualiseur/visualiseur-moments.md#captures). Les extraits
+SoccerTrack v2 sont crédités sous CC BY 4.0. Les métriques du match décrivent les deux extraits
+comparés aux annotations SoccerTrack.
+
+Les mesures de la diapositive 10 concernent la publication 513204e dans Chrome sur PC,
+avec la vue 3D et IWER. Les résultats et références sont dans le
+[dossier d’évaluation](../../dossier-evaluation.md). Les critères natifs du
+[protocole TECNO](../../validation/recette.md) restent à exécuter.
 
 ## Source et export
 
-Le PowerPoint de 13 diapositives est la source éditable, avec notes de l’orateur. Il reprend le
-style de la présentation d’état de l’art. Le générateur pptxgenjs d’origine n’est pas archivé.
+Le PowerPoint est la source. Il conserve les patrons, le schéma WebXR, les notes et les
+références de code. Après une modification, exporter de nouveau les 14 pages en PDF dans
+PowerPoint et les diapositives 1 et 14 en PNG, à 1920 × 1080. Vérifier l’ordre des pages,
+les notes, le QR, les liens et la lisibilité à 100 %.
 
-La mise à jour de décembre 2026 a corrigé le nom de Ghassen Dalleji, l’architecture WebGPU, les
-formations et commandes, les chemins du code, le cache et la distinction entre les essais sur PC
-et les essais natifs. Le PDF et les deux images de 1920 × 1080 ont été exportés avec PowerPoint
-365 à partir de la même source éditable. Les 13 pages PDF ont été contrôlées visuellement et par
-extraction de texte. Les notes de l’orateur sont conservées dans le PPTX.
-
-Pour une nouvelle correction, éditer le PPTX, exporter de nouveau le PDF dans PowerPoint et
-exporter les diapositives 1 et 13 en PNG si elles changent. Contrôler le texte, le cadrage et les
-notes avant de remplacer la paire PPTX/PDF. [Attribution](../../../ATTRIBUTION.md)
+[Architecture et UML](../../architecture/uml.md) · [Attribution](../../../ATTRIBUTION.md)

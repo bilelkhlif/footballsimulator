@@ -137,9 +137,9 @@ Rappel : L'usage des versions "latest" depuis les CDN est proscrit.
 
 *   **Bibliothèque :** playwright-core (Microsoft, licence Apache 2.0)
 
-    * **Version fixée :** 1.64.1 (`package.json` et `package-lock.json`)
+    * **Version fixée :** 1.65.1 (`package.json` et `package-lock.json`, PR #31)
 
-    * **Lien CDN de référence :** sans objet (outil de développement installé via npm) ; référence : https://www.npmjs.com/package/playwright-core/v/1.64.1
+    * **Lien CDN de référence :** sans objet (outil de développement installé via npm) ; référence : https://www.npmjs.com/package/playwright-core/v/1.65.1
 
     * **Rôle dans le projet :** pilote Chrome pour les tests `npm test` et, depuis le sprint 6, pour la mesure des performances (`npm run bench`) ; outil de développement, jamais chargé par l'application
 
@@ -218,6 +218,26 @@ Assistants utilisés : **Claude Code** (Anthropic), du 5 au 29 novembre 2026 (mo
 **Modalité de développement.** Le travail d’implémentation, notamment la génération du code des sprints 1 à 6, des tests et de la documentation, a été réalisé avec Claude Code à partir du cahier des charges collectif et sous le pilotage technique de Bilel Khlif. Les sprints 2 et 3 sont documentés comme intégralement générés par l’assistant. La contribution étudiante porte sur les spécifications, la direction des travaux, les arbitrages, la revue des livrables, les essais physiques et l’intégration.
 
 **Traçabilité :** le champ « Prompt ou usage principal » décrit les usages documentés et le périmètre technique de l’assistance pour chaque composant ; il ne reproduit pas un historique de conversation. Les essais physiques sont distingués des vérifications automatisées et émulées.
+
+**Recette de soutenance, 3 décembre 2026.** Bilel Khlif a demandé une revue du cahier original, du
+paquet publié et des critères de réception. Codex a préparé et exécuté les contrôles sur PC, mis à jour
+le rapport, le dossier d'évaluation, le manuel, les références UML et la présentation, et préparé la
+fiche TECNO, son relevé DevTools et le dossier de tournage. Les fichiers d'acceptation distinguent
+les mesures réelles sur PC de la recette native à exécuter. Les confirmations individuelles d'Iyed
+Rachdi et de Ghassen Dalleji sur leur contribution et leur recours aux assistants restent attendues.
+Les preuves de l'historique Git et leurs entrées ci-dessous sont conservées.
+[Campagne d'acceptation](docs/validation/acceptation-soutenance.md)
+
+Codex a également reproduit la concurrence entre l'interruption demandée par HTTP et l'état final
+d'une analyse. Le correctif dans `analysis/football_analysis/jobs.py` et
+`analysis/football_analysis/server.py` sérialise la progression, l'interruption et la reprise. Le
+test déterministe dans `analysis/tests/test_server.py` suspend l'écriture au point où les deux fils
+pouvaient publier des états incompatibles.
+
+Le banc `tests/benchmark-acceptance.mjs` a aussi isolé des objets de rendu et des tampons gardés
+après les sorties XR. Codex a ajouté la libération dans le correctif source
+`tools/three-webgpu/three-webgpu.patch` et reconstruit la distribution Three.js r187. La licence MIT
+et le dépôt amont épinglé sont conservés. [Mesures et reproduction](docs/validation/performance-acceptance.md)
 
 **Contributions documentées de Bilel Khlif :**
 

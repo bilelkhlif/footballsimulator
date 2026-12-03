@@ -2263,6 +2263,8 @@ async function testResponsivePanels(browser, url) {
       await tapUi(page, '#reset-view');
       /** Compte les quatre coins et 22 joueurs que l'aide du geste pourrait couvrir. */
       const hiddenPoints = () => page.evaluate(async () => {
+        // Le recadrage applique les dimensions des commandes au passage du ResizeObserver.
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const context = await window.__aim.context();
         const { THREE, app } = context;
         const { PITCH_LENGTH, PITCH_WIDTH } = await import(new URL('src/config.mjs', document.baseURI).href);

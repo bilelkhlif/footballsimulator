@@ -1,8 +1,10 @@
 # Recette finale
 
-Cette recette distingue la version de soutenance de ses essais historiques. Le site GitHub Pages
-public correspond à une publication antérieure. Évaluer le paquet issu de la branche de soutenance
-et consigner le commit du site testé.
+Cette recette distingue les essais physiques des vérifications réalisées sur PC. Exécuter la
+recette sur le [site public](https://bilelkhlif.github.io/footballsimulator/) et consigner le commit
+du [workflow Pages](https://github.com/bilelkhlif/footballsimulator/actions/workflows/pages.yml)
+qui l’a publié. Le point de départ de la recette finale est `513204eef33b3faec4d95482a85820ec58d40f34`.
+Pour une révision ultérieure, mettre à jour le relevé et identifier à nouveau le paquet servi.
 
 Trois niveaux de validation sont distingués. Seul le premier vaut pour un critère mesuré sur téléphone :
 
@@ -12,11 +14,9 @@ Trois niveaux de validation sont distingués. Seul le premier vaut pour un crit�
 | **Émulée** | Vraie session WebXR de Chrome sur PC, avec l'émulateur IWER : table virtuelle pour le hit test, toucher simulé par une manette visant le point cliqué. Vérifiée par les tests de bout en bout en WebGPU |
 | **Automatisée** | Tests unitaires sous Node.js (WebXR et WebGPU remplacés par des doublures) et tests de bout en bout dans Chrome |
 
-**Résultat automatisé du 16 novembre 2026** : 182 tests unitaires et 79 vérifications de bout en bout, tous réussis (`npm test`).
-
-**Validation historique du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné. Détail : [regles-des-fleches.md](../architecture/regles-des-fleches.md), [ergonomie.md](../architecture/ergonomie.md), [migration-mjs.md](../architecture/migration-mjs.md).
-
-**Version des essais physiques.** Les essais physiques consignés ont été faits les 12 et 14 novembre, sur les versions publiées à ces dates, avant les sprints 5 et 6. Les essais natifs de la version de soutenance restent à faire selon les parties 5 et 6. Les résultats sur PC sont recensés dans le [dossier d’évaluation](../dossier-evaluation.md).
+Les résultats sur PC sont recensés dans le [dossier d’évaluation](../dossier-evaluation.md).
+Les essais physiques historiques ont été faits sur les versions des 12 et 14 novembre, avant les
+sprints 5 et 6. La version finale attend son relevé natif selon les parties 5 et 6.
 
 ---
 
@@ -54,7 +54,7 @@ Trois niveaux de validation sont distingués. Seul le premier vaut pour un crit�
 | Disponibilité : hors-ligne après le premier chargement | Voir le critère « hors-ligne » | Validé (automatisé) |
 | Sécurité : HTTPS exclusivement | GitHub Pages en HTTPS ; WebXR et le Service Worker exigent un contexte sécurisé | Validé |
 | Rendu WebGPU uniquement | Audit strict du paquet Pages ; tests Chrome en 3D et en AR émulée avec création WebGL interdite ; absence d’effet de `?webgl` | Résultats sur PC dans le dossier d’évaluation. Le résultat TECNO du 14 novembre concerne une version antérieure. |
-| Hors périmètre respecté (§2.5) | Ni simulation de match, ni multijoueur, ni compte, ni serveur | Validé |
+| Hors périmètre respecté (§2.5) | Le tableau publié fonctionne sans serveur ni compte. Le serveur Python d’analyse s’exécute en local à la demande. | Validé |
 
 ## 4. Ce qui reste à faire sur téléphone
 
@@ -64,50 +64,52 @@ Toute la partie 5, sur la version finale : environ 1 heure, par un membre de l'�
 
 ## 5. Protocole de validation physique
 
-Chaque essai donne un résultat simple, réussi ou non, avec sa mesure. **Ne noter « réussi » que pour ce qui a été vu sur le téléphone.** Un enregistrement d'écran du téléphone pendant les essais sert de preuve ; il est facultatif.
+Chaque essai donne un état, une mesure et un lien vers sa preuve. Utiliser la [fiche TECNO](tecno-fiche-releve.md).
+Pour la séquence de démonstration, enregistrer l’écran et, si la caméra n’apparaît pas dans la capture Android,
+filmer aussi le téléphone et la table avec un second appareil.
 
 ### P0. Préparation (10 minutes)
 
 1. Téléphone Android compatible ARCore, sous Android 12 ou plus. Chrome et les « Services Google Play pour la RA » sont à jour (Play Store).
 2. Si Chrome expose `chrome://flags/#webxr-webgpu-binding`, relever le réglage utilisé. Après modification, toucher « Relaunch ».
-3. Avec le réseau, ouvrir l'adresse sûre du [paquet de soutenance](../../README.md#déploiement) avec `?diagnostics`. Relever l'adresse et le commit servis. Attendre les badges « Rendu WebGPU » et « AR disponible (WebGPU) ». Si l'avis « Nouvelle version installée » apparaît, toucher « Recharger ».
-4. Noter le modèle du téléphone, la version d'Android et celle de Chrome (`chrome://version`).
-5. Préparer une table bien éclairée, avec un peu de texture, une pièce de monnaie et un chronomètre.
+3. Avec le réseau, ouvrir le [site public avec diagnostics](https://bilelkhlif.github.io/footballsimulator/?diagnostics&debug). Attendre les badges « Rendu WebGPU » et « AR disponible (WebGPU) ». Si l’avis « Nouvelle version installée » apparaît, toucher « Recharger ». Vérifier que la page est au premier plan et relever le commit déployé.
+4. Noter le modèle, Android, Chrome (`chrome://version`), la version des Services Google Play pour la RA et la configuration du réglage WebXR/WebGPU. En cas de refus, relever le message exact avant de modifier un réglage.
+5. Préparer une table mate et texturée, bien éclairée, une règle graduée en millimètres, un repère plat adhésif et un chronomètre. Choisir « Table · 60 cm ». Préparer une feuille de relevé et un second appareil pour le plan de preuve.
 
 ### P1. Détection de la surface et pose du terrain (BF1, BF2, BF3)
 
 1. Toucher « Entrer en AR », puis autoriser la caméra.
 2. Viser la table à environ 60 cm, en déplaçant lentement le téléphone. Attendu : un cercle doré sur la table, et l'aide « Touchez l'écran pour poser le terrain sur le cercle. »
 3. Toucher l'écran. Attendu : le terrain se pose sur le cercle, sa longueur face à soi ; la barre d'outils, « Formations » et « Séquence » apparaissent.
-4. Viser un mur ou le vide : pas de cercle ; un toucher ne pose rien.
-5. « Déplacer le terrain », viser un autre endroit de la table, toucher. Faire 3 poses en tout.
+4. Avec « Déplacer le terrain », viser un point dépourvu de surface détectée. Lorsque le réticule disparaît, vérifier qu’un toucher ne pose rien.
+5. Viser un autre endroit de la table, toucher et répéter. Faire trois poses en tout et relever « terrain posé, ancré » pour la pose conservée.
 
 **Réussi si** les 3 poses tombent sur la table, à l'endroit du cercle.
 
 ### P2. Stabilité pendant 60 secondes (critère du cahier)
 
-1. Terrain posé, poser la pièce sur la table, exactement sous un coin du plateau vu à l'écran.
-2. Lancer le chronomètre. Pendant 60 secondes, tourner lentement autour de la table en gardant le terrain à l'écran ; déplacer un joueur en chemin.
-3. Revenir au point de départ.
+1. Terrain ancré, placer le repère plat sous un coin du plateau vu à l’écran. Placer la règle à côté, dans le plan de la table. Faire une capture de départ et repérer la position du téléphone pour la comparaison finale.
+2. Lancer le chronomètre. Pendant 60 s, se déplacer lentement autour de la table en gardant le terrain visible. Déplacer un joueur en chemin. Relever l’écart visuel par rapport à la règle à 0, 15, 30, 45 et 60 s et noter toute perte de suivi ou tout saut.
+3. Revenir au point de départ à 60 s et faire une seconde capture. Noter l’écart maximal observé en millimètres et préciser la marge de lecture visuelle.
 
-**Réussi si** le coin du plateau est toujours sur la pièce, à moins de 1 cm, sans saut visible pendant la minute.
+**Réussi si** l’ancre est présente, l’écart estimé reste inférieur à 1 cm et aucun saut visible ni nouvelle pose ne survient pendant 60 s. Si aucun ancrage n’est obtenu, consigner le placement et l’ancre séparément.
 
 ### P3. Sélection et déplacement : au moins 9 essais sur 10 (critère du cahier)
 
 1. Debout à environ 60 cm de la table, mode « Déplacer ».
-2. Faire 10 essais, sur ces objets dans l'ordre : Bleus n° 1, 5, 9 et 11 ; Rouges n° 2, 6 et 10 ; le ballon ; Bleus n° 7 ; Rouges n° 8. Pour chacun, toucher l'objet, puis une place libre du terrain.
-3. Un essai réussit si l'objet touché est entouré de l'anneau doré dès le premier toucher, **et** s'il rejoint la place touchée, à moins d'une largeur de pion.
+2. Faire 10 essais dans l’ordre retenu sur la [fiche TECNO](tecno-fiche-releve.md#p3--sélection-et-déplacement). Pour chacun, toucher le joueur, puis une place libre du terrain. Un premier toucher manqué reste compté même si une seconde tentative réussit.
+3. Un essai réussit si le joueur touché est entouré de l’anneau doré dès le premier toucher et s’il rejoint la place touchée à moins d’une largeur de pion. Consigner séparément les deux résultats pour chaque essai.
 4. « Réinitialiser », puis « Confirmer ? » après au moins 0,4 s, puis refaire les 10 essais à environ 1 m de la table.
 
 **Réussi si** chaque série compte au moins 9 réussites sur 10.
 
 ### P4. Fluidité : au moins 30 images par seconde (critère du cahier)
 
-1. En AR, avec `?diagnostics` dans l'adresse, terrain posé : le panneau affiche « Images/s » et « CPU / image ».
-2. Pendant 60 secondes, en manipulant (déplacements, changement de formation, lecture d'une séquence), noter « Images/s » toutes les 10 secondes : 6 lectures.
-3. Noter une fois « CPU / image » et « Appels de dessin ».
+1. En AR native, terrain ancré, attendre que les « Images/s » se stabilisent. Ouvrir le collecteur via Chrome DevTools à distance selon la [fiche TECNO](tecno-fiche-releve.md#relevé-fps-et-ressources-par-usb). Garder le téléphone au premier plan pendant toute la mesure.
+2. Manipuler pendant 60 s. Déplacer des joueurs et le ballon, changer de formation, puis lire une séquence déjà préparée. Garder le JSON avec les six intervalles, les images rendues, le plus grand écart entre deux rendus et les ressources du moteur. Sans ordinateur, filmer le panneau et noter un relevé toutes les 10 s. Inscrire « mesures glissantes du panneau » dans la fiche pour ce mode.
+3. Noter les appels de dessin, les triangles, le temps CPU par image et la mémoire exposée par le moteur. Refaire la mesure sans enregistrement d’écran si la première mesure est proche de 30 images/s et préciser le mode de capture.
 
-**Réussi si** les 6 lectures sont toutes d'au moins 30 images par seconde. Sinon, « CPU / image » aide à trouver la cause : proche de la durée d'une image, c'est le processeur central ; faible, c'est le processeur graphique.
+**Réussi si** les six intervalles de l’essai continu atteignent au moins 30 images/s sans changement de session. En mode manuel, garder les six valeurs du panneau et signaler leur arrondi. Le temps CPU par image et les intervalles entre rendus aident à reproduire un ralentissement. Le panneau ne mesure pas le temps GPU ni l’affichage du compositeur.
 
 ### P5. Formations, flèches, annulation et interface (BF4, BF7, BF8, DOM Overlay)
 
@@ -137,7 +139,7 @@ Chaque essai donne un résultat simple, réussi ou non, avec sa mesure. **Ne not
 3. Toujours en mode avion : « Entrer en AR », poser le terrain.
 4. Mise à jour, seulement après une nouvelle publication sur `main` : rouvrir l'application avec le réseau. Attendu : l'avis « Nouvelle version installée. » ; « Recharger » donne la nouvelle version.
 
-**Réussi si** les étapes 1 à 3 donnent le résultat attendu. L'étape 4 est notée « non applicable » s'il n'y a pas eu de nouvelle publication.
+**Réussi pour le tableau hors ligne si** les étapes 1 et 2 donnent le résultat attendu. Reporter séparément le résultat de l’AR en mode avion et l’éventuel message d’ARCore. L’étape 4 est notée « non applicable » en l’absence d’une nouvelle publication sur la même origine.
 
 ### P8. Règles des flèches et visée au doigt, en AR
 
@@ -196,33 +198,20 @@ Ajouté le 29 novembre 2026 : ces commandes sont vérifiées en AR émulée (`te
 
 **Réussi si** les quatre étapes donnent le résultat attendu.
 
+### P13. Fermeture, réentrée et ressources du moteur
+
+1. Prendre un relevé du tableau après chauffe. Préparer une tactique reconnaissable et en prendre une capture.
+2. Entrer, poser, attendre quelques secondes, puis quitter avec « Quitter l’AR ». Après le retour au tableau, vérifier la tactique, la navigation et l’absence de session active. Relever les compteurs moteur au repos.
+3. Répéter le même parcours cinq fois au total, avec la même taille de terrain et la même orientation. Utiliser le geste système Retour lors d’une sixième sortie. Consigner tout refus, rechargement inattendu, dégradation visuelle ou changement d’état.
+4. Comparer principalement les sorties 1 et 5 après le même délai de stabilisation. Relever les géométries, textures, cibles de rendu et octets indiqués par le moteur. Une hausse ponctuelle peut provenir d’une allocation différée. Une croissance répétée appelle un nouveau relevé avant validation. Le compteur ne couvre pas la mémoire totale de Chrome, du compositeur ou d’ARCore.
+
+**Réussi si** les cinq cycles et la sortie système rendent le tableau interactif avec la même tactique et une session fermée, sans erreur ni accumulation observée des ressources suivies. En l’absence de compteurs, indiquer « ressources non mesurées ».
+
 ### Fiche de résultats
 
-Appareil : ____________________ · Android : ______ · Chrome : ______ · Date et heure : __________ · Testeur : ______________
-
-Version / commit testé : ____________________ · URL : ____________________ · Portrait (largeur × hauteur CSS) : __________ · Paysage : __________
-
-Installation ancienne avant fusion : oui / non · Ancienne version connue : __________ · Lien vers preuve (capture, vidéo ou relevé) : ____________________
-
-| Essai | Mesure à noter | Résultat | Réussi ? |
-| --- | --- | --- | --- |
-| P1 Pose du terrain | Poses réussies sur 3 | | |
-| P2 Stabilité, 60 s | Écart du coin avec la pièce (cm) ; saut visible ? | | |
-| P3 Sélection, 60 cm | Réussites sur 10 (essais 1 à 10 : ✓ ou ✗) | | |
-| P3 Sélection, 1 m | Réussites sur 10 | | |
-| P4 Fluidité | 6 lectures d'images/s ; CPU / image ; appels de dessin | | |
-| P5 Formations, flèches, annulation, interface | Étapes conformes sur 5 | | |
-| P6 Séquence en AR | Étapes conformes sur 6 | | |
-| P7 Hors-ligne, installation, mise à jour | Étapes conformes sur 3, et étape 4 | | |
-| P8 Règles des flèches, visée au doigt, en AR | Étapes conformes sur 8 | | |
-| P9 Interface hors AR, au doigt | Étapes conformes sur 7, dimensions et lisibilité des 12 flèches | | |
-| P10 Passage à sw.mjs | Étapes conformes sur 2, ou « non applicable » | | |
-| P11 Taille et rotation du terrain posé | Étapes conformes sur 5 ; dérive après rotation (cm) | | |
-| P12 Joueur sélectionné, tactiques enregistrées, partage | Étapes conformes sur 4 | | |
-
-Les résultats se reportent dans ce tableau, et les statuts des parties 1 et 2 ne passent à « Validé » qu'avec leur mesure.
-
-Pour chaque échec, noter l’étape, l’orientation, le message exact, la fréquence (sur 10 essais si applicable) et la preuve. Exécuter P8 et P9 sur le candidat et utiliser la même origine pour les deux versions de P10. La vidéo finale reste à réaliser par l’équipe.
+Copier la [fiche TECNO](tecno-fiche-releve.md) pour le commit testé. Pour chaque échec, garder
+l’étape, l’orientation, le message exact, la fréquence et la preuve. Renseigner les parties 1 et 2
+après revue des résultats mesurés.
 
 ## 6. Liste courte pour le TECNO POVA 6 Pro 5G
 
@@ -234,16 +223,16 @@ des tests sur PC.
 
 | N° | Point | Geste | Attendu | État |
 | --- | --- | --- | --- | --- |
-| T1 | WebGPU natif | Ouvrir avec `?diagnostics`. Relever Android, Chrome, `chrome://gpu` et le badge. | Badge « Rendu WebGPU » et panneau « WebGPU ». L’ajout de l’ancien paramètre `?webgl` ne modifie pas le moteur. | **NON VÉRIFIÉ** |
+| T1 | WebGPU natif | Ouvrir avec `?diagnostics`. Relever Android, Chrome, `chrome://gpu` et le badge. | Badge « Rendu WebGPU » et panneau « WebGPU ». | **NON VÉRIFIÉ** |
 | T2 | Liaison WebXR/WebGPU native | Vérifier la présence du badge d’AR WebGPU. Depuis le débogage USB, si disponible, relever `navigator.xr.isSessionSupported('immersive-ar')` et l’exposition de `XRGPUBinding`. Tester le réglage WebXR/WebGPU de Chrome s’il est présent. | Le navigateur prend en charge la session et affiche l’AR disponible. Consigner la configuration effective. | **NON VÉRIFIÉ** |
 | T3 | Entrée et tracking natifs (P1) | « Entrer en AR », autoriser la caméra, bouger lentement le téléphone. | Image de la caméra, suivi des mouvements, commandes visibles. | **NON VÉRIFIÉ** |
 | T4 | Hit test (P1) | Viser une table détectable, puis un point dépourvu de surface détectée. | Cercle doré sur la table. Il disparaît lorsque le hit test ne renvoie aucun résultat. | **NON VÉRIFIÉ** |
-| T5 | Ancre et stabilité (P2) | Poser sur la table, relever l’état « ancré » dans `?diagnostics`, placer une pièce sous un coin, tourner 60 s. | Ancre créée, coin à moins de 1 cm de la pièce, aucun saut. Signaler séparément un placement stable sans ancre. | **NON VÉRIFIÉ** |
+| T5 | Ancre et stabilité (P2) | Poser sur la table, relever l’état « ancré », placer le repère plat et la règle sous un coin, tourner 60 s. | Ancre créée, coin à moins de 1 cm du repère, aucun saut. Signaler séparément un placement stable sans ancre. | **NON VÉRIFIÉ** |
 | T6 | Sélection et déplacement (P3) | Dix essais à 60 cm, puis dix à 1 m sur le terrain posé. | Au moins neuf réussites sur dix à chaque distance. | **NON VÉRIFIÉ** |
-| T7 | Interaction (P5, P6, P8) | Tracer une passe, une course et un tir. Tenter un tracé interdit. Actionner Annuler, Rétablir et lire une séquence. | Aperçu précis, tracé invalide refusé, état retrouvé et terrain toujours posé. | **NON VÉRIFIÉ** |
+| T7 | Interaction (P5, P6, P8) | Déplacer le ballon, changer les formations, tracer une passe et une course. Tenter un tracé interdit. Actionner Annuler, Rétablir, confirmer Réinitialiser et lire une séquence. | Aperçu précis, tracé invalide refusé, état retrouvé et terrain toujours posé. | **NON VÉRIFIÉ** |
 | T8 | Perte et reprise du suivi | Couvrir la caméra 5 s, puis la découvrir. Refaire en visant le plafond, puis la table. Noter si une perte a été observée. | Le suivi reprend, le terrain retrouve sa pose sans nouvelle pose et la tactique est conservée. | **NON VÉRIFIÉ** |
-| T9 | Fluidité (P4) | Manipuler pendant 60 s ; relever six fois les images/s et le temps CPU dans le panneau diagnostic. | Les six relevés sont d’au moins 30 images/s. | **NON VÉRIFIÉ** |
-| T10 | Entrées et sorties répétées | Entrer, poser et quitter cinq fois. Faire une sortie supplémentaire par le bouton retour. | Vue 3D et tactique restaurées à chaque sortie, sans dégradation visible. Relever l’indicateur de mémoire s’il est fourni. | **NON VÉRIFIÉ** |
+| T9 | Fluidité (P4) | Manipuler pendant 60 s et conserver les six relevés, avec le mode de mesure. | Au moins 30 images/s à chacun des six intervalles. | **NON VÉRIFIÉ** |
+| T10 | Entrées et sorties répétées (P13) | Entrer, poser et quitter cinq fois. Faire une sortie supplémentaire par le geste système Retour. | Vue 3D et tactique restaurées, session fermée après chaque sortie. Les compteurs du moteur sont comparés. | **NON VÉRIFIÉ** |
 | T11 | Hors-ligne et mise à jour (P7, P10) | Sur une installation existante, mettre à jour en ligne puis ouvrir le tableau en mode avion. Tester séparément l’ouverture de l’AR native après préparation d’ARCore. | Tableau utilisable hors ligne, version attendue. Le résultat natif hors ligne est consigné séparément. | **NON VÉRIFIÉ** |
 
 Appareil : __________ · Android : __________ · Chrome : __________ · ARCore : __________

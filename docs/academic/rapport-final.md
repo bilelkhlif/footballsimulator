@@ -1,6 +1,8 @@
 # Rapport final : Football Simulator
 
-> Document historique : les noms `.js`, les mesures et les résultats décrivent la version de l’époque. Depuis le 23 novembre 2026, les modules applicatifs portent `.mjs` ; les liens vers le code suivent ce renommage. Voir la [migration](../architecture/migration-mjs.md).
+> Synthèse technique de soutenance, revue le 3 décembre 2026. Les comptes rendus par sprint conservent
+> les mesures historiques. La [campagne d'acceptation](../validation/acceptation-soutenance.md) rassemble
+> les mesures actuelles, les vérifications locales et les preuves qu'il reste à recueillir.
 
 **Tableau tactique de football en réalité augmentée** (AR Football Tactics)
 
@@ -9,26 +11,26 @@
 | Cadre | SUP'COM, département SIA, module Réalité Étendue, projet WebXR, 2026–2027 |
 | Équipe | Iyed Rachdi, Bilel Khlif, Ghassen Dalleji |
 | Encadrant | Dr. Ing. Mohamed-Bécha Kaâniche |
-| Version | Branche `main` du dépôt, 17 novembre 2026 |
+| Base publique de la revue | `main` à `513204eef33b3faec4d95482a85820ec58d40f34` |
 | Application | https://bilelkhlif.github.io/footballsimulator/ |
 
 ## Résumé
 
 Football Simulator pose un mini-terrain de football en 3D sur une vraie table, à travers la caméra d'un smartphone Android, depuis un simple lien web. L'utilisateur y place deux équipes, choisit leurs formations, déplace joueurs et ballon d'un toucher, trace passes et courses, annule ses actions et anime une action pas à pas.
 
-Les six sprints du cahier des charges sont livrés. Les neuf besoins fonctionnels, BF1 à BF9 dont le bonus, sont implémentés. 261 tests automatisés sont réussis, dont le parcours AR complet dans une session WebXR émulée.
+Les neuf besoins fonctionnels, BF1 à BF9 dont le bonus, sont implémentés. La campagne vérifie le parcours AR complet en WebXR émulé, ainsi que le coaching, le visualiseur et la PWA. [Résultats par suite](../validation/acceptation-soutenance.md)
 
 Le rendu passe par WebGPU, sans repli WebGL, à la demande de l'enseignant. L'application est une PWA installable, utilisable hors-ligne.
 
-Restent les mesures que seul un téléphone permet : stabilité d'une minute, sélection réussie sur 9 essais sur 10, 30 images par seconde. Reste aussi la vidéo, à tourner par l'équipe.
+La recette native doit encore relever la stabilité sur une minute, le nombre de sélections et de déplacements réussis sur dix essais et les images par seconde. Le film de soutenance exige la prise sur téléphone et la voix off de l'équipe. [Recette et critères](../validation/recette.md) · [Dossier de tournage](../guides/video-demonstration.md)
 
 ---
 
 ## 1. Contexte et objectifs
 
-Un entraîneur amateur explique sa tactique sur un tableau blanc : une vue de dessus en 2D, des déplacements difficiles à montrer, aucun partage à distance, et des logiciels 3D réservés aux clubs professionnels (cahier §1.2). Le projet y répond par une application web de réalité augmentée, sans budget ni matériel spécialisé : un smartphone Android ou un émulateur sur PC suffit (§1.1).
+Un entraîneur amateur explique sa tactique sur un tableau blanc : une vue de dessus en 2D, des déplacements difficiles à montrer, aucun partage à distance, et des logiciels 3D réservés aux clubs professionnels (cahier §1.2). Le projet y répond par une application web qui fonctionne en 3D sur PC et en RA sur un smartphone compatible. L'émulation permet de reproduire les interactions XR sur PC.
 
-Les sept objectifs du cahier (§1.4) sont atteints :
+Le cahier (§1.4) fixe sept objectifs pour le tableau :
 
 1. session `immersive-ar` ;
 2. surface détectée par hit testing ;
@@ -38,7 +40,7 @@ Les sept objectifs du cahier (§1.4) sont atteints :
 6. flèches tactiques ;
 7. installation et fonctionnement hors-ligne.
 
-La matrice de conformité complète, exigence par exigence, est dans [conformite.md](conformite.md).
+La [matrice de conformité](../conformite-cahier-des-charges.md) distingue les réalisations, les preuves automatisées et les mesures physiques à recueillir.
 
 ## 2. Ce que fait l'application
 
@@ -62,15 +64,16 @@ Le mode d'emploi illustré est le [manuel utilisateur](../guides/manuel-utilisat
 
 ## 3. Architecture
 
-L'application est entièrement exécutée dans le navigateur. Des fichiers statiques servis en HTTPS par GitHub Pages, sans serveur applicatif ni étape de compilation (cahier §3.1).
+Le tableau tactique et les démonstrations s'exécutent dans le navigateur. GitHub Pages sert le paquet statique en HTTPS. Un serveur Python local gère, en option, l'analyse des vidéos personnelles et les tâches persistantes. [Installation, paquet et déploiement](../guides/installation-deploiement.md)
 
 | Couche | Choix |
 | --- | --- |
-| Rendu | three.js r187, copié dans le dépôt ; moteur WebGPU sans repli WebGL (`src/webgpu.js`) ; matériaux traduits en WGSL, réticule écrit en TSL |
+| Rendu | Three.js r187 épinglé et construit pour WebGPU. Les matériaux TSL sont compilés en WGSL. [Module de rendu](../../src/renderer/webgpu.mjs) |
 | Réalité augmentée | WebXR : `immersive-ar`, espace `local-floor`, `hit-test`, `anchors`, `dom-overlay` ; liaison WebXR/WebGPU (`XRGPUBinding`) |
-| État tactique | Un tableau tactique (`src/tactics-board.js`) garde formations, places, ballon et flèches ; la scène ne fait que le suivre |
+| État tactique | Un [tableau tactique](../../src/tactics/tactics-board.mjs) garde formations, places, ballon et flèches. La scène observe ce modèle |
 | Interaction | Un toucher devient un rayon, puis une commande annulable |
-| PWA | `manifest.json` ; Service Worker à version de contenu (`sw.js`) |
+| PWA | `manifest.json`, [Service Worker](../../sw.mjs) et cache de coquille versionné par empreinte de contenu |
+| Visualiseur | Vidéo et suivi alignés sur l'horloge des images présentées, projection WebGPU et chronologie des constats. [Code](../../src/visualizer/README.md) |
 | Tests | `node --test` pour les tests unitaires ; Chrome piloté par `playwright-core` pour les tests de bout en bout ; émulateur IWER pour l'AR sur PC |
 
 Les quatre patrons du cahier (§3.4) sont en place :
@@ -105,17 +108,19 @@ Détail dans [sprint-5.md](sprint-5.md).
 
 **Séquence animée (sprint 6, BF9).** Une image clé garde la place des 23 objets dans le repère du terrain. La lecture avance selon le temps écoulé, dans la boucle de rendu existante ; elle interpole avec une courbe douce, exacte aux deux bouts. Enregistrer et effacer sont des commandes annulables. Toute action sur le tableau arrête la lecture.
 
-**Performance (sprint 6).** Mesure sur PC, processeur ralenti 4 fois, médiane de 3 mesures. Les pions instanciés (`InstancedMesh`) divisent les appels de dessin par deux, à image identique :
+**Performance.** Les maillages de footballeurs sont instanciés par équipe. Les tests relèvent les
+appels de dessin, les triangles, les rendus et les ressources GPU après cinq cycles d'AR. Les
+[mesures du sprint 6](sprint-6.md) concernaient les pions simplifiés. La campagne actuelle mesure les
+footballeurs 3D et consigne les limites du test sur PC. [Résultats](../validation/acceptation-soutenance.md)
 
-| Scénario | Images/s | Temps CPU du rendu | Appels de dessin |
-| --- | ---: | ---: | ---: |
-| Vue 3D au repos | 62,7 → 90,1 | 12,7 → 8,2 ms | 115 → 55 |
-| Vue 3D, changements de formation | 46,3 → 76,9 | 18,2 → 9,8 ms | 115 → 55 |
-| AR émulée, terrain posé | 47,2 → 62,5 | 13,7 → 9,1 ms | 114 → 54 |
+**PWA.** Le Service Worker installe la coquille d'un bloc dans un cache nommé d'après une empreinte
+de ses fichiers. Le coaching démarre hors ligne après installation. Les vidéos utilisent les
+réponses HTTP 206 pour les lectures partielles et restent hors de la coquille.
 
-Cette mesure compare deux versions ; elle ne remplace pas la mesure sur téléphone.
-
-**PWA (sprint 6).** Les 48 entrées de l'application sont installées d'un bloc, dans un cache nommé d'après une empreinte de leur contenu, puis servies depuis ce cache. Une page ne mélange donc jamais deux versions, et se lance hors-ligne. Sur un réseau très lent, la page est prête en 1,1 s au lieu de 3,5 s.
+**Analyse de match.** Les deux clips SoccerTrack sous CC BY 4.0 ont leurs mesures de position et de
+classement par équipe. Les 18 constats corroborés portent sur des variations de forme, d'espacement
+et de déplacement collectif. Le rapport exportable garde ses sources et ses limites.
+[Galerie](../visualiseur/visualiseur-galerie.md) · [Chronologie et validation](../visualiseur/visualiseur-moments.md)
 
 Détail dans [sprint-6.md](sprint-6.md).
 
@@ -136,13 +141,11 @@ La répartition des rôles du cahier (§5.2) était un plan. Les contributions e
 
 ## 6. Qualité et tests
 
-- **Tests unitaires** : 182, sous Node.js, avec des doublures de WebXR et de WebGPU.
-- **Tests de bout en bout** : 79, dans Chrome. Ils couvrent le rendu WebGPU sans contexte WebGL, la PWA et le hors-ligne, et le parcours AR complet dans une session émulée, en WebGPU et en mode test WebGL. Dans ce parcours, le terrain est posé, ancré, tourné, le raycasting est exact, les flèches, l'annulation et la séquence fonctionnent, et cinq entrées et sorties de suite ne laissent aucune fuite.
-- **Erreurs introduites volontairement** à chaque sprint, puis retirées : toutes détectées, dont 16 au sprint 6. Deux ne l'ont été qu'après le renforcement d'un test, l'une au sprint 5, l'autre au sprint 6.
-- **Documentation du code vérifiée par un test** : chaque fonction porte son responsable, sa date et son rôle (cahier §7.1).
-- **Diagrammes vérifiés** : les 22 diagrammes Mermaid du dépôt s'affichent avec Mermaid 11.4.1.
-
-Résultat du 17 novembre 2026 : 182 tests unitaires et 79 vérifications de bout en bout, tous réussis.
+Les suites couvrent les règles et l'historique du coaching, les sept espaces, le chargement et les
+interactions XR, l'erreur et la perte de périphérique WebGPU, le visualiseur, les rapports tactiques,
+le serveur d'analyse, la migration PWA, la navigation au clavier et les mises en page. Le contrôle
+statique suit les chemins exécutables du paquet WebGPU. Les tests de navigateur vérifient aussi les
+tentatives de création de contexte et de couche XR WebGL. [Résultats et commandes](../validation/acceptation-soutenance.md)
 
 ## 7. Validation
 
@@ -150,32 +153,34 @@ Résultat du 17 novembre 2026 : 182 tests unitaires et 79 vérifications de bout
 | --- | --- |
 | Automatisé | BF1 à BF9 ; règles de placement des formations (« 11 joueurs bien placés ») ; rendu WebGPU sans repli ; PWA et hors-ligne |
 | Émulé | Parcours AR complet : session, réticule, pose, ancre, sélection, flèches, annulation, séquence, sorties répétées |
-| Physique | 12 novembre : entrée en AR et sortie sur deux téléphones Android. 14 novembre : AR rendue en WebGPU sur le TECNO POVA 6 Pro 5G ; mode test WebGL sur le Galaxy S10e. Ces essais portaient sur des versions antérieures aux sprints 5 et 6 |
+| Physique | Les essais du 12 et du 14 novembre portent sur des versions antérieures. Le verdict natif de la version actuelle est à produire avec la fiche TECNO |
 
 **La version finale n'a pas encore été testée sur un téléphone.** Le protocole à suivre, avec ses critères et sa fiche de résultats, est dans [recette.md](../validation/recette.md#5-protocole-de-validation-physique).
 
 ## 8. Limites et perspectives
 
 - **Mesures sur téléphone à faire** : stabilité d'une minute, 9 essais sur 10, 30 images par seconde.
-- **Liaison WebXR/WebGPU** : Chrome la propose encore derrière un réglage (`chrome://flags/#webxr-webgpu-binding`). Sans WebGPU, par exemple sur Android 11 ou plus ancien, l'application affiche un message ; le mode `?webgl` ne sert qu'aux tests.
-- **Pas d'AR sur iPhone** : Safari ne propose pas de session `immersive-ar`. L'application y reste en vue 3D.
-- **Séquence non enregistrée** : elle disparaît au rechargement ; ses déplacements vont en ligne droite d'une image clé à l'autre.
-- **Perspectives** :
-  - partager une tactique par un lien ;
-  - enregistrer les séquences ;
-  - rejouer une action réelle à partir de données ouvertes, comme le suggérait l'état de l'art ;
-  - suivre l'arrivée de la liaison WebXR/WebGPU sans réglage dans Chrome.
+- **Compatibilité**. La session immersive demande Chrome, ARCore et la liaison WebXR/WebGPU. Suivre
+  le diagnostic du navigateur si le réglage d'activation est proposé. Les autres navigateurs et appareils
+  demandent une recette propre.
+- **Analyse vidéo**. Les mesures du ballon, la possession et les métriques de déplacement restent
+  indisponibles sur les extraits publics. Les essais de 90 minutes avec une charge répétée renseignent
+  la reprise, le stockage et l'export. L'inférence sur un match inédit complet reste à valider.
+- **Dossier humain**. La vidéo commentée et les confirmations personnelles d'Iyed Rachdi et de
+  Ghassen Dalleji restent nécessaires pour clôturer l'évaluation.
 
 ## 9. Conclusion
 
-Le tableau tactique demandé existe, ouvert par un lien, posé sur une vraie table, manipulable en temps réel, installable et utilisable hors-ligne. Il met en œuvre toute la chaîne WebXR, three.js et PWA du module, ainsi que les patrons de conception du cahier. Les dernières preuves attendues sont physiques : elles se mesurent sur un téléphone, avec le protocole de la recette.
+Le tableau illustre les patrons de conception du cahier, du choix d'une formation jusqu'à la scène
+WebGPU ancrée par WebXR. Les démonstrations publiques permettent d'inspecter le suivi au fil d'une
+vidéo réelle. Le dossier sépare la vérification logicielle des preuves de réception sur le téléphone.
 
 ## Documents du projet
 
 | Document | Contenu |
 | --- | --- |
 | [README](../../README.md) | Présentation, installation, tests, déploiement |
-| [conformite.md](conformite.md) | Matrice de conformité au cahier des charges |
+| [Conformité](../conformite-cahier-des-charges.md) | Matrice d'acceptation au cahier des charges |
 | [recette.md](../validation/recette.md) | Recette de BF1 à BF9, critères d'acceptation, protocole physique |
 | [manuel-utilisateur.md](../guides/manuel-utilisateur.md) | Manuel utilisateur illustré |
 | [uml.md](../architecture/uml.md) | Diagrammes UML |
@@ -186,12 +191,9 @@ Le tableau tactique demandé existe, ouvert par un lien, posé sur une vraie tab
 | [etat-de-l-art/](etat-de-l-art/) | Rapport d'état de l'art (PDF) |
 | [ATTRIBUTION.md](../../ATTRIBUTION.md) | Origine des ressources et usage de l'IA |
 
-## Addendum : retours du professeur, 23 novembre 2026
+## Retours du professeur
 
-Le corps du rapport et ses 261 tests décrivent le rendu du 17 novembre. La branche `feature/ux-fleches-mjs` ajoute les trois corrections demandées : interface mobile à icônes et aide progressive, règles des flèches validées avant commande, modules `.mjs` avec migration des installations anciennes.
-
-La reprise a corrigé des débordements démontrés à 320 × 568 et 568 × 320, conservé les commandes et le bouton de fermeture de l’aide visibles, et adapté le cadrage aux dimensions des commandes. Les panneaux longs défilent. Les limites des règles sont explicites : pas de hors-jeu déduit, pas d’identité de coureur inventée pour une fin de course.
-
-**Validation automatisée finale du 23 novembre 2026 : 226 tests unitaires et 104 vérifications de navigateur réussis (`npm test`), aucun échec et aucun cas ignoré.** Sont inclus les écrans étroits et en paysage, les sessions AR IWER en WebGPU et en mode test WebGL, les imports/MIME locaux, les en-têtes, la mise à jour cohérente de la PWA, la migration installée (un rechargement, un enregistrement et un cache), puis le démarrage hors-ligne. Aucun essai physique de cette version n’est consigné.
-
-Documentation détaillée : [ergonomie](../architecture/ergonomie.md), [règles](../architecture/regles-des-fleches.md), [migration](../architecture/migration-mjs.md). Les essais physiques P0–P10 et la vidéo restent à faire par l’équipe. Cette branche n’est pas publiée tant que sa fusion n’est pas autorisée. La PR #15 reste distincte ; son [intégration future](../visualiseur/integration-future-visualiseur.md) n’a pas été effectuée. Les [propositions d’attribution](attribution-proposee.md) sont soumises à relecture, sans modifier `ATTRIBUTION.md`.
+Les corrections du 23 novembre sont documentées dans les fiches [ergonomie](../architecture/ergonomie.md),
+[règles des flèches](../architecture/regles-des-fleches.md) et [migration `.mjs`](../architecture/migration-mjs.md).
+La [matrice d'acceptation](../conformite-cahier-des-charges.md) couvre également WebGPU et l'organisation du dépôt.
+Le [bilan historique](conformite.md) conserve le contexte de la première évaluation.

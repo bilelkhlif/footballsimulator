@@ -114,6 +114,20 @@ async function testSelectedPlayerAnimation(browser, url, record) {
       await page.waitForSelector('body.is-ready', { timeout: 20000 });
       const before = await page.evaluate(() => JSON.stringify(window.__footballSimulator.board.snapshot()));
       const target = await page.evaluate(() => window.__aim.player('blue'));
+      if (reducedMotion === 'no-preference') {
+        await page.evaluate(async () => {
+          const { JUMP } = await import(new URL('src/animation/player-warmup.mjs', document.baseURI));
+          const end = JUMP.takeoff + JUMP.duration;
+          let peak = 0;
+          const observe = () => {
+            const [entry] = window.__footballSimulator.playerAnimation.active;
+            if (entry) peak = Math.max(peak, entry.figure.bone('pelvis').position.y - 0.5);
+            if (entry?.time >= end) window.__observedWarmupPeak = peak;
+            else requestAnimationFrame(observe);
+          };
+          requestAnimationFrame(observe);
+        });
+      }
       await page.mouse.click(target.x, target.y);
       const active = () => page.evaluate(() => window.__footballSimulator.playerAnimation.active.length);
       if (reducedMotion === 'reduce') {
@@ -121,18 +135,11 @@ async function testSelectedPlayerAnimation(browser, url, record) {
         continue;
       }
       if (await active() !== 1) problems.push('aucun corps articulé après le clic');
-      // Hauteur du bassin, image par image, pendant le saut.
-      highest = await page.evaluate(async () => {
-        const [{ figure }] = window.__footballSimulator.playerAnimation.active;
-        const rest = 0.5;
-        let top = 0;
-        const start = performance.now();
-        while (performance.now() - start < 2500) {
-          top = Math.max(top, figure.bone('pelvis').position.y - rest);
-          await new Promise((resolve) => requestAnimationFrame(resolve));
-        }
-        return top;
-      });
+      // Le premier dessin peut être retardé par la compilation des shaders.
+      const sampled = await page.waitForFunction(() => window.__observedWarmupPeak !== undefined, null, { timeout: 12000 })
+        .then(() => true).catch(() => false);
+      if (sampled) highest = await page.evaluate(() => window.__observedWarmupPeak);
+      else problems.push('la routine de saut n’a pas atteint sa phase de réception');
       if (highest < 0.05) problems.push(`pas de saut (${highest.toFixed(3)})`);
       await page.evaluate(() => window.__footballSimulator.interaction.cancel());
       await page.waitForFunction(() => window.__footballSimulator.playerAnimation.active.length === 0, null, { timeout: 5000 })
@@ -143,7 +150,7 @@ async function testSelectedPlayerAnimation(browser, url, record) {
     }
   }
   problems.push(...errors);
-  record(name, problems.length ? 'échec' : 'réussi', problems.join(' ; ') || `bassin monté de ${(highest * 100).toFixed(0)} % de la taille`);
+  record(name, problems.length ? 'échec' : 'ok', problems.join(' ; ') || `bassin monté de ${(highest * 100).toFixed(0)} % de la taille`);
 }
 
 /**

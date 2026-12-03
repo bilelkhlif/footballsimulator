@@ -273,8 +273,8 @@ class AnalysisWorker(threading.Thread):
         self._interrupts: set[str] = set()
         self._submission_lock = threading.Lock()
 
-    def submit(self, job_id: str) -> bool:
-        """Met un travail en file.
+    def submit(self, job_id: str, *, resume: bool = False) -> bool:
+        """Met un travail en file et vérifie l'état sous verrou pour une reprise.
 
         @responsable Bilel Khlif
         @date 2026-11-17
@@ -283,9 +283,13 @@ class AnalysisWorker(threading.Thread):
         with self._submission_lock:
             if job_id in self._pending:
                 return False
-            self._pending.add(job_id)
+            if resume:
+                status = self.store.get(job_id)
+                if not status or status["status"] not in ("failed", "interrupted") or not status.get("resumable"):
+                    return False
             self.store.update(job_id, status="queued", progress={"stage": "file", "fraction": None,
                                                                   "message": "En attente d'analyse"})
+            self._pending.add(job_id)
             self.jobs.put(job_id)
             return True
 
@@ -324,9 +328,6 @@ class AnalysisWorker(threading.Thread):
             try:
                 self.process(job_id)
             finally:
-                with self._submission_lock:
-                    self._pending.discard(job_id)
-                    self._interrupts.discard(job_id)
                 self.jobs.task_done()
 
     def process(self, job_id: str) -> None:
@@ -340,16 +341,22 @@ class AnalysisWorker(threading.Thread):
             # L'interruption et le passage en cours partagent le même verrou : un état lu avant
             # son acquisition pourrait être périmé et relancer un travail déjà interrompu.
             current = self.store.get(job_id)
-            if current is None or current["status"] != "queued":
+            if current is None:
+                self._pending.discard(job_id)
+                self._interrupts.discard(job_id)
+                return
+            if current["status"] != "queued":
                 return  # entrée de file périmée, ou interruption ayant gagné le démarrage
             self._interrupts.discard(job_id)
             status = self.store.update(job_id, status="running", startedAt=_now(), error=None, interruptRequested=False)
 
         def report(stage: str, fraction: float | None, message: str) -> None:
             """Recopie la progression dans l'état du travail."""
-            if job_id in self._interrupts:
-                raise AnalysisInterrupted()
-            self.store.update(job_id, progress={"stage": stage, "fraction": fraction, "message": message})
+            # Même ordre que la requête HTTP : verrou de transition, puis écriture du statut.
+            with self._submission_lock:
+                if job_id in self._interrupts:
+                    raise AnalysisInterrupted()
+                self.store.update(job_id, progress={"stage": stage, "fraction": fraction, "message": message})
 
         try:
             if self.chunked:
@@ -361,13 +368,17 @@ class AnalysisWorker(threading.Thread):
                 temporary = self.store.tracking(job_id).with_suffix(".tmp")
                 temporary.write_bytes(json.dumps(document, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
                 os.replace(temporary, self.store.tracking(job_id))
-            self.store.update(job_id, status="done", finishedAt=_now(), metrics=document.get("metrics"),
-                              limitations=document.get("limitations"), progress=None, resumable=False)
+            outcome = {"status": "done", "metrics": document.get("metrics"),
+                       "limitations": document.get("limitations"), "progress": None, "resumable": False}
         except AnalysisInterrupted:
-            self.store.update(job_id, status="interrupted", finishedAt=_now(), progress=None, interruptRequested=False,
-                              error="Analyse interrompue à la demande ; les segments validés sont conservés.",
-                              resumable=self.chunked)
+            outcome = {"status": "interrupted", "progress": None, "resumable": self.chunked,
+                       "error": "Analyse interrompue à la demande ; les segments validés sont conservés."}
         except Exception as error:  # l'erreur est rapportée à l'utilisateur, le fil continue
             traceback.print_exc()
-            self.store.update(job_id, status="failed", finishedAt=_now(), error=str(error) or type(error).__name__,
-                              resumable=self.chunked and self.store.database(job_id).is_file())
+            outcome = {"status": "failed", "error": str(error) or type(error).__name__,
+                       "resumable": self.chunked and self.store.database(job_id).is_file()}
+        with self._submission_lock:
+            # Le travail est reprenable dès que l'état terminal est visible.
+            self._pending.discard(job_id)
+            self._interrupts.discard(job_id)
+            self.store.update(job_id, finishedAt=_now(), interruptRequested=False, **outcome)

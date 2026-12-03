@@ -1,14 +1,14 @@
 # Index de la documentation
 
-Où trouver quoi. Les résultats des tests sont dans un seul tableau daté, dans le
-[README du dépôt](../README.md) ; les autres documents y renvoient.
+Le [dossier d'acceptation](validation/acceptation-soutenance.md) rassemble les résultats datés,
+la version contrôlée et les preuves restantes. Le [README du dépôt](../README.md) guide la lecture.
 
 ## Commencer ici
 
 | Pour… | Lire |
 | --- | --- |
 | Évaluer le projet | [dossier-evaluation.md](dossier-evaluation.md), puis [conformite-cahier-des-charges.md](conformite-cahier-des-charges.md) |
-| Comprendre, lancer et faire évoluer le code | [technique.md](architecture/technique.md) : point d'entrée unique |
+| Comprendre, lancer et faire évoluer le code | [installation et déploiement](guides/installation-deploiement.md) · [technique](architecture/technique.md) |
 | Utiliser l'application | [manuel-utilisateur.md](guides/manuel-utilisateur.md) |
 | Préparer la soutenance | [guide-demonstration-soutenance.md](guide-demonstration-soutenance.md), [explications-techniques.md](architecture/explications-techniques.md), [presentation/](academic/presentation/README.md) |
 | Trouver un module du code | [guide-du-code.md](guide-du-code.md), section 0 : chaque module avec son rôle et ses tests |
@@ -29,7 +29,7 @@ Les documents d'évaluation sont à la racine de `docs/` ; les autres sont rang�
 | [`archives/`](archives/) | revues ponctuelles, gardées telles quelles |
 | [`images/`](images/) | captures et figures |
 
-**Documents historiques.** Les comptes rendus de sprint, le rapport final et le bilan du 17 novembre décrivent
+**Documents historiques.** Les comptes rendus de sprint et le bilan du 17 novembre décrivent
 l'état du projet à leur date. Leurs liens mènent aux fichiers actuels ; les anciens noms `.js` d'avant le
 23 novembre y restent tels quels. Les revues de [`archives/`](archives/) gardent les chemins de leur époque.
 Le contrôle [`tests/navigation-check.mjs`](../tests/navigation-check.mjs) déclare ces exceptions.
@@ -54,8 +54,10 @@ Le contrôle [`tests/navigation-check.mjs`](../tests/navigation-check.mjs) décl
 | --- | --- |
 | [sprint-1.md](academic/sprint-1.md) à [sprint-6.md](academic/sprint-6.md) | Comptes rendus des six sprints du cahier |
 | [rapport-final.md](academic/rapport-final.md) | Rapport final |
-| [recette.md](validation/recette.md) | Recette : BF1 à BF9, critères d'acceptation, protocole sur téléphone (P0 à P12) |
-| [conformite-cahier-des-charges.md](conformite-cahier-des-charges.md) | Matrice actuelle des exigences du cahier, du 25 novembre 2026 |
+| [recette.md](validation/recette.md) | Recette de BF1 à BF9 et protocole natif P0 à P13 |
+| [Fiche TECNO](validation/tecno-fiche-releve.md) et [relevé DevTools](validation/tecno-releve.mjs) | Mesures et observations à recueillir sur le téléphone |
+| [Performance](validation/performance-acceptance.md) | Mesures des footballeurs 3D et cycles IWER sur PC |
+| [conformite-cahier-des-charges.md](conformite-cahier-des-charges.md) | Matrice revue le 3 décembre 2026 |
 | [conformite.md](academic/conformite.md) | Bilan historique du 17 novembre 2026, avec l'addendum du 23 novembre |
 | [video-demonstration.md](guides/video-demonstration.md) | Storyboard et voix off de la vidéo |
 | [etat-de-l-art/](academic/etat-de-l-art/README.md) | Rapport d'état de l'art (LaTeX, PDF) |

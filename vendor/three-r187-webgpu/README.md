@@ -27,6 +27,8 @@ node tests/pages-webgpu-upgrade.mjs _site-webgpu
 
 Les entrées `three.mjs`, `three.tsl.mjs` et `addons/controls/OrbitControls.mjs` partagent les classes du cœur via les modules `chunks/`. Le patch `three-webgpu.patch`, la recette `build.mjs` et l’audit `audit.mjs` sont dans `tools/three-webgpu/` dans le dépôt. L’audit contrôle les modules et les liens réels du graphe, recherche les appels de rendu interdits dans l’AST JavaScript émis et vérifie les exports que le code de l’application importe ou utilise. Le rapport fournit les empreintes de chaque module produit et la liste des exports vérifiés.
 
+Le patch libère aussi les objets de rendu en fin de session XR avant de retirer leurs contextes. Chaque objet détache ses écouteurs et rend ses références au pipeline, aux liaisons uniformes et aux nœuds du moteur. La recette du paquet contrôle ces références et les compteurs GPU après cinq sorties consécutives. [Mesure et reproduction](../../docs/validation/performance-acceptance.md)
+
 Les cartes d’import de l’application et du visualiseur consomment ces fichiers directement. Le paquet Pages reprend les mêmes fichiers à la racine `vendor/three-r187-webgpu/`, avec `LICENSE`, `LICENSE-earcut` et `build-info.json`. Le Service Worker précache les trois entrées et leurs deux modules partagés avec la même version de la coquille. Le banc de test sert le paquet Pages sous `/footballsimulator/`.
 
 L’audit Pages produit l’inventaire JavaScript complet et indique les chemins et les lignes en échec. Il n’a qu’un mode, strict : tout chemin WebGL, moteur de repli, module non déclaré ou fichier manquant donne un code de sortie non nul.
