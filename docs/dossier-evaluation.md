@@ -2,12 +2,13 @@
 
 Point d'entrée pour l'évaluation du projet du module « WebXR : réalité augmentée et calcul spatial »
 (SUP'COM, INDP3-SIA, 2026–2027). Équipe : Iyed Rachdi, Bilel Khlif, Ghassen Dalleji. Encadrant :
-Dr. Ing. Mohamed-Bécha Kaâniche. Ce dossier accompagne `release/professor-final`. La version
-associe les fonctionnalités intégrées dans `main`, la réorganisation de la PR #42 et la migration
-WebGPU. Les PR de recherche #43–#45 restent sur leurs branches.
+Dr. Ing. Mohamed-Bécha Kaâniche. Le présent dossier couvre la version académique et conserve l'historique de la recette
+`release/professor-final`. Depuis le 3 décembre 2026, `main` comprend également la galerie
+SoccerTrack M7/M2 et la PR #50 (moments géométriques, tracés WebGPU et chronologie).
+Les PR de recherche #43–#45 restent expérimentales et séparées.
 
-- **Version à évaluer** : servir le [paquet préparé depuis le dépôt](../README.md#déploiement).
-- **Site public** : https://bilelkhlif.github.io/footballsimulator/ (publication antérieure à ce candidat).
+- **Version à évaluer** : [version publiée depuis `main`](https://bilelkhlif.github.io/footballsimulator/) ; conserver le [protocole de recette](validation/recette.md) pour les vérifications natives.
+- **Site public** : https://bilelkhlif.github.io/footballsimulator/ (GitHub Pages).
 - **Code** : https://github.com/bilelkhlif/footballsimulator
 
 ## 1. Ordre de lecture
@@ -34,7 +35,17 @@ WebGPU. Les PR de recherche #43–#45 restent sur leurs branches.
 | Documentation technique | README, [architecture.md](architecture.md), [guide-du-code.md](guide-du-code.md), [explications-techniques.md](architecture/explications-techniques.md) | Livré |
 | Manuel utilisateur illustré | [manuel-utilisateur.md](guides/manuel-utilisateur.md) | Livré |
 | Vidéo de 5 minutes au plus | [storyboard et voix off](guides/video-demonstration.md) | **À tourner par l'équipe** |
-| Paquet GitHub Pages | préparation locale du site | Candidat non publié ; le lien public ouvre la version précédente |
+| Paquet GitHub Pages | publication depuis `main` sur GitHub Pages | Déployé après la fusion de la PR #50 ; statut de la publication à vérifier dans Actions |
+
+## État d'intégration au 3 décembre 2026
+
+- La [PR #50](https://github.com/bilelkhlif/footballsimulator/pull/50) est fusionnée dans `main` au commit `c2bc717b93935e38938d39606fb74aacab2e2ea6`. La série de tests GitHub post-fusion a réussi ; le statut Pages se vérifie dans [Actions](https://github.com/bilelkhlif/footballsimulator/actions).
+- La galerie publique comprend M7 (29,04 s) et M2 (30 s). La [documentation de validation](visualiseur/visualiseur-galerie.md) distingue leurs écarts de position et limitations.
+- La PR #50 apporte 18 moments de **géométrie collective** corroborés sur les deux clips (7 sur M7, 11 sur M2), avec rejeu, superpositions WebGPU et export JSON. Ce ne sont pas des évaluations validées d'intentions, de pressing, de possession ou de choix tactiques. [Protocole et limites](visualiseur/visualiseur-moments.md).
+- Les résultats de campagne déclarés pour PR #50 sont de 475 tests JavaScript, 256 contrôles Chrome et 163 tests Python ; les quatre contrôles GitHub sur son commit ont réussi. Ils ne remplacent pas les vérifications sur téléphone Android réel.
+- L'essai de 90 minutes a réutilisé des observations M2 pour éprouver stockage, reprise, export et navigation. **Il ne valide pas l'inférence réelle d'un match entier inédit.**
+- **Restent requis pour la soutenance** : recette native P0–P12 sur la version actuelle, mesure de stabilité et de fluidité AR, vidéo commentée de cinq minutes maximum et confirmations des contributions/assistants par les coauteurs. Ces éléments ne sont pas réputés achevés par la fusion.
+- Les résultats chiffrés ci-dessous sont des références historiques datées, **pas** les chiffres de la version actuelle.
 
 ## 3. Résultats vérifiables
 
