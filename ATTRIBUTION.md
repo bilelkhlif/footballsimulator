@@ -554,6 +554,14 @@ ses images de mise au point. Les annotations MOT et GSR fournies par SoccerTrack
 les sorties du pipeline. Les positions et les identifiants affichés proviennent du suivi calculé.
 [Galerie, protocole et décisions d’admission](docs/visualiseur/visualiseur-galerie.md)
 
+**Moments tactiques.** Bilel Khlif a choisi une référence visuelle pour l’espace d’analyse et demandé
+des constats de déplacement vérifiables dans le terrain. Codex a intégré l’interface, le moteur de
+constats (`tactical_events.py`), l’adaptation aux segments SQLite (`tactical_reports.py`), le contrôle
+du rapport (`tactical-report.mjs`) et ses tracés WebGPU (`tactical-overlay.mjs`). Les références MOT
+et GSR restent attribuées aux auteurs de SoccerTrack v2. La comparaison ne constitue pas une
+validation de l’intention tactique. Les décisions d’admission et les sources étudiées sont
+consignées avec l’analyse. [Moments, preuves et limites](docs/visualiseur/visualiseur-moments.md)
+
 **Déclarations à confirmer par les coauteurs.** Les huit entrées suivantes décrivent ce que montrent Git et GitHub pour les pull requests d'Iyed Rachdi et de Ghassen Dalleji fusionnées du 26 au 28 novembre 2026 : auteur, commits, fichiers créés, tests ajoutés. Elles ont été préparées le 29 novembre 2026 sans eux, à la demande de Bilel Khlif. **L'usage d'un assistant, les consignes données et les vérifications faites restent à déclarer par chacun**, qui complète ou corrige son entrée ; tant que ce n'est pas fait, ce ne sont pas des déclarations définitives.
 
 *   **Composant ou Shader concerné :** *(déclaration à confirmer par Iyed Rachdi)* automatisation du dépôt, phase 1 (PR #26 : 6 commits d'Iyed Rachdi, fusionnée par lui le 26 novembre 2026) : intégration continue (`.github/workflows/tests.yml` : tests unitaires sur Node.js 20, 22 et 24, empreinte de la coquille, en-têtes de documentation), déploiement GitHub Pages par Actions après des tests verts (`.github/workflows/pages.yml`), modèles de pull request et d'issues (`.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/`), Dependabot (`.github/dependabot.yml`), index `docs/README.md` et archivage des revues dans `docs/archives/`

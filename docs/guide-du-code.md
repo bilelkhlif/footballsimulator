@@ -202,6 +202,8 @@ calibration, la préparation des annotations de référence et la mesure des éc
 | [`tracking-store.mjs`](../src/visualizer/tracking-store.mjs) | Données de suivi en mémoire, interpolation à un instant de la vidéo. | `paged-tracking.test.mjs`, `visualizer.test.mjs` |
 | [`paged-tracking-store.mjs`](../src/visualizer/paged-tracking-store.mjs) | Lecture horodatée des longues analyses, segment par segment. | `paged-tracking.test.mjs` |
 | [`overlay-pitch.mjs`](../src/visualizer/overlay-pitch.mjs) | Terrain 3D WebGPU synchronisé à la vidéo. | `visualizer.test.mjs` |
+| [`tactical-report.mjs`](../src/visualizer/tactical-report.mjs) | Contrat des moments tactiques, contrôle des coordonnées, couverture et masquage sur les coupures. | `tactical-report.test.mjs` |
+| [`tactical-overlay.mjs`](../src/visualizer/tactical-overlay.mjs) | Anneaux, contours avant et après, surface et flèche du moment sélectionné. | `tactical-report.test.mjs`, `visualizer-tactical-tests.mjs` |
 | [`overlay-frame.mjs`](../src/visualizer/overlay-frame.mjs) | Déplacement, redimensionnement, réduction et verrouillage du panneau 3D. | `visualizer.test.mjs` |
 | [`auto-placement.mjs`](../src/visualizer/auto-placement.mjs) | Placement automatique lorsque le panneau 3D est incrusté sur la vidéo. | `visualizer.test.mjs` |
 | [`video-annotations.mjs`](../src/visualizer/video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). | `visualizer.test.mjs` |

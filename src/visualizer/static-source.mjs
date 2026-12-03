@@ -455,6 +455,23 @@ export class StaticAnalysisSource {
   }
 
   /**
+   * Rapport des moments évalués, chargé à part des données de suivi et vérifié.
+   * @param {string} id
+   * @param {{signal?: AbortSignal}} [options]
+   * @returns {Promise<object|null>}
+   * @responsable Bilel Khlif
+   * @date 2026-12-02
+   * @role Visualiseur de match — moments tactiques d'un export
+   */
+  async getTacticalReport(id, { signal } = {}) {
+    const bundle = await this.#bundle(id, signal);
+    const report = bundle.manifest.files?.['tactics.json'];
+    return report ? this.#readJson(this.#inside(bundle.base, report.file), {
+      sha256: report.sha256, signal, label: 'moments tactiques',
+    }) : null;
+  }
+
+  /**
    * Pas de document complet en mode démo : la lecture se fait par fenêtres.
    * @returns {Promise<never>}
    * @responsable Bilel Khlif

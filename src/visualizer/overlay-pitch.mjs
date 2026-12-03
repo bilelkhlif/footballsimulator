@@ -25,6 +25,7 @@ import { buildArrowGeometry } from '../renderer/tactical-arrows.mjs';
 import { createWebGpuRenderer } from '../renderer/webgpu.mjs';
 import { isPlausibleStep } from './analytics.mjs';
 import { accentOnWhite } from './video-annotations.mjs';
+import { TacticalOverlay } from './tactical-overlay.mjs';
 
 /**
  * Règle une portée de validation interrompue par la disparition du processus GPU de Chrome.
@@ -249,6 +250,7 @@ export class OverlayPitch {
     this.ball.visible = false;
     this.pitchGroup.add(this.ball);
     this.#createMarkers();
+    this.tactical = new TacticalOverlay(this.pitchGroup);
     this.hitboxes = [];
     this.#listenForTaps();
     this.resize(container.clientWidth, container.clientHeight);
@@ -434,12 +436,13 @@ export class OverlayPitch {
    * @param {boolean} options.showTrails
    * @param {boolean} options.showArrows
    * @param {Map<number, number[]>} options.centroids centre de chaque équipe
+   * @param {object|null} [options.tacticalEvent] moment choisi, dans l'intervalle étudié
    * @returns {{placed: number, calibrated: boolean}}
    * @responsable Bilel Khlif
    * @date 2026-11-17
    * @role Visualiseur de match — terrain 3D
    */
-  update(sample, { selectedId, velocities, histories, showTrails, showArrows, centroids }) {
+  update(sample, { selectedId, velocities, histories, showTrails, showArrows, centroids, tacticalEvent = null }) {
     const calibrated = sample.frame?.calibration?.status === 'ok';
     const groups = new Map([...this.pools.keys()].map((key) => [key, []]));
     if (calibrated) {
@@ -487,6 +490,7 @@ export class OverlayPitch {
         marker.material.color.set(this.pools.get(String(team))?.team.cssColor ?? '#ffffff');
       }
     }
+    this.tactical.update(calibrated ? tacticalEvent : null, sample.objects);
     return { placed, calibrated };
   }
 

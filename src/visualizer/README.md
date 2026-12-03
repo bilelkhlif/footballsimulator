@@ -18,7 +18,9 @@ match** et le sélecteur restent accessibles.
 La vidéo reste au premier plan. Le terrain 3D WebGPU est placé à côté ou en dessous selon la largeur
 d’écran et le format source. La barre du terrain donne accès à l’incrustation, à la réduction et au
 menu des autres commandes, dont le verrouillage et le placement automatique. Le visualiseur signale
-les images non calibrées et masque leurs positions et mesures.
+les images non calibrées et masque leurs positions et mesures. Les moments clés ouvrent une
+image, une preuve et le tracé de la même période. L'analyse locale demande son rapport après la
+fin de la publication des segments. [Moments, rejeu et validation](../../docs/visualiseur/visualiseur-moments.md)
 
 Après une perte de périphérique WebGPU, le visualiseur tente une restauration automatique par page.
 La vidéo, son instant, les annotations et la sélection restent disponibles. Si la restauration
@@ -35,6 +37,8 @@ maximum.
 | [`tracking-store.mjs`](tracking-store.mjs) | Données de suivi en mémoire, interpolation à un instant de la vidéo. |
 | [`paged-tracking-store.mjs`](paged-tracking-store.mjs) | Lecture horodatée des longues analyses, segment par segment. |
 | [`overlay-pitch.mjs`](overlay-pitch.mjs) | Terrain 3D WebGPU synchronisé à la vidéo. |
+| [`tactical-report.mjs`](tactical-report.mjs) | Contrôle du rapport horodaté et des conditions d'affichage. |
+| [`tactical-overlay.mjs`](tactical-overlay.mjs) | Comparaison avant et après, flèche collective et surbrillance. |
 | [`overlay-frame.mjs`](overlay-frame.mjs) | Déplacement, redimensionnement, réduction et verrouillage du panneau 3D. |
 | [`auto-placement.mjs`](auto-placement.mjs) | Placement automatique quand le panneau 3D est incrusté. |
 | [`video-annotations.mjs`](video-annotations.mjs) | Annotations dessinées sur la vidéo (boîtes, identifiants, équipes). |

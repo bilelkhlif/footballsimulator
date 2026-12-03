@@ -165,6 +165,8 @@ path = [
   "analysis/validation/soccertrack-m2-camera-intrinsics.npz",
   "docs/images/visualiseur/reference-soccertrack-*",
   "docs/images/visualiseur/galerie-soccertrack-*",
+  "docs/images/visualiseur/moments-soccertrack-*",
+  "docs/validation/soccertrack-m*-tactical-evidence.json",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = [

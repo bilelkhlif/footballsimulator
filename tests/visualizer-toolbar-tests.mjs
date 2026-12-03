@@ -24,14 +24,14 @@ const VIEWPORTS = [
  * @param {string} [screenshotDirectory]
  * @returns {Promise<string[]>} preuves par zone de visualisation
  * @responsable Bilel Khlif
- * @date 2026-12-01
+ * @date 2026-12-02
  * @role Tests navigateur — barre du terrain 3D, captures et mise en page
  */
 export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
   const results = [];
   if (screenshotDirectory) await mkdir(screenshotDirectory, { recursive: true });
   for (const { name, viewport, hasTouch } of VIEWPORTS) {
-    const context = await browser.newContext({ viewport, hasTouch, isMobile: hasTouch, serviceWorkers: 'block' });
+    const context = await browser.newContext({ viewport, hasTouch, isMobile: hasTouch, colorScheme: 'dark', serviceWorkers: 'block' });
     try {
       const page = await context.newPage();
       const errors = [];
@@ -56,21 +56,30 @@ export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
         const stage = document.querySelector('#stage').getBoundingClientRect();
         const pitch = document.querySelector('#pitch-panel').getBoundingClientRect();
         const sidebar = document.querySelector('.vz-side').getBoundingClientRect();
+        const workspace = document.querySelector('.vz-player').getBoundingClientRect();
+        const timeline = document.querySelector('#tactical-timeline').getBoundingClientRect();
         const gallery = document.querySelector('#demo-gallery-section').getBoundingClientRect();
         const selector = document.querySelector('#demo-controls').getBoundingClientRect();
         const row = document.querySelector('#demo-gallery');
-        return { stageWidth: stage.width, stageTop: stage.top, pitchWidth: pitch.width, stacked: stage.bottom <= pitch.top,
-          videoFirst: sidebar.top >= stage.bottom, galleryHeight: gallery.height, integrated: selector.bottom <= stage.top
-            && stage.bottom < gallery.top && gallery.bottom <= pitch.top && getComputedStyle(row).overflowX === 'auto',
+        return { stageWidth: stage.width, stageTop: stage.top, pitchWidth: pitch.width,
+          beside: stage.right <= pitch.left && stage.right <= sidebar.left && pitch.top < stage.bottom,
+          stacked: stage.bottom <= pitch.top && stage.bottom <= sidebar.top, galleryHeight: gallery.height,
+          integrated: selector.bottom <= stage.top && workspace.bottom <= gallery.top && getComputedStyle(row).overflowX === 'auto',
+          timelineBelow: timeline.height === 0 || (workspace.bottom <= timeline.top && timeline.bottom <= gallery.top),
           viewportWidth: window.innerWidth, pageWidth: document.documentElement.scrollWidth };
       });
-      assert.ok(initial.stacked && initial.videoFirst, `${name}: terrain distinct et vidéo en premier`);
-      assert.ok(initial.stageWidth >= initial.pitchWidth && initial.stageWidth >= viewport.width * .94, `${name}: vidéo dominante`);
+      assert.ok(name === 'desktop' ? initial.beside : initial.stacked, `${name}: terrain séparé et contexte distinct de la vidéo`);
+      const minShare = name === 'desktop' ? .70 : .94;
+      assert.ok(initial.stageWidth >= initial.pitchWidth && initial.stageWidth >= viewport.width * minShare, `${name}: vidéo dominante`);
       if (name === 'mobile') assert.ok(initial.stageTop < 180, `${name}: vidéo proche du haut (${initial.stageTop} px)`);
-      assert.ok(initial.integrated, `${name}: sélecteur avant la vidéo, galerie défilante après les commandes`);
+      assert.ok(initial.integrated && initial.timelineBelow, `${name}: sélecteur avant la vidéo, chronologie puis galerie sous le lecteur`);
       assert.ok(initial.galleryHeight <= 120, `${name}: galerie compacte (${initial.galleryHeight} px)`);
       assert.equal(initial.pageWidth, initial.viewportWidth, `${name}: aucun débordement horizontal`);
       assert.ok(await pitchPixels(page, '#pitch-view canvas') > 100, `${name}: pixels visibles du terrain WebGPU`);
+      assert.equal(await page.locator('.vz-reliability').isVisible(), true);
+      assert.equal(await page.locator('.vz-selection').isHidden(), true);
+      assert.equal(await page.locator('#tactical-details').isHidden(), true);
+      assert.equal(await page.getByRole('link', { name: 'Moments clés' }).getAttribute('href'), '#tactical-timeline');
       assert.equal(await page.getByLabel('Matchs', { exact: true }).inputValue(), 'soccertrack-m7');
       const activeCard = page.locator('#demo-gallery .vz-match[aria-pressed="true"]');
       assert.equal(await activeCard.getAttribute('data-demo-id'), 'soccertrack-m7');
@@ -96,6 +105,16 @@ export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
         await page.screenshot({ path: path.join(screenshotDirectory, `visualiseur-${name}${suffix}.png`), fullPage: true });
       };
       await capture('');
+      if (name === 'desktop') {
+        const background = () => page.locator('body').evaluate((body) => getComputedStyle(body).backgroundColor);
+        const dark = await background();
+        await page.emulateMedia({ colorScheme: 'light' });
+        assert.notEqual(await background(), dark);
+        assert.equal(await page.locator('html').evaluate((html) => getComputedStyle(html).colorScheme), 'light');
+        await capture('-clair');
+        await page.emulateMedia({ colorScheme: 'dark' });
+        assert.equal(await background(), dark);
+      }
       assert.equal(await menu.isHidden(), true);
       await more.focus();
       await more.press('Enter');
@@ -139,6 +158,32 @@ export async function testVisualizerToolbar(browser, url, screenshotDirectory) {
       await placement.click();
       assert.equal(await placement.getAttribute('aria-pressed'), 'false');
       assert.equal(await page.locator('#pitch-dock').isVisible(), true);
+
+      const moments = page.getByRole('link', { name: 'Moments clés' });
+      const event = page.locator('#tactical-events .vz-event').first();
+      await event.waitFor({ state: 'visible' });
+      if (hasTouch) {
+        await moments.tap();
+        await event.tap();
+      } else {
+        await moments.press('Enter');
+        await event.press('Enter');
+      }
+      assert.equal(await event.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('#tactical-details').isVisible(), true);
+      assert.equal(await page.locator('#tactical-title').innerText(), await event.locator('span').innerText());
+      assert.equal(await page.locator('#tactical-replay').isVisible(), true);
+      await page.waitForFunction(() => {
+        const snapshot = window.__matchVisualizer.snapshot();
+        return snapshot.tactics.selected && snapshot.tactics.visible && snapshot.tactics.highlighted > 0
+          && Math.abs(snapshot.currentTime - snapshot.sampleTime) < .08;
+      });
+      await capture('-moment');
+      if (name === 'desktop') {
+        await placement.click();
+        assert.equal(await placement.getAttribute('aria-pressed'), 'true');
+        await capture('-moment-incruste');
+      }
       assert.deepEqual(errors, []);
       const { attempts, xrLayerAttempts, gpuErrors } = await page.evaluate(() => window.__iwerGpuProof);
       assert.deepEqual([attempts, xrLayerAttempts, gpuErrors], [[], [], []]);

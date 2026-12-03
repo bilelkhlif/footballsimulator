@@ -37,12 +37,13 @@
   <!-- Barre du haut : mode (démonstration ou analyse locale), état de fonctionnement, commandes du mode -->
   <header class="vz-bar">
     <a id="back-to-board" class="vz-button vz-back" href="index.html" aria-label="Revenir au tableau tactique" title="Revenir au tableau tactique">Tableau tactique</a>
-    <h1 class="vz-title">Visualiseur de match <span class="vz-beta" title="Fonction en version bêta">Bêta</span></h1>
+    <h1 class="vz-title">Visualiseur de match <small>Bêta</small></h1>
     <button id="theme-toggle" class="vz-chip vz-theme" type="button" aria-label="Thème automatique ; changer">Thème : Auto</button>
     <div class="vz-modes" role="group" aria-label="Mode du visualiseur">
       <button id="mode-demo" class="vz-mode" type="button" aria-pressed="false">Explorer la démo</button>
       <button id="mode-local" class="vz-mode" type="button" aria-pressed="false">Analyser ma vidéo</button>
     </div>
+    <a class="vz-mode vz-moments-link" href="#tactical-timeline">Moments clés</a>
     <p id="connection-state" class="vz-state" role="status" aria-live="polite"></p>
     <!-- Mode analyse locale : serveur Python sur la boucle locale de cet ordinateur -->
     <div id="local-controls" class="vz-group" hidden>
@@ -108,9 +109,6 @@
             <button id="pitch-restore" class="vz-chip" type="button" aria-controls="pitch-panel" hidden>Rouvrir le terrain 3D</button>
             <span id="team-legend" class="vz-legend"></span>
           </div>
-          <section id="demo-gallery-section" class="vz-gallery" aria-label="Choisir un match" hidden>
-            <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
-          </section>
         </div>
         <div id="pitch-dock" class="vz-pitch-dock" aria-hidden="true"></div>
         <div id="pitch-panel" class="vz-panel" role="group" aria-label="Terrain 3D">
@@ -135,55 +133,77 @@
           <div id="pitch-view" class="vz-panel-view"></div>
           <div id="pitch-panel-resize" class="vz-resize" title="Redimensionner" aria-hidden="true"></div>
         </div>
-        <details id="provenance-panel" class="vz-card vz-provenance" hidden>
-          <summary>Source et licence de la vidéo</summary>
-          <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
-        </details>
+        <aside class="vz-side" aria-label="Analyse du moment">
+          <section id="tactical-details" class="vz-context vz-tactical-details" aria-labelledby="tactical-title" hidden>
+            <h2 id="tactical-title"></h2>
+            <div id="tactical-evidence" class="vz-tactical-evidence"></div>
+            <button id="tactical-replay" class="vz-button vz-button--primary" type="button">Rejouer le mouvement</button>
+          </section>
+          <section class="vz-context vz-selection">
+            <h2>Joueur / équipe</h2>
+            <p id="selection-empty" class="vz-muted">Cliquez sur un joueur, sur la vidéo ou sur le terrain 3D.</p>
+            <dl id="selection-details" class="vz-list" hidden>
+              <dt>Identifiant de suivi</dt><dd id="sel-id"></dd>
+              <dt>Rôle</dt><dd id="sel-role"></dd>
+              <dt>Équipe</dt><dd><i id="sel-team-chip" class="vz-chip-colour"></i><span id="sel-team"></span></dd>
+              <dt>Visible</dt><dd id="sel-visible"></dd>
+              <dt>Position estimée</dt><dd id="sel-position"></dd>
+              <dt>Vitesse estimée</dt><dd id="sel-speed"></dd>
+              <dt>Distance estimée</dt><dd id="sel-distance"></dd>
+              <dt>Identité</dt><dd id="sel-identity"></dd>
+              <dt>Suivi</dt><dd id="sel-span"></dd>
+            </dl>
+          </section>
+          <section class="vz-context vz-reliability">
+            <h2>Fiabilité</h2>
+            <p id="frame-calibration" class="vz-reliability-status">Aucune analyse ouverte.</p>
+            <p id="frame-counts" class="vz-muted"></p>
+            <p id="tracking-availability" class="vz-muted" role="status"></p>
+          </section>
+        </aside>
       </div>
     </section>
 
-    <!-- Panneaux : joueur sélectionné, image affichée, qualité de l'analyse et limites -->
-    <aside class="vz-side">
-      <section class="vz-card">
-        <h2>Joueur sélectionné</h2>
-        <p id="selection-empty" class="vz-muted">Cliquez sur un joueur, sur la vidéo ou sur le terrain 3D.</p>
-        <dl id="selection-details" class="vz-list" hidden>
-          <dt>Identifiant de suivi</dt><dd id="sel-id"></dd>
-          <dt>Rôle</dt><dd id="sel-role"></dd>
-          <dt>Équipe</dt><dd><i id="sel-team-chip" class="vz-chip-colour"></i><span id="sel-team"></span></dd>
-          <dt>Visible</dt><dd id="sel-visible"></dd>
-          <dt>Position estimée</dt><dd id="sel-position"></dd>
-          <dt>Vitesse estimée</dt><dd id="sel-speed"></dd>
-          <dt>Distance estimée</dt><dd id="sel-distance"></dd>
-          <dt>Identité</dt><dd id="sel-identity"></dd>
-          <dt>Suivi</dt><dd id="sel-span"></dd>
-        </dl>
-      </section>
-      <section class="vz-card">
-        <h2>Image affichée</h2>
-        <p id="frame-calibration" class="vz-muted">Aucune analyse ouverte.</p>
-        <p id="frame-counts" class="vz-muted"></p>
-        <p id="tracking-availability" class="vz-muted" role="status"></p>
-      </section>
-      <details class="vz-card">
+    <section id="tactical-timeline" class="vz-timeline" aria-labelledby="tactical-heading" tabindex="-1">
+      <div class="vz-timeline__head">
+        <h2 id="tactical-heading">Moments clés</h2>
+        <div class="vz-timeline__actions">
+          <button id="tactical-toggle" class="vz-chip" type="button" aria-pressed="true" aria-controls="pitch-view" hidden>Annotations tactiques</button>
+          <button id="tactical-export" class="vz-chip" type="button" hidden>Exporter les moments</button>
+        </div>
+      </div>
+      <p id="tactical-status" class="vz-muted" role="status"></p>
+      <ol id="tactical-events" class="vz-timeline__events" role="list" hidden></ol>
+    </section>
+
+    <section id="demo-gallery-section" class="vz-gallery" aria-label="Choisir un match" hidden>
+      <ul id="demo-gallery" class="vz-gallery__list" role="list"></ul>
+    </section>
+
+    <section class="vz-technical" aria-label="Informations techniques">
+      <details class="vz-card vz-quality">
         <summary>Qualité de l’analyse</summary>
+        <p id="frame-technical" class="vz-muted"></p>
         <dl id="quality-list" class="vz-list"></dl>
       </details>
-      <details class="vz-card">
+      <details class="vz-card vz-limitations">
         <summary>Limites</summary>
         <ul id="limitations-list" class="vz-limits"></ul>
       </details>
-      <!-- Avis juridiques de l'AGPL-3.0 (section 5 d) : licence, absence de garantie, accès au code source. -->
-      <section id="legal-notice" class="vz-card">
-        <h2>Licence et code source</h2>
-        <p class="vz-muted">Visualiseur de match et serveur d'analyse © 2026 Bilel Khlif. Logiciel libre sous
-          <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/LICENSES/AGPL-3.0-only.txt" target="_blank" rel="noopener">GNU AGPL-3.0-only</a>,
-          fourni sans aucune garantie. Code source complet :
-          <a href="https://github.com/bilelkhlif/footballsimulator" target="_blank" rel="noopener">dépôt GitHub</a> ;
-          <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/LICENSING.md" target="_blank" rel="noopener">licences du projet</a>
-          et <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">composants tiers</a>.</p>
-      </section>
-    </aside>
+      <details id="provenance-panel" class="vz-card vz-provenance" hidden>
+        <summary>Source et licence de la vidéo</summary>
+        <p id="provenance-banner" class="vz-banner" role="note" hidden></p>
+      </details>
+    </section>
+
+    <!-- Avis juridiques de l'AGPL-3.0 (section 5 d) : licence, absence de garantie, accès au code source. -->
+    <footer id="legal-notice" class="vz-legal" aria-label="Licence et code source">
+      <p class="vz-muted">Visualiseur de match et serveur d'analyse © 2026 Bilel Khlif. Logiciel libre sous
+        <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/LICENSES/AGPL-3.0-only.txt" target="_blank" rel="noopener">GNU AGPL-3.0-only</a>,
+        fourni sans aucune garantie. Retrouvez le code dans le <a href="https://github.com/bilelkhlif/footballsimulator" target="_blank" rel="noopener">dépôt GitHub</a>,
+        avec les <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/LICENSING.md" target="_blank" rel="noopener">licences du projet</a>
+        et les <a href="https://github.com/bilelkhlif/footballsimulator/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">composants tiers</a>.</p>
+    </footer>
   </main>
 </body>
 </html>
