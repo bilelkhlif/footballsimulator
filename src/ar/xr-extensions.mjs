@@ -32,11 +32,21 @@ const LABELS = Object.freeze({
   'image-tracking': 'Image Tracking',
 });
 
+/**
+ * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+ * @date 2026-12-04
+ * @role Extensions WebXR — bornage des mesures
+ */
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
-/** Le mode expérimental est volontaire : ?xr-advanced, et uniquement pendant cette page. */
+/**
+ * Le mode expérimental est volontaire : ?xr-advanced, et uniquement pendant cette page.
+ * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+ * @date 2026-12-04
+ * @role Extensions WebXR — activation explicite
+ */
 export function isAdvancedXrRequested(search = '') {
   return new URLSearchParams(search).has(XR_ADVANCED_PARAMETER);
 }
@@ -45,6 +55,9 @@ export function isAdvancedXrRequested(search = '') {
  * Augmente une demande XR sans jamais modifier l'objet d'entrée.
  * Le mode standard doit rester octet pour octet compatible avec les tests préexistants.
  * L'image tracking n'est pas demandée sans trackedImages valides.
+ * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+ * @date 2026-12-04
+ * @role Extensions WebXR — construction sûre des options de session
  */
 export function extendXrSessionInit(base, advanced = false) {
   if (!advanced) return base;
@@ -62,6 +75,9 @@ export function extendXrSessionInit(base, advanced = false) {
 /**
  * Ne jamais confondre fonctionnalité accordée, méthode présente et fonctionnalité observée.
  * Les nouvelles fonctionnalités ne prétendent pas effectuer l'occlusion ni les gestes.
+ * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+ * @date 2026-12-04
+ * @role Extensions WebXR — suivi des capacités observées
  */
 export class XrExtensionMonitor {
   #scene;
@@ -80,17 +96,32 @@ export class XrExtensionMonitor {
   #meshes = 0;
   #hands = 0;
 
+  /**
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — construction du moniteur
+   */
   constructor({ scene = null, advanced = false, emulated = false } = {}) {
     this.#scene = scene;
     this.#advanced = Boolean(advanced);
     this.#emulated = Boolean(emulated);
   }
 
+  /**
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — lecture du mode actif
+   */
   get advanced() {
     return this.#advanced;
   }
 
-  /** À appeler uniquement après sessionstart, lorsqu'une session a été accordée. */
+  /**
+   * À appeler uniquement après sessionstart, lorsqu'une session a été accordée.
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — initialisation de la session
+   */
   start({ session, features = [] }) {
     this.stop();
     this.#session = session;
@@ -121,6 +152,9 @@ export class XrExtensionMonitor {
   /**
    * Ne lit qu'un nombre borné de métadonnées pendant une image XR.
    * Une API expérimentale défectueuse ne doit jamais interrompre le rendu WebGPU.
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — observation d'image et lumière
    */
   update(_time, frame) {
     if (!this.#session || !frame) return;
@@ -166,7 +200,12 @@ export class XrExtensionMonitor {
     }
   }
 
-  /** Restaure exactement l'éclairage initial, y compris si la sonde arrive après la sortie. */
+  /**
+   * Restaure exactement l'éclairage initial, y compris si la sonde arrive après la sortie.
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — restauration des ressources
+   */
   stop() {
     ++this.#probeGeneration;
     for (const { light, intensity } of this.#lightDefaults) light.intensity = intensity;
@@ -186,6 +225,9 @@ export class XrExtensionMonitor {
   /**
    * Tableau de capacités contrôlable par tests. Une fonctionnalité non accordée n'est pas
    * déclarée « non supportée » : la permission ou l'implémentation peuvent aussi manquer.
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — matrice de capacités
    */
   report() {
     return ALL_FEATURES.map((feature) => {
@@ -220,7 +262,12 @@ export class XrExtensionMonitor {
     });
   }
 
-  /** État détaillé du panneau ?diagnostics, clairement marqué en cas d'émulation. */
+  /**
+   * État détaillé du panneau ?diagnostics, clairement marqué en cas d'émulation.
+   * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+   * @date 2026-12-04
+   * @role Extensions WebXR — synthèse diagnostique
+   */
   summary() {
     if (!this.#session) {
       return this.#advanced
