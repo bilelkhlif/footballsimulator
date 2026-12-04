@@ -6,7 +6,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ArSession } from '../../src/ar/xr-session.mjs';
-import { computeShellVersion } from '../shell-version.mjs';
 import {
   XR_ADVANCED_FEATURES, isAdvancedXrRequested, extendXrSessionInit, XrExtensionMonitor,
 } from '../../src/ar/xr-extensions.mjs';
@@ -138,7 +137,3 @@ test('le mode normal n’exécute aucune sonde lumineuse supplémentaire', () =>
   assert.equal(calls, 0);
 });
 
-// Diagnostic provisoire : le job CI calcule l'empreinte sur le paquet complet.
-test('CI : affiche l’empreinte PWA à figer après modification de APP_SHELL', () => {
-  console.log('XR_SHELL_VERSION_TO_COMMIT=' + computeShellVersion());
-});
