@@ -157,6 +157,7 @@ export class DiagnosticsPanel {
   #renderer;
   #stats;
   #getXrState;
+  #getXrCapabilities;
   #interval;
   #fields;
   #lastWrite = -Infinity;
@@ -179,12 +180,13 @@ export class DiagnosticsPanel {
    * @date 2026-11-15
    * @role Performance — panneau du mode diagnostic
    */
-  constructor({ element, renderer, stats = new FrameStats(), getXrState, interval = PANEL_INTERVAL_MS, now = () => performance.now() }) {
+  constructor({ element, renderer, stats = new FrameStats(), getXrState, getXrCapabilities = () => 'non configuré', interval = PANEL_INTERVAL_MS, now = () => performance.now() }) {
     this.#now = now;
     this.#element = element;
     this.#renderer = renderer;
     this.#stats = stats;
     this.#getXrState = getXrState;
+    this.#getXrCapabilities = getXrCapabilities;
     this.#interval = interval;
     this.#fields = Object.fromEntries([...element.querySelectorAll('[data-field]')].map((field) => [field.dataset.field, field]));
     element.hidden = false;
@@ -275,6 +277,7 @@ export class DiagnosticsPanel {
     this.#setField('cpu', cpu > 0 ? `${cpu.toFixed(1)} ms` : '–');
     this.#setField('backend', backend?.isWebGPUBackend ? 'WebGPU' : '–');
     this.#setField('xr', this.#getXrState());
+    this.#setField('xr-capabilities', this.#getXrCapabilities());
     this.#setField('calls', Number.isFinite(render?.drawCalls) ? String(render.drawCalls) : 'non fourni');
     this.#setField('triangles', Number.isFinite(render?.triangles) ? String(render.triangles) : 'non fourni');
     const memory = this.#renderer.info?.memory?.total;
