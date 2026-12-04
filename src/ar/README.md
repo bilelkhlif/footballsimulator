@@ -23,3 +23,5 @@ Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, t
 **Tests.** unitaires `tests/unit/xr-session.test.mjs`, `ar-surface`, `ar-placement`, `ar-view`, `ar-size`, `ar-gestures`, `xr-input` ; AR émulée de bout en bout dans `tests/run-tests.mjs` et `tests/ar-placement-tests.mjs`.
 
 Vue d'ensemble : [guide du code](../../docs/guide-du-code.md) et [architecture](../../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../../ATTRIBUTION.md).
+
+**Extensions facultatives (Task 13).** Le mode standard n'en demande aucune de plus. Le paramètre `?xr-advanced&diagnostics` active les essais opt-in, les comptes de plans/maillages/mains et une estimation de lumière avec restauration en sortie. Les fonctions non exploitées ne sont pas présentées comme opérationnelles. [Matrice WebXR et recette native](../../docs/validation/webxr-extensions.md) · [`xr-extensions.mjs`](xr-extensions.mjs).
