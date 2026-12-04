@@ -10,6 +10,12 @@ import {
   XR_ADVANCED_FEATURES, isAdvancedXrRequested, extendXrSessionInit, XrExtensionMonitor,
 } from '../../src/ar/xr-extensions.mjs';
 
+/**
+ * Options d'AR simulées pour tests sans dispositif réel.
+ * @responsable Assistant ChatGPT (OpenAI), sous consigne de Bilel Khlif
+ * @date 2026-12-04
+ * @role Tests unitaires — construction des options WebXR
+ */
 const base = () => ({
   requiredFeatures: ['local-floor', 'webgpu'],
   optionalFeatures: ['hit-test', 'anchors', 'dom-overlay'],
