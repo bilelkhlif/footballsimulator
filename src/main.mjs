@@ -70,6 +70,7 @@ import { installEmulatorIfRequested } from './ar/dev-emulator.mjs';
 import { isImmersiveArSupported, showXrStatus } from './ar/xr-support.mjs';
 import { registerServiceWorker, setUpInstallButton, watchForUpdates, watchNetworkStatus } from './pwa.mjs';
 import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding } from './ar/xr-session.mjs';
+import { isAdvancedXrRequested, XrExtensionMonitor } from './ar/xr-extensions.mjs';
 import { createArView } from './ar/ar-view.mjs';
 import { SurfacePlacement } from './ar/ar-surface.mjs';
 import { createArSizeControl } from './ar/ar-size.mjs';
@@ -513,6 +514,11 @@ async function init() {
   });
 
   // Session AR en cours : pose du terrain et saisie tactique, lues à chaque image.
+  const xrExtensionMonitor = new XrExtensionMonitor({
+    scene,
+    advanced: isAdvancedXrRequested(window.location.search),
+    emulated: new URLSearchParams(window.location.search).has('iwer'),
+  });
   const arState = { placement: null, tacticalInput: null };
 
   /** Aide de base : la pose du terrain en AR tant qu'il n'est pas posé, sinon l'interaction. */
@@ -533,7 +539,7 @@ async function init() {
 
   // Mode diagnostic à la demande : ?diagnostics ou l'espace Plus d'outils, sans rechargement.
   let diagnostics = isDiagnosticsRequested()
-    ? new DiagnosticsPanel({ element: document.getElementById('diagnostics'), renderer, getXrState: () => describeXrState(arState) })
+    ? new DiagnosticsPanel({ element: document.getElementById('diagnostics'), renderer, getXrState: () => describeXrState(arState), getXrCapabilities: () => xrExtensionMonitor.summary() })
     : null;
 
   renderer.onDeviceLost = (info) => {
@@ -546,6 +552,7 @@ async function init() {
   // instanciés (après tout ce qui déplace les joueurs), puis comptage des images.
   const tasks = [
     { update: (time, frame) => arState.tacticalInput?.update(frame) },
+    xrExtensionMonitor,
     sequencePlayer,
     tacticalView,
     zoneLayer,
@@ -565,7 +572,7 @@ async function init() {
   diagnosticsToggle.addEventListener('click', () => {
     const element = document.getElementById('diagnostics');
     if (!diagnostics) {
-      diagnostics = new DiagnosticsPanel({ element, renderer, getXrState: () => describeXrState(arState) });
+      diagnostics = new DiagnosticsPanel({ element, renderer, getXrState: () => describeXrState(arState), getXrCapabilities: () => xrExtensionMonitor.summary() });
       tasks.push(diagnostics);
     } else {
       element.hidden = !element.hidden;
@@ -594,6 +601,7 @@ async function init() {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
     sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer,
     pointOfView, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, playerAnimation,
+    xrExtensionMonitor,
     get diagnostics() { return diagnostics; },
   };
 }
@@ -735,7 +743,7 @@ function showFlagHelp(text) {
  * @date 2026-11-09
  * @role Orchestration — branchement de la session AR sur la scène et l'interface
  */
-function setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation }) {
+function setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation, xrExtensionMonitor }) {
   const overlay = document.getElementById('overlay');
   const enterButton = document.getElementById('enter-ar');
   const exitButton = document.getElementById('exit-ar');
@@ -745,7 +753,8 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   const resetButton = document.getElementById('reset-view');
   const message = document.getElementById('ar-message');
 
-  const arSession = new ArSession({ renderer: sceneContext.renderer, overlayRoot: overlay });
+  const arSession = new ArSession({ renderer: sceneContext.renderer, overlayRoot: overlay,
+    advancedFeatures: xrExtensionMonitor.advanced });
 
   // Toucher sur l'écran pendant la session : WebXR le signale par l'événement select. Tant que le
   // terrain n'est pas posé, il sert à le poser ; ensuite, à l'interaction tactique (sprint 5).
@@ -777,7 +786,8 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   };
 
   // Observateurs : la scène et l'interface suivent le cycle de vie de la session.
-  arSession.on('sessionstart', ({ session, referenceSpace }) => {
+  arSession.on('sessionstart', ({ session, referenceSpace, features }) => {
+    xrExtensionMonitor.start({ session, features });
     arView.enter();
     onboarding?.close();
     navigation.close();
@@ -815,6 +825,7 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   // Fin de session, par « Quitter l'AR » ou par le système (bouton retour du téléphone) : la
   // saisie AR se tait et lâche la session ; la tactique, elle, est gardée pour la vue 3D.
   arSession.on('sessionend', ({ session }) => {
+    xrExtensionMonitor.stop();
     session?.removeEventListener('select', onSelect);
     for (const [type, listener] of Object.entries(pointerEvents)) window.removeEventListener(type, listener, true);
     rotateButtons.forEach((button) => { button.hidden = true; });
@@ -838,6 +849,7 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   });
 
   arSession.on('sessionerror', ({ reason, error }) => {
+    xrExtensionMonitor.stop();
     console.warn(`Entrée en AR impossible (${reason}) :`, error);
     if (reason === AR_ERROR_REASONS.WEBGPU_BINDING) {
       showFlagHelp(AR_ERROR_MESSAGES[reason]);
@@ -982,10 +994,10 @@ async function start() {
   }
   const {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
-    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView, playerAnimation,
+    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView, playerAnimation, xrExtensionMonitor,
   } = context;
   emulator?.setRenderer(sceneContext.renderer);
-  const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation });
+  const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation, xrExtensionMonitor });
   exposeForDebugging({
     ...sceneContext,
     arView,
