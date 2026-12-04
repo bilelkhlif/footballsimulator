@@ -248,3 +248,8 @@ des tests sur PC.
 
 Appareil : __________ · Android : __________ · Chrome : __________ · ARCore : __________
 Date : __________ · Testeur : __________ · Commit : __________ · Preuves : __________
+
+
+## Annexe — extensions WebXR expérimentales
+
+La [matrice des extensions et le protocole avancé](webxr-extensions.md) complètent la recette physique, sans remplacer les critères fondamentaux de placement, ancrage, sélection et FPS. Le paramètre `?xr-advanced` est un **essai distinct** : il n'est pas requis pour le mode AR standard et un résultat en IWER n'est pas une mesure sur téléphone.
