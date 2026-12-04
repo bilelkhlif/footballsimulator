@@ -50,6 +50,8 @@ src/
 styles/                 app.css (application), visualizer.css (visualiseur)
 ```
 
+**Extensions WebXR expérimentales.** Le module [`xr-extensions.mjs`](../src/ar/xr-extensions.mjs) conserve la session standard et ajoute une expérimentation explicite (`?xr-advanced`) avec diagnostics et Light Estimation. Voir la [matrice de capacités et la recette physique](validation/webxr-extensions.md). Les extensions demandées mais non exploitées ne sont pas présentées comme validées.
+
 **Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `vendor/three-r187-webgpu/`), charge
 `styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
 (`tactics/`), la séquence (`animation/`), l'interface (`ui/`), branche l'AR (`ar/`) et la PWA (`pwa.mjs`,
