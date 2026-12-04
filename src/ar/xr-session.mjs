@@ -21,6 +21,7 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import { EventEmitter } from '../events.mjs';
+import { extendXrSessionInit } from './xr-extensions.mjs';
 
 /** Mode de session demandé au navigateur. */
 const SESSION_MODE = 'immersive-ar';
@@ -107,6 +108,7 @@ export class ArSession extends EventEmitter {
   #getXr;
   #hasGpuBinding;
   #overlayRoot;
+  #advancedFeatures = false;
   #session = null;
   #referenceSpace = null;
   #pendingStart = null;
@@ -133,12 +135,13 @@ export class ArSession extends EventEmitter {
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null }) {
+  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null, advancedFeatures = false }) {
     super();
     this.#renderer = renderer;
     this.#getXr = xr === undefined ? () => globalThis.navigator?.xr : () => xr;
     this.#hasGpuBinding = hasGpuBinding;
     this.#overlayRoot = overlayRoot;
+    this.#advancedFeatures = Boolean(advancedFeatures);
   }
 
   /**
@@ -291,7 +294,7 @@ export class ArSession extends EventEmitter {
       sessionInit.optionalFeatures.push('dom-overlay');
       sessionInit.domOverlay = { root: this.#overlayRoot };
     }
-    return sessionInit;
+    return extendXrSessionInit(sessionInit, this.#advancedFeatures);
   }
 
   /**
