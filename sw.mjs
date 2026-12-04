@@ -68,6 +68,7 @@ const APP_SHELL = [
   './src/pwa.mjs',
   './src/events.mjs',
   './src/ar/xr-session.mjs',
+  './src/ar/xr-extensions.mjs',
   './src/ar/ar-placement.mjs',
   './src/ar/ar-view.mjs',
   './src/ar/ar-size.mjs',
