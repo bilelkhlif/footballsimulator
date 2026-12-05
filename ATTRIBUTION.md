@@ -676,3 +676,10 @@ sont originaux et reproductibles avec `tools/generate-xr-marker.py`. Le rendu Th
 Les contrôles incluent les estimations de lumière, la mesure CPU et le rayon d'une main suivie.
 L'équipe garde le cadrage et les exigences. Le dossier distingue les tests sur PC, les entrées
 simulées et la réception sur téléphone. [Audit et limites](docs/validation/webxr-extensions.md)
+
+**Reprise par Claude Code, 5 décembre 2026.** Codex ayant été interrompu avant la fin de ses tests,
+Claude Code (Anthropic), à la demande de Bilel Khlif, a repris son travail sans le réécrire : relance
+isolée des suites, correction du quaternion incomplet du montage de test du repère (refusé par IWER),
+régénération du manifeste `vendor/three-r187-webgpu/build-info.json` (modules inchangés), contrôle de la
+reprise après une vraie perte du processus GPU, en-têtes de `tools/generate-xr-marker.py` et niveaux de
+preuve de la documentation. Aucune validation sur téléphone n'est revendiquée.

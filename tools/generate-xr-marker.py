@@ -1,4 +1,7 @@
-"""Génère le repère de football et sa feuille A4 sans dépendance externe."""
+"""Génère le repère de football et sa feuille A4 sans dépendance externe.
+
+Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
+"""
 
 import argparse
 import base64
@@ -21,7 +24,12 @@ BLUE = (62, 190, 237)
 
 
 def generate_marker() -> bytes:
-    """Rastérise un terrain, deux trajectoires et des détails asymétriques repérables."""
+    """Rastérise un terrain, deux trajectoires et des détails asymétriques repérables.
+
+    @responsable Bilel Khlif, avec assistance de Codex
+    @date 2026-12-05
+    @role Outils WebXR — image du repère suivi
+    """
     pixels = bytearray(bytes(PAPER) * (WIDTH * HEIGHT))
 
     def rectangle(x0, y0, x1, y1, color):
@@ -105,7 +113,12 @@ def generate_marker() -> bytes:
 
 
 def printable_sheet(marker: bytes) -> bytes:
-    """Incorpore les mêmes pixels à 150 × 100 mm sur une page A4."""
+    """Incorpore les mêmes pixels à 150 × 100 mm sur une page A4.
+
+    @responsable Bilel Khlif, avec assistance de Codex
+    @date 2026-12-05
+    @role Outils WebXR — feuille imprimable du repère
+    """
     image = base64.b64encode(marker).decode("ascii")
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" role="img" aria-labelledby="title">
   <title id="title">Repère WebXR Football Simulator, largeur 150 mm</title>
@@ -125,7 +138,12 @@ def printable_sheet(marker: bytes) -> bytes:
 
 
 def main():
-    """Écrit les deux fichiers publiés ou contrôle leurs octets."""
+    """Écrit les deux fichiers publiés ou contrôle leurs octets.
+
+    @responsable Bilel Khlif, avec assistance de Codex
+    @date 2026-12-05
+    @role Outils WebXR — reproduction vérifiable du repère
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()

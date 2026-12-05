@@ -3,7 +3,8 @@
  * Exécution : node tests/webxr-advanced-browser.mjs <dossier-prepare-pages>
  * XR_ADVANCED_SCREENSHOT permet d'enregistrer l'état du panneau IWER en PNG.
  * IWER émule les sessions. Un refus est injecté au point d'appel WebXR. Les soumissions
- * WebGPU sont réelles et la recette ne certifie aucune extension sur téléphone.
+ * WebGPU sont réelles et la recette ne certifie aucune extension sur téléphone. Après une vraie
+ * perte du processus GPU, la page rechargée doit retrouver le rendu WebGPU et une session AR.
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 import assert from 'node:assert/strict';
@@ -241,6 +242,15 @@ try {
   }, null, { timeout: 15000 });
   assert.equal(await page.evaluate(() => window.__iwerGpuProof.attempts.length + window.__iwerGpuProof.xrLayerAttempts.length), 0);
   console.log('PASS IWER — perte réelle du processus GPU, session et observations XR libérées sans repli');
+
+  // Le message demande de recharger : le nouveau processus GPU doit rendre la page utilisable.
+  const errorsBeforeReload = errors.length;
+  await startPage(page, site.url);
+  const recovered = await enter(page, '#enter-ar');
+  assert.deepEqual(await page.evaluate(() => window.__xrOptionRequests), [STANDARD_REQUEST]);
+  await exit(page);
+  assert.deepEqual(errors.slice(errorsBeforeReload), [], 'Erreurs après le rechargement');
+  console.log(`PASS IWER — page rechargée après la perte du GPU : rendu WebGPU, session AR et sortie (${recovered.submissions} soumissions XR WebGPU)`);
 } finally {
   await browser?.close();
   await site.close();

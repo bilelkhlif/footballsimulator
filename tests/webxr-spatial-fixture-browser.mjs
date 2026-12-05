@@ -55,7 +55,8 @@ function installSpatialFixture() {
       return { transform: new XRRigidTransform({ x: 0, y: 0.68, z: -0.72 }), emulatedPosition: false };
     }
     if (space === imageSpace && enabled?.marker) {
-      const rotation = enabled.marker === 'image-tracking' ? undefined : { x: -Math.SQRT1_2, w: Math.SQRT1_2 };
+      // Quaternion complet : le XRRigidTransform d'IWER ne complète pas y et z comme un navigateur.
+      const rotation = enabled.marker === 'image-tracking' ? undefined : { x: -Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 };
       return { transform: new XRRigidTransform({ x: fixture.markerX, y: 0.68, z: -0.9 }, rotation), emulatedPosition: false };
     }
     return getPose.call(this, space, baseSpace);

@@ -46,6 +46,30 @@ restent locales à la page.
 | Depth Sensing | Quand l'API CPU renvoie une profondeur exploitable, affiche les dimensions et un échantillon central en mètres | Observation CPU seulement. Aucune occlusion : il faut vérifier la profondeur native, son alignement par vue et la comparaison de profondeur WebGPU |
 | Mesh Detection | Nombre de maillages présents dans l'image XR | Aucun maillage affiché, utilisé pour la pose ou utilisé pour l'occlusion |
 
+## Niveau de preuve au 5 décembre 2026
+
+Six niveaux sont distingués : l'option **demandée** dans `requestSession`, la fonction **accordée** par
+la session, les **données lues** pendant une image XR, la fonction **exercée** par l'application, le
+**banc** qui l'a vérifiée, et le **téléphone réel**. IWER (`?iwer`) n'accorde aucune des extensions : les
+plans, poses du repère, estimations de lumière, mains et profondeurs des bancs sont des données
+synthétiques. Le rendu, lui, passe toujours par un vrai GPU, en WebGPU.
+
+| Capacité | Demandée | Accordée sous IWER | Données lues | Exercée par l'application | Banc | Téléphone réel |
+|---|---|---|---|---|---|---|
+| Session standard (`local-floor`, `webgpu` ; `hit-test`, `anchors`, `dom-overlay`) | Toujours, sans option | Hit Test et ancres ; DOM Overlay non émulé | Table virtuelle d'IWER | Réticule, pose, ancre, tactique, cinq entrées et sorties | `npm run test:e2e`, `webxr-advanced-browser.mjs` | **NOT EXECUTED** sur cette branche (AR WebGPU réussie le 14 novembre sur une version antérieure) |
+| Refus d'une option | Option cochée | Refus injecté | — | Message, puis nouvelle demande en AR standard au clic suivant | `webxr-advanced-browser.mjs` | **NOT EXECUTED** |
+| Plans horizontaux | Option cochée | Non | Plan synthétique | Sélection, visée, emprise du plateau, pose et ancre ; plan perdu sans pose de secours | `webxr-spatial-fixture-browser.mjs`, tests unitaires | **NOT EXECUTED** |
+| Éclairage ambiant | Option cochée | Non | Estimation synthétique | Gain lissé et borné (1,6 → 2,05 à 2,11 selon le passage ; plafond du test × 1,35), puis retour exact à 1,6 à la sortie | Idem | **NOT EXECUTED** |
+| Repère imprimé | Option cochée, `ImageBitmap` non vide et largeur de 0,15 m vérifiés dans la requête | Non | Poses synthétiques `tracked`, `emulated`, perte | Pose, masquage sur pose estimée ou perdue, réacquisition à la nouvelle position | Idem | **NOT EXECUTED** |
+| Mains suivies | Option cochée | Non mesuré | Poses articulaires simulées | `select` natif accepté seulement avec une pose articulaire actuelle | Tests unitaires | **NOT EXECUTED** ; le toucher du TECNO n'est pas une main suivie |
+| Profondeur CPU | Option cochée, dictionnaire `depthSensing` vérifié dans la requête | Non | Profondeur simulée | Dimensions et échantillon central affichés ; **aucune occlusion** | Tests unitaires | **NOT EXECUTED** |
+| Maillages | Option cochée | Non | Comptage simulé | Comptage seulement ; aucun maillage affiché ni utilisé | Tests unitaires | **NOT EXECUTED** |
+| Perte du GPU | — | — | — | Vraie perte du processus GPU de Chrome : session et observations libérées ; après rechargement, rendu WebGPU et session AR de nouveau | `webxr-advanced-browser.mjs` | **NOT EXECUTED** |
+
+Résultats du 5 décembre 2026, sur un PC Windows avec Chrome et une RTX 2050 : 507 tests unitaires
+et 256 vérifications de `npm run test:e2e` réussis, aucune ignorée ; audit strict du paquet Pages sans
+constat ; installation, mise à jour depuis six versions précédentes et ouverture d'IWER hors ligne réussies.
+
 ## Recette native sur TECNO POVA 6 Pro 5G
 
 **État de cette campagne physique : NOT EXECUTED.** Aucun téléphone n'était visible dans ADB.
