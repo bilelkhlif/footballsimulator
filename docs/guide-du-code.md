@@ -50,7 +50,9 @@ src/
 styles/                 app.css (application), visualizer.css (visualiseur)
 ```
 
-**Extensions WebXR expérimentales.** Le module [`xr-extensions.mjs`](../src/ar/xr-extensions.mjs) conserve la session standard et ajoute une expérimentation explicite (`?xr-advanced`) avec diagnostics et Light Estimation. Voir la [matrice de capacités et la recette physique](validation/webxr-extensions.md). Les extensions demandées mais non exploitées ne sont pas présentées comme validées.
+**Extensions WebXR expérimentales.** Avec `?xr-advanced`, chaque option se choisit avant le clic
+d'entrée. Le [détail des capacités et la recette physique](validation/webxr-extensions.md) relient
+les données observées à leurs API. Le [repère imprimable](validation/webxr-marker.md) a une largeur de 15 cm.
 
 **Chaîne de chargement.** `index.html` déclare la carte d'import (`three` → `vendor/three-r187-webgpu/`), charge
 `styles/app.css`, puis `src/main.mjs`. `main.mjs` crée la scène (`renderer/`), le tableau et l'historique
@@ -78,8 +80,11 @@ Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, t
 | --- | --- | --- |
 | [`xr-support.mjs`](../src/ar/xr-support.mjs) | Détecte la réalité augmentée (`immersive-ar`) et affiche son état dans l'interface. | — |
 | [`xr-session.mjs`](../src/ar/xr-session.mjs) | Ouvre et ferme la session `immersive-ar` rendue en WebGPU (`hit-test`, `anchors`, DOM Overlay) et signale son cycle de vie. | `xr-session.test.mjs` |
-| [`xr-input.mjs`](../src/ar/xr-input.mjs) | Touchers en AR : rayon de la source d'entrée (`targetRaySpace`) transmis à l'interaction tactique. | `xr-input.test.mjs` |
-| [`ar-surface.mjs`](../src/ar/ar-surface.mjs) | Pose du terrain sur une surface réelle : hit test, réticule, toucher pour poser, ancre, états de la pose. | `ar-surface.test.mjs` |
+| [`xr-input.mjs`](../src/ar/xr-input.mjs) | Le `select` natif transmet le rayon XR à l'interaction. Une main nécessite une pose d'articulation actuelle. | `xr-input.test.mjs` |
+| [`xr-extensions.mjs`](../src/ar/xr-extensions.mjs) | Dictionnaires facultatifs, accords, observations, adaptation lumineuse bornée et mesure de profondeur CPU. | `xr-extensions.test.mjs` |
+| [`ar-surface.mjs`](../src/ar/ar-surface.mjs) | Hit Test et ancres, choix explicite d'un plan et conduite du terrain par un repère. | `ar-surface.test.mjs` |
+| [`detected-plane.mjs`](../src/ar/detected-plane.mjs) | Valide un plan suivi et l'emprise du plateau dans son polygone. | `ar-surface.test.mjs` |
+| [`xr-image-tracking.mjs`](../src/ar/xr-image-tracking.mjs) | Charge le bitmap avant le clic et lit la pose native du repère en distinguant perte et réacquisition. | `xr-image-tracking.test.mjs` |
 | [`ar-placement.mjs`](../src/ar/ar-placement.mjs) | Calculs purs de la pose du terrain : sur la surface visée, ou devant l'utilisateur sans hit test. | `ar-placement.test.mjs`, `ar-surface.test.mjs`, `ar-view.test.mjs` |
 | [`ar-view.mjs`](../src/ar/ar-view.mjs) | Passage de la scène entre la vue 3D et la vue AR ; recalage sur l'ancre, rotation et échelle du terrain posé. | `ar-view.test.mjs` |
 | [`ar-size.mjs`](../src/ar/ar-size.mjs) | Taille du terrain en AR (table de 60 cm ou sol de 2 m), choisie avant ou après la pose. | `ar-size.test.mjs` |
@@ -172,6 +177,7 @@ Sept espaces de coaching, panneaux, barre d'outils, thème, aide, raccourcis, mo
 | [`keyboard-shortcuts.mjs`](../src/ui/keyboard-shortcuts.mjs) | Raccourcis clavier des outils, de l'abandon et de l'historique. | `interface.test.mjs`, `zones.test.mjs` |
 | [`theme.mjs`](../src/ui/theme.mjs) | Thème clair, sombre ou automatique, partagé avec le visualiseur. | `theme-gallery.test.mjs` |
 | [`diagnostics.mjs`](../src/ui/diagnostics.mjs) | Mode diagnostic (`?diagnostics`) : images par seconde, durée d'image, mémoire GPU estimée. | `diagnostics.test.mjs` |
+| [`xr-options.mjs`](../src/ui/xr-options.mjs) | Choix avant session, repère préparé et sélecteur de source de pose dans les diagnostics. | Chrome/IWER |
 | [`tactical-toolbar.mjs`](../src/ui/tactical-toolbar.mjs) | Barre d'outils tactique et bandeau d'aide. | `tactical-toolbar.test.mjs` |
 | [`formation-panel.mjs`](../src/ui/formation-panel.mjs) | Boutons de formation, créés depuis le registre des stratégies. | — |
 | [`team-panel.mjs`](../src/ui/team-panel.mjs) | Panneau « Équipes » : noms et maillots. | — |

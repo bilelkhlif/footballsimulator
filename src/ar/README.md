@@ -24,4 +24,7 @@ Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, t
 
 Vue d'ensemble : [guide du code](../../docs/guide-du-code.md) et [architecture](../../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../../ATTRIBUTION.md).
 
-**Extensions facultatives (Task 13).** Le mode standard n'en demande aucune de plus. Le paramètre `?xr-advanced&diagnostics` active les essais opt-in, les comptes de plans/maillages/mains et une estimation de lumière avec restauration en sortie. Les fonctions non exploitées ne sont pas présentées comme opérationnelles. [Matrice WebXR et recette native](../../docs/validation/webxr-extensions.md) · [`xr-extensions.mjs`](xr-extensions.mjs).
+**Extensions facultatives.** `?xr-advanced` ouvre les diagnostics pour choisir les fonctions à
+demander. Pour la pose, Hit Test reste le choix initial. Les plans horizontaux détectés et le repère
+imprimé deviennent sélectionnables selon les capacités observées. [Recette native et limites](../../docs/validation/webxr-extensions.md)
+· [Négociation](xr-extensions.mjs) · [Validation d'un plan](detected-plane.mjs) · [Repère](xr-image-tracking.mjs)

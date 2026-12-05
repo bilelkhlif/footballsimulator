@@ -7,8 +7,10 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { Matrix4 } from 'three';
 import { SurfacePlacement, PLACEMENT_STATES } from '../../src/ar/ar-surface.mjs';
 import { computeSurfacePlacement, yawToQuaternion } from '../../src/ar/ar-placement.mjs';
+import { isUsableHorizontalPlane, locateSelectedPlane } from '../../src/ar/detected-plane.mjs';
 
 const REFERENCE_SPACE = { type: 'local-floor' };
 const VIEWER_POSE = { transform: { position: { x: 0, y: 1.35, z: 0 }, orientation: { x: -0.3, y: 0, z: 0, w: 0.95 } } };
@@ -61,6 +63,10 @@ function createFakeView() {
     followAnchor(transform) {
       this.calls.push(['followAnchor', transform]);
     },
+    followMarker(placement) {
+      this.calls.push(['followMarker', placement]);
+      this.needsPlacement = false;
+    },
     liftPitch() {
       this.calls.push(['liftPitch']);
       this.needsPlacement = true;
@@ -112,7 +118,7 @@ function createFakeFrame({ hit = null, viewer = VIEWER_POSE, anchorResult, track
  * @date 2026-11-14
  * @role Tests unitaires (src/ar/ar-surface.mjs) — montage du test
  */
-function createPlacement(sessionOptions) {
+function createPlacement(sessionOptions, placementOptions) {
   const session = createFakeSession(sessionOptions);
   const view = createFakeView();
   const placement = new SurfacePlacement({
@@ -120,6 +126,7 @@ function createPlacement(sessionOptions) {
     referenceSpace: REFERENCE_SPACE,
     view,
     createRigidTransform: (position, orientation) => ({ position, orientation }),
+    ...placementOptions,
   });
   const states = [];
   placement.on('statechange', (detail) => states.push(detail));
@@ -133,6 +140,160 @@ function createPlacement(sessionOptions) {
  * @role Tests unitaires (src/ar/ar-surface.mjs) — outil de vérification
  */
 const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+/**
+ * Représente un plan suivi dans la frame, avec les matrices de pose du navigateur.
+ * @responsable Bilel Khlif
+ * @date 2026-12-05
+ * @role Tests unitaires — géométrie et poses XRPlane simulées
+ */
+function planeFixture(coordinates = [[-.6, -.7], [.6, -.7], [.6, .7], [-.6, .7]]) {
+  const plane = { planeSpace: {}, orientation: 'horizontal', polygon: coordinates.map(([x, z]) => ({ x, y: 0, z })) };
+  const matrix = new Matrix4().makeTranslation(0, 0.7, -0.7).elements;
+  const viewer = { transform: { matrix: new Matrix4().makeRotationX(-Math.PI / 4).setPosition(0, 1.4, 0).elements } };
+  const frame = createFakeFrame({ viewer, hit: HIT_POSE });
+  frame.detectedPlanes = new Set([plane]);
+  frame.getPose = (space, base) => space === plane.planeSpace && base === REFERENCE_SPACE ? { transform: { matrix } } : null;
+  return { plane, frame };
+}
+
+test('le plan sélectionné oriente le terrain réellement visé et passe par la création normale d’ancre', async () => {
+  const { plane, frame } = planeFixture();
+  const { view, placement } = createPlacement({}, { getPlane: () => plane });
+  await placement.start();
+  placement.update(frame);
+  assert.equal(placement.state, PLACEMENT_STATES.SURFACE);
+  assert.equal(placement.source, 'plane-detection');
+  assert.equal(view.calls.at(-1)[0], 'showReticle');
+  assert.equal(view.calls.at(-1)[1].matrix[13], 0.7);
+  assert.equal(placement.requestPlacement(), true);
+  placement.update(frame);
+  await flush();
+  assert.equal(placement.anchored, true);
+  assert.equal(placement.source, 'plane-detection');
+  const [request] = frame.anchorRequests;
+  assert.equal(request.space, REFERENCE_SPACE);
+  assert.deepEqual(request.pose.position, view.calls.at(-1)[1].position);
+  assert.ok(Math.abs(request.pose.position.z + 0.7) < 1e-10);
+  assert.equal(request.pose.orientation.w, 1);
+});
+
+test('un plan absent de la frame suivante ne reporte pas le toucher sur un hit test', async () => {
+  const { plane, frame } = planeFixture();
+  let selected = plane;
+  const { placement, view } = createPlacement({}, { getPlane: () => selected });
+  await placement.start();
+  placement.update(frame);
+  assert.equal(placement.requestPlacement(), true);
+  frame.detectedPlanes.clear();
+  placement.update(frame);
+  assert.equal(placement.source, null);
+  assert.deepEqual(view.calls.at(-1), ['showReticle', null]);
+  selected = null;
+  placement.update(frame);
+  assert.equal(placement.source, 'hit-test');
+  assert.equal(view.calls.some(([kind]) => kind === 'placeAt'), false);
+  assert.equal(frame.anchorRequests.length, 0);
+});
+
+test('un agrandissement, un bord concave ou un rayon sans intersection écartent la pose du plateau', () => {
+  const central = planeFixture();
+  assert.equal(isUsableHorizontalPlane(central.plane), true);
+  assert.equal(isUsableHorizontalPlane(central.plane, 3), false);
+  assert.equal(locateSelectedPlane(central.frame, central.plane, REFERENCE_SPACE, 3), null);
+
+  const notched = planeFixture([[-.6, -.7], [.6, -.7], [.6, -.08], [.15, -.08], [.15, .08], [.6, .08], [.6, .7], [-.6, .7]]);
+  assert.equal(isUsableHorizontalPlane(notched.plane), true);
+  assert.equal(locateSelectedPlane(notched.frame, notched.plane, REFERENCE_SPACE), null);
+
+  central.frame.getViewerPose = () => ({ transform: { matrix: new Matrix4().makeTranslation(0, 1.4, 0).elements } });
+  assert.equal(locateSelectedPlane(central.frame, central.plane, REFERENCE_SPACE), null);
+  central.plane.orientation = 'vertical';
+  assert.equal(isUsableHorizontalPlane(central.plane), false);
+});
+
+test('un accès XRPlane refusé et une pose émulée ne fabriquent pas de surface valide', () => {
+  const { plane, frame } = planeFixture();
+  frame.getPose = () => ({ emulatedPosition: true, transform: { matrix: new Matrix4().elements } });
+  assert.equal(locateSelectedPlane(frame, plane, REFERENCE_SPACE), null);
+  Object.defineProperty(frame, 'detectedPlanes', { get() { throw new DOMException('hors frame', 'InvalidStateError'); } });
+  assert.equal(locateSelectedPlane(frame, plane, REFERENCE_SPACE), null);
+});
+
+test('un plan peut remplacer le secours devant soi même si Hit Test a été refusé', async () => {
+  const { plane, frame } = planeFixture();
+  let selected = null;
+  const { placement, view } = createPlacement({ features: ['local-floor', 'webgpu', 'plane-detection'] }, { getPlane: () => selected });
+  await placement.start();
+  placement.update(createFakeFrame());
+  assert.equal(placement.source, 'in-front');
+  selected = plane;
+  placement.update(frame);
+  assert.equal(placement.source, 'plane-detection');
+  assert.equal(placement.pitchReady, false);
+  assert.ok(view.calls.some(([action]) => action === 'liftPitch'));
+  selected = null;
+  placement.update(createFakeFrame());
+  assert.equal(placement.source, 'in-front');
+  assert.equal(placement.pitchReady, true);
+});
+
+test('le repère imprimé remplace l’ancre et masque la pose en cas de perte jusqu’à la réacquisition', async () => {
+  const target = { position: { x: 0, y: 0.8, z: -1 }, rotationY: 0.25 };
+  let observed = target;
+  const { placement, view } = createPlacement({}, { readMarker: () => observed });
+  const anchor = createFakeAnchor();
+  await placement.start();
+  placement.update(createFakeFrame({ hit: HIT_POSE }));
+  placement.requestPlacement();
+  placement.update(createFakeFrame({ hit: HIT_POSE, anchorResult: Promise.resolve(anchor) }));
+  await flush();
+  assert.equal(placement.anchored, true);
+  assert.equal(placement.setMarkerMode(true), true);
+  assert.equal(anchor.deleted, true);
+  assert.equal(placement.source, null);
+  assert.equal(placement.pitchReady, false);
+
+  const frame = createFakeFrame({ hit: HIT_POSE });
+  placement.update(frame);
+  assert.equal(placement.source, 'marker-tracking');
+  assert.deepEqual(view.calls.at(-1), ['placeAt', target]);
+  observed = null;
+  placement.update(frame);
+  assert.equal(placement.source, null);
+  assert.equal(placement.pitchReady, false);
+  assert.equal(placement.requestPlacement(), false);
+  assert.deepEqual(view.calls.at(-1), ['liftPitch']);
+  observed = target;
+  placement.update(frame);
+  assert.equal(placement.pitchReady, true);
+  assert.deepEqual(view.calls.at(-1), ['followMarker', target]);
+  assert.equal(frame.anchorRequests.length, 0);
+  assert.equal(placement.setMarkerMode(false), true);
+  placement.update(frame);
+  assert.equal(placement.source, 'hit-test');
+  assert.equal(placement.pitchReady, false);
+});
+
+test('la fin asynchrone du démarrage Hit Test ne réinitialise pas la pose sur un repère', async () => {
+  const marker = { position: { x: 0, y: 0.8, z: -1 }, rotationY: 0 };
+  const { session, placement } = createPlacement({}, { readMarker: () => marker });
+  let completeHitTest;
+  const source = { cancel() {} };
+  session.requestHitTestSource = () => new Promise((resolve) => { completeHitTest = resolve; });
+  const pending = placement.start();
+  await Promise.resolve();
+  assert.equal(placement.setMarkerMode(true), true);
+  placement.update(createFakeFrame());
+  completeHitTest(source);
+  await pending;
+  assert.equal(placement.source, 'marker-tracking');
+  assert.equal(placement.state, PLACEMENT_STATES.PLACED);
+  placement.stop();
+  assert.equal(placement.source, null);
+  assert.equal(placement.pitchReady, false);
+  assert.equal(placement.setMarkerMode(false), false);
+});
 
 test('démarrage : hit test demandé depuis l\'espace « viewer », état « searching »', async () => {
   const { session, placement, states } = createPlacement();

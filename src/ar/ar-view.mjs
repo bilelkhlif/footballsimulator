@@ -17,7 +17,7 @@
  *
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
-import { computePitchPlacement, SURFACE_OFFSET } from './ar-placement.mjs';
+import { computePitchPlacement, SURFACE_OFFSET, yawToQuaternion } from './ar-placement.mjs';
 
 /**
  * Crée la vue AR de la scène.
@@ -208,6 +208,19 @@ export function createArView({ scene, table, pitchGroup, controls, reticle = nul
       applyScaleAndPosition();
       Object.assign(baseQuaternion, { x: orientation.x, y: orientation.y, z: orientation.z, w: orientation.w });
       applyOrientation();
+    },
+
+    /**
+     * Resuit le repère détecté et réaffiche le terrain après une interruption du suivi.
+     * @param {{position: {x: number, y: number, z: number}, rotationY: number}} placement
+     * @responsable Bilel Khlif
+     * @date 2026-12-05
+     * @role WebXR — réacquisition du repère sans perdre la rotation choisie
+     */
+    followMarker({ position, rotationY }) {
+      this.followAnchor({ position, orientation: yawToQuaternion(rotationY) });
+      pitchGroup.visible = true;
+      needsPlacement = false;
     },
 
     /**

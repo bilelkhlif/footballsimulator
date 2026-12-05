@@ -252,4 +252,8 @@ Date : __________ · Testeur : __________ · Commit : __________ · Preuves : __
 
 ## Annexe — extensions WebXR expérimentales
 
-La [matrice des extensions et le protocole avancé](webxr-extensions.md) complètent la recette physique, sans remplacer les critères fondamentaux de placement, ancrage, sélection et FPS. Le paramètre `?xr-advanced` est un **essai distinct** : il n'est pas requis pour le mode AR standard et un résultat en IWER n'est pas une mesure sur téléphone.
+Faire d'abord la recette standard sur le TECNO. Ensuite, `?xr-advanced&debug` permet les essais
+individuels. Consigner les fonctions accordées et les données effectivement lues, les versions
+d'Android et de Chrome, la stabilité, les FPS, les sorties et toute erreur. La
+[matrice et le protocole avancé](webxr-extensions.md) détaillent les plans, la lumière, le
+[repère imprimé](webxr-marker.md), les mains et la profondeur. État physique de la PR #52 **NOT EXECUTED**.

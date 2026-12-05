@@ -108,7 +108,7 @@ export class ArSession extends EventEmitter {
   #getXr;
   #hasGpuBinding;
   #overlayRoot;
-  #advancedFeatures = false;
+  #support = null;
   #session = null;
   #referenceSpace = null;
   #pendingStart = null;
@@ -135,13 +135,12 @@ export class ArSession extends EventEmitter {
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null, advancedFeatures = false }) {
+  constructor({ renderer, xr, hasGpuBinding = hasWebGpuXrBinding, overlayRoot = null }) {
     super();
     this.#renderer = renderer;
     this.#getXr = xr === undefined ? () => globalThis.navigator?.xr : () => xr;
     this.#hasGpuBinding = hasGpuBinding;
     this.#overlayRoot = overlayRoot;
-    this.#advancedFeatures = Boolean(advancedFeatures);
   }
 
   /**
@@ -177,7 +176,9 @@ export class ArSession extends EventEmitter {
       return false;
     }
     try {
-      return await xr.isSessionSupported(SESSION_MODE);
+      const supported = await xr.isSessionSupported(SESSION_MODE);
+      this.#support = { xr, supported };
+      return supported;
     } catch {
       return false;
     }
@@ -186,17 +187,18 @@ export class ArSession extends EventEmitter {
   /**
    * Entre en AR. Doit être appelé depuis une action de l'utilisateur (un clic) : le navigateur
    * refuse sinon la session. Un double clic ne lance qu'une seule demande.
+   * @param {object|null} [experiment] choix de fonctions facultatives déjà préparés
    * @returns {Promise<XRSession|null>} la session, ou null en cas d'échec (voir sessionerror)
    * @responsable Bilel Khlif
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  start() {
+  start(experiment = null) {
     if (this.#session) {
       return Promise.resolve(this.#session);
     }
     if (!this.#pendingStart) {
-      this.#pendingStart = this.#open().finally(() => {
+      this.#pendingStart = this.#open(experiment).finally(() => {
         this.#pendingStart = null;
       });
     }
@@ -223,12 +225,12 @@ export class ArSession extends EventEmitter {
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  async #open() {
+  async #open(experiment) {
     const xr = this.#getXr();
     if (!xr) {
       return this.#fail(AR_ERROR_REASONS.UNAVAILABLE, new Error('WebXR est absent de ce navigateur.'));
     }
-    if (!(await this.isSupported())) {
+    if (this.#support?.xr === xr && !this.#support.supported) {
       return this.#fail(AR_ERROR_REASONS.UNSUPPORTED, new Error('Le mode immersive-ar n\'est pas pris en charge.'));
     }
     if (!this.#hasGpuBinding()) {
@@ -236,8 +238,11 @@ export class ArSession extends EventEmitter {
     }
 
     let session;
+    let init;
     try {
-      session = await xr.requestSession(SESSION_MODE, this.#sessionInit());
+      init = this.#sessionInit(experiment);
+      // La détection se fait avant le clic. Ne pas attendre une autre promesse avant cette requête.
+      session = await xr.requestSession(SESSION_MODE, init);
     } catch (error) {
       return this.#fail(AR_ERROR_REASONS.REJECTED, error);
     }
@@ -265,6 +270,7 @@ export class ArSession extends EventEmitter {
     this.#session = session;
     this.#referenceSpace = referenceSpace;
     xrManager.addEventListener('sessionend', this.#onRendererSessionEnd);
+    const grantsKnown = session.enabledFeatures != null;
     const features = [...(session.enabledFeatures ?? [])];
     this.emit('sessionstart', {
       session,
@@ -272,6 +278,8 @@ export class ArSession extends EventEmitter {
       layer: describeLayer(session),
       rendering: features.includes(WEBGPU_FEATURE) ? WEBGPU_FEATURE : null,
       features,
+      grantsKnown,
+      requestedFeatures: init.optionalFeatures,
       domOverlay: session.domOverlayState?.type ?? null,
     });
     return session;
@@ -285,7 +293,7 @@ export class ArSession extends EventEmitter {
    * @date 2026-11-09
    * @role Session WebXR — cycle de vie de la session immersive-ar
    */
-  #sessionInit() {
+  #sessionInit(experiment) {
     const sessionInit = {
       requiredFeatures: [REFERENCE_SPACE_TYPE, WEBGPU_FEATURE],
       optionalFeatures: [...OPTIONAL_FEATURES],
@@ -294,7 +302,7 @@ export class ArSession extends EventEmitter {
       sessionInit.optionalFeatures.push('dom-overlay');
       sessionInit.domOverlay = { root: this.#overlayRoot };
     }
-    return extendXrSessionInit(sessionInit, this.#advancedFeatures);
+    return extendXrSessionInit(sessionInit, experiment);
   }
 
   /**

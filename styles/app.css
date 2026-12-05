@@ -423,6 +423,16 @@ kbd { display: inline-block; padding: 3px 5px; border: 1px solid var(--line-stro
 .diagnostics { position: absolute; z-index: 7; top: 115px; left: calc(var(--rail) + var(--panel-space) + 28px); padding: 15px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-glass-strong); box-shadow: var(--shadow-md); font: .75rem/1.5 ui-monospace, monospace; pointer-events: none; }
 .diagnostics dl { display: grid; gap: 5px; margin: 0; }
 .diagnostics dl div { display: flex; justify-content: space-between; gap: 24px; }
+
+/* @responsable Bilel Khlif | @date 2026-12-05 | @role Extensions — réglages WebXR repliables */
+.xr-diagnostics { pointer-events: auto; max-inline-size: min(21rem, calc(100vw - 5.75rem)); }
+.xr-diagnostics[open] { max-block-size: min(40vh, 23rem); overflow: auto; }
+.xr-diagnostics summary { position: sticky; top: 0; cursor: pointer; background: var(--surface-glass-strong); }
+.xr-diagnostics [data-field="xr-capabilities"] { white-space: pre-line; overflow-wrap: anywhere; text-align: start; }
+#enter-ar-standard { pointer-events: auto; }
+#xr-advanced-controls fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; padding: 6px; }
+#xr-advanced-controls label { display: block; }
+#xr-advanced-controls select { max-inline-size: 100%; }
 .loader { position: fixed; z-index: 30; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; background: var(--bg-ambient), var(--bg); color: var(--muted); transition: opacity var(--dur-slow) var(--ease-out); }
 body.is-ready .loader { opacity: 0; pointer-events: none; }
 .loader[data-state="error"] { color: var(--invalid); }

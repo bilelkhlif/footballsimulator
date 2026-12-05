@@ -31,7 +31,7 @@
  * Assistance à l'implémentation : voir ATTRIBUTION.md (§4).
  */
 /** Empreinte du contenu de la coquille, écrite par « npm run shell-version » (tests/shell-version.mjs). */
-const SHELL_VERSION = 'ebee5bae8a20f4ba';
+const SHELL_VERSION = '1ba8146b8ded8a15';
 const CACHE_PREFIX = 'football-simulator-';
 const CACHE_NAME = `${CACHE_PREFIX}${SHELL_VERSION}`;
 
@@ -69,6 +69,8 @@ const APP_SHELL = [
   './src/events.mjs',
   './src/ar/xr-session.mjs',
   './src/ar/xr-extensions.mjs',
+  './src/ar/detected-plane.mjs',
+  './src/ar/xr-image-tracking.mjs',
   './src/ar/ar-placement.mjs',
   './src/ar/ar-view.mjs',
   './src/ar/ar-size.mjs',
@@ -117,6 +119,7 @@ const APP_SHELL = [
   './src/tactics/pointer-input.mjs',
   './src/ar/xr-input.mjs',
   './src/ui/diagnostics.mjs',
+  './src/ui/xr-options.mjs',
   './src/animation/tactical-sequence.mjs',
   './src/animation/sequence-player.mjs',
   './src/ui/sequence-panel.mjs',
@@ -136,6 +139,8 @@ const APP_SHELL = [
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
   './assets/icons/apple-touch-icon.png',
+  './assets/xr/football-marker.png',
+  './assets/xr/football-marker-print.svg',
 ];
 
 /**

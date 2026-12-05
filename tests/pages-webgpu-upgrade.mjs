@@ -24,6 +24,7 @@ const previousVersions = [
   ['25d0807702ccca281be34c2c6dd6982672530f11', 'version avec joueurs animés et galerie synthétique', false],
   ['64100bcb6bd70928d7cba0d36b264361582aa2ed', 'première galerie SoccerTrack', false],
   ['5f76ab1bb0147a735f6f9f506ad95ccdd4782cb6', 'galerie SoccerTrack à deux matchs', false],
+  ['513204eef33b3faec4d95482a85820ec58d40f34', 'version publique avant les extensions XR', false],
 ];
 /** Ancien dossier de three.js (historique), retiré du dépôt : il ne doit plus rester en cache. */
 const stockDirectory = ['src', 'vendor', 'three-r187', ''].join('/');
