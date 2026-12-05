@@ -26,6 +26,7 @@
   },
   "requiredExports": {
     "three": [
+      "Bone",
       "BoxGeometry",
       "BufferAttribute",
       "BufferGeometry",
@@ -42,6 +43,7 @@
       "HemisphereLight",
       "InstancedMesh",
       "LineBasicMaterial",
+      "LineLoop",
       "LineSegments",
       "MathUtils",
       "Matrix4",
@@ -59,6 +61,8 @@
       "Scene",
       "Shape",
       "ShapeGeometry",
+      "Skeleton",
+      "SkinnedMesh",
       "SphereGeometry",
       "Sprite",
       "SpriteMaterial",

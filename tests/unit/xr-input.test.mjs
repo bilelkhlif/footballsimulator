@@ -8,11 +8,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from '../../src/ar/xr-input.mjs';
+import { hasTrackedHandPose, routeXrSelect, SELECT_ROUTES, XrTacticalInput } from '../../src/ar/xr-input.mjs';
 
 const REFERENCE_SPACE = { type: 'local-floor' };
 const TARGET_RAY_SPACE = { type: 'target-ray' };
 const VIEWER_SPACE = { type: 'viewer' };
+const INDEX_TIP = { jointName: 'index-finger-tip' };
+const HAND_SOURCE = { hand: new Map([['index-finger-tip', INDEX_TIP]]),
+  targetRayMode: 'tracked-pointer', targetRaySpace: TARGET_RAY_SPACE };
 
 /** Rayon d'un toucher : depuis le téléphone, vers le bas et l'avant (rotation de -45° autour de X). */
 const TOUCH_POSE = {
@@ -70,6 +73,21 @@ function createFakeFrame(poses) {
 }
 
 /**
+ * Fournit une pose de la main et un rayon de sélection séparés dans l'espace de référence.
+ * @param {object|null} jointPose pose articulaire ou perte de suivi
+ * @param {object} [targetPose] pose du rayon de sélection
+ * @returns {object}
+ * @responsable Bilel Khlif, avec assistance de Codex
+ * @date 2026-12-05
+ * @role Tests unitaires de saisie en AR — image avec suivi de main simulé
+ */
+function createHandFrame(jointPose, targetPose = TOUCH_POSE) {
+  const frame = createFakeFrame(new Map([[TARGET_RAY_SPACE, targetPose]]));
+  frame.getJointPose = (joint, space) => joint === INDEX_TIP && space === REFERENCE_SPACE ? jointPose : null;
+  return frame;
+}
+
+/**
  * Crée la saisie AR d'une session de test.
  * @param {object} interaction
  * @param {object[]} [inputSources]
@@ -111,6 +129,66 @@ test('suivi perdu au moment du toucher, ou événement incomplet : rien n\'est t
   assert.equal(input.handleSelect({ frame: createFakeFrame(new Map()), inputSource: { targetRaySpace: TARGET_RAY_SPACE } }), false);
   assert.equal(input.handleSelect({ inputSource: { targetRaySpace: TARGET_RAY_SPACE } }), false);
   assert.deepEqual(interaction.taps, []);
+});
+
+test('une main suivie sélectionne par son rayon lors du seul événement natif select', () => {
+  const interaction = createFakeInteraction();
+  const input = createInput(interaction, [HAND_SOURCE]);
+  const frame = createHandFrame(VIEWER_POSE);
+  const event = { frame, inputSource: HAND_SOURCE };
+  assert.equal(input.hasTrackedHand(event), true);
+  for (const type of ['selectstart', 'squeeze', 'selectend']) {
+    assert.equal(input.handleSelect({ ...event, type }), false);
+  }
+  assert.equal(input.handleSelect({ ...event, type: 'select' }), true);
+  assert.deepEqual(frame.requests, [TARGET_RAY_SPACE]);
+  assert.equal(interaction.taps.length, 1);
+  assert.deepEqual(interaction.taps[0].origin.toArray(), [0.1, 1.2, 0.05]);
+});
+
+test('une main sans pose valide ne sélectionne rien et le toucher reste utilisable', () => {
+  const interaction = createFakeInteraction();
+  const input = createInput(interaction, [HAND_SOURCE]);
+  const throwing = createHandFrame(null);
+  throwing.getJointPose = () => { throw new Error('image inactive'); };
+  const invalid = [
+    createFakeFrame(new Map([[TARGET_RAY_SPACE, TOUCH_POSE]])),
+    createHandFrame(null),
+    createHandFrame({ ...VIEWER_POSE, emulatedPosition: true }),
+    createHandFrame({ transform: { position: { x: NaN, y: 0, z: 0 } } }),
+    throwing,
+  ];
+  for (const frame of invalid) {
+    assert.equal(hasTrackedHandPose(frame, HAND_SOURCE, REFERENCE_SPACE), false);
+    assert.equal(input.handleSelect({ type: 'select', frame, inputSource: HAND_SOURCE }), false);
+    assert.deepEqual(frame.requests, []);
+  }
+  const emulatedRay = createHandFrame(VIEWER_POSE, { ...TOUCH_POSE, emulatedPosition: true });
+  assert.equal(input.handleSelect({ type: 'select', frame: emulatedRay, inputSource: HAND_SOURCE }), false);
+  assert.equal(interaction.taps.length, 0);
+  const screen = { targetRayMode: 'screen', targetRaySpace: TARGET_RAY_SPACE };
+  assert.equal(input.handleSelect({ type: 'select', frame: throwing, inputSource: screen }), true);
+  assert.equal(interaction.taps.length, 1);
+});
+
+test('la perte du suivi de la main efface l’aperçu sans nouvelle sélection à la reprise', () => {
+  const interaction = createFakeInteraction({ wantsHover: true });
+  const input = createInput(interaction, [HAND_SOURCE]);
+  const good = createHandFrame(VIEWER_POSE);
+  const lost = createHandFrame(null);
+  const event = { type: 'select', frame: good, inputSource: HAND_SOURCE };
+  assert.equal(input.handleSelect(event), true);
+  input.update(good);
+  input.update(lost);
+  input.update(good);
+  assert.deepEqual(interaction.hovers.map((origin) => origin?.toArray() ?? null),
+    [[0.1, 1.2, 0.05], null, [0.1, 1.2, 0.05]]);
+  assert.deepEqual(lost.requests, []);
+  assert.equal(interaction.taps.length, 1);
+  input.stop();
+  assert.equal(input.hasTrackedHand(event), false);
+  assert.equal(input.handleSelect(event), false);
+  assert.equal(interaction.hovers.at(-1), null);
 });
 
 test('aperçu à chaque image : aucun travail hors du tracé ; la manette qui a posé le départ le guide, pas l\'autre', () => {

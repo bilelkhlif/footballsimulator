@@ -144,3 +144,16 @@ Ces lignes ne sont pas comptées dans le bilan : le cahier ne les demande pas.
 | Visualiseur de match par IA (Bêta) | Vérifié (automatisé) | Analyse locale sur GPU, démonstrations statiques, terrain 3D WebGPU synchronisé | `docs/visualiseur/visualiseur-match.md`, `analysis/` | A : tests Python, `tests/visualizer-*.mjs` | Réalisé : CC ; demande et revue : BK |
 | Démonstration publique et jeux d’essai | Galerie synthétique | Six clips historiques conservés avec leurs licences et exclus du paquet Pages | `demo/index.json`, `demo/media-licenses.json` | A : garde de préparation du paquet ; [essais historiques](visualiseur/visualiseur-demos-reelles.md) | Réalisé avec assistance ; demande : BK |
 | Calibration stabilisée | Essais historiques | Les résultats sur vidéos réelles restent exploratoires ; la galerie de soutenance montre la synchronisation avec un suivi synthétique fourni | [Étude de stabilisation](visualiseur/stabilisation-homographie.md) | A : tests de la chaîne et historique des mesures | Réalisé avec assistance ; demande : BK |
+
+### Extensions spatiales facultatives de la PR #52
+
+| Capacité | Logiciel | Recette native |
+|---|---|---|
+| Choix des extensions | Une case par capacité, requête immersive au clic, retour au standard par un nouveau geste | Vérification TECNO à faire |
+| Plans horizontaux | Sélection explicite, viseur, contrôle du polygone et ancre. Hit Test conserve la priorité par défaut | **NOT EXECUTED** |
+| Estimation lumineuse | Valeurs mesurées, lissage borné, restauration à la perte du suivi et en fin de session | **NOT EXECUTED** |
+| Repère imprimé | Bitmap et largeur physique de 150 mm. Pose, orientation, masquage à la perte et retour à la réacquisition | **NOT EXECUTED** |
+| Entrée par main | Sélection native via `select` et rayon, avec contrôle d'une pose actuelle d'articulation | **NOT EXECUTED** |
+| Profondeur CPU et maillage | Données diagnostiques. Occlusion WebGPU à évaluer sur appareil compatible | **NOT EXECUTED** |
+
+[Audit, preuves sur PC et protocole physique](validation/webxr-extensions.md)

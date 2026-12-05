@@ -21,6 +21,7 @@
  */
 import { EventEmitter } from '../events.mjs';
 import { computeSurfacePlacement, yawToQuaternion } from './ar-placement.mjs';
+import { locateSelectedPlane } from './detected-plane.mjs';
 
 /** États de la pose du terrain. */
 export const PLACEMENT_STATES = Object.freeze({
@@ -57,8 +58,16 @@ export class SurfacePlacement extends EventEmitter {
   #referenceSpace;
   #view;
   #createRigidTransform;
+  #getPlane;
+  #readMarker;
   #hitTestSource = null;
+  #normalState = null;
   #state = null;
+  #source = null;
+  #aimedPlane = null;
+  #requestedPlane = null;
+  #markerMode = false;
+  #markerPlaced = false;
   #placementRequested = false;
   #anchor = null;
   #anchorGeneration = 0;
@@ -69,17 +78,22 @@ export class SurfacePlacement extends EventEmitter {
    * @param {XRSession} options.session
    * @param {XRReferenceSpace} options.referenceSpace espace local-floor de la session
    * @param {ReturnType<typeof import('./ar-view.mjs').createArView>} options.view vue AR de la scène
+   * @param {() => XRPlane|null} [options.getPlane] choix volontaire du plan, distinct du hit test
+   * @param {(frame: XRFrame) => {position: object, rotationY: number}|null} [options.readMarker] pose suivie du repère imprimé
    * @param {(position: object, orientation: object) => XRRigidTransform} [options.createRigidTransform]
    *   fabrique de poses WebXR ; par défaut new XRRigidTransform, remplacée dans les tests
    * @responsable Bilel Khlif
    * @date 2026-11-14
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
-  constructor({ session, referenceSpace, view, createRigidTransform = (position, orientation) => new XRRigidTransform(position, orientation) }) {
+  constructor({ session, referenceSpace, view, getPlane = () => null, readMarker = null,
+    createRigidTransform = (position, orientation) => new XRRigidTransform(position, orientation) }) {
     super();
     this.#session = session;
     this.#referenceSpace = referenceSpace;
     this.#view = view;
+    this.#getPlane = getPlane;
+    this.#readMarker = readMarker;
     this.#createRigidTransform = createRigidTransform;
   }
 
@@ -91,6 +105,26 @@ export class SurfacePlacement extends EventEmitter {
    */
   get state() {
     return this.#state;
+  }
+
+  /**
+   * Indique l'origine de la pose ou de la visée effectivement obtenue.
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — origine de la pose
+   */
+  get source() {
+    return this.#source;
+  }
+
+  /**
+   * Indique si la session attend le repère, même quand il est momentanément perdu.
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — état du mode d'image suivi
+   */
+  get markerMode() {
+    return this.#markerMode;
   }
 
   /**
@@ -112,6 +146,7 @@ export class SurfacePlacement extends EventEmitter {
    * @role Réalité augmentée — séparation pose du terrain / interaction tactique
    */
   get pitchReady() {
+    if (this.#stopped) return false;
     if (this.#state === PLACEMENT_STATES.PLACED) {
       return true;
     }
@@ -127,24 +162,30 @@ export class SurfacePlacement extends EventEmitter {
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
   async start() {
+    if (this.#stopped) return;
     const features = this.#session.enabledFeatures;
     if (Array.isArray(features) && !features.includes('hit-test')) {
-      this.#setState(PLACEMENT_STATES.IN_FRONT);
+      this.#normalState = PLACEMENT_STATES.IN_FRONT;
+      if (!this.#markerMode) this.#setState(this.#normalState);
       return;
     }
     try {
       // Espace « viewer » : le rayon part du téléphone, dans la direction du regard.
       const viewerSpace = await this.#session.requestReferenceSpace('viewer');
+      if (this.#stopped) return;
       const source = await this.#session.requestHitTestSource({ space: viewerSpace });
       if (this.#stopped) {
         source.cancel();
         return;
       }
       this.#hitTestSource = source;
-      this.#setState(PLACEMENT_STATES.SEARCHING);
+      this.#normalState = PLACEMENT_STATES.SEARCHING;
+      if (!this.#markerMode) this.#setState(this.#normalState);
     } catch (error) {
+      if (this.#stopped) return;
       console.warn('Hit test indisponible : terrain placé devant l’utilisateur.', error);
-      this.#setState(PLACEMENT_STATES.IN_FRONT);
+      this.#normalState = PLACEMENT_STATES.IN_FRONT;
+      if (!this.#markerMode) this.#setState(this.#normalState);
     }
   }
 
@@ -157,10 +198,11 @@ export class SurfacePlacement extends EventEmitter {
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
   requestPlacement() {
-    if (this.#state !== PLACEMENT_STATES.SURFACE) {
+    if (this.#stopped || this.#markerMode || this.#state !== PLACEMENT_STATES.SURFACE) {
       return false;
     }
     this.#placementRequested = true;
+    this.#requestedPlane = this.#aimedPlane;
     return true;
   }
 
@@ -171,12 +213,36 @@ export class SurfacePlacement extends EventEmitter {
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
   startOver() {
-    if (this.#state !== PLACEMENT_STATES.PLACED) {
+    if (this.#stopped || this.#state !== PLACEMENT_STATES.PLACED) {
       return;
     }
     this.#releaseAnchor();
     this.#view.liftPitch();
+    this.#source = null;
     this.#setState(PLACEMENT_STATES.SEARCHING);
+  }
+
+  /**
+   * Active une pose qui suit le repère réel ou restitue la pose ordinaire dans la même session.
+   * @param {boolean} active
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — sélection du mode de suivi du repère
+   */
+  setMarkerMode(active) {
+    if (typeof this.#readMarker !== 'function' || this.#stopped) return false;
+    if (this.#markerMode === active) return true;
+    this.#markerMode = active;
+    this.#markerPlaced = false;
+    this.#placementRequested = false;
+    this.#aimedPlane = null;
+    this.#requestedPlane = null;
+    this.#source = null;
+    this.#releaseAnchor();
+    this.#view.liftPitch();
+    this.#view.showReticle(null);
+    this.#setState(active ? PLACEMENT_STATES.SEARCHING : this.#normalState);
+    return true;
   }
 
   /**
@@ -187,13 +253,19 @@ export class SurfacePlacement extends EventEmitter {
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
   update(frame) {
+    if (this.#stopped) return;
+    if (this.#markerMode) {
+      this.#followMarker(frame);
+      return;
+    }
+
     switch (this.#state) {
       case PLACEMENT_STATES.IN_FRONT:
-        this.#placeInFrontOnce(frame);
+        this.#aimInFront(frame);
         break;
       case PLACEMENT_STATES.SEARCHING:
       case PLACEMENT_STATES.SURFACE:
-        this.#aim(frame);
+        this.#aim(frame, this.#readPlane());
         break;
       case PLACEMENT_STATES.PLACED:
         this.#followAnchor(frame);
@@ -211,6 +283,12 @@ export class SurfacePlacement extends EventEmitter {
    */
   stop() {
     this.#stopped = true;
+    this.#markerMode = false;
+    this.#markerPlaced = false;
+    this.#source = null;
+    this.#aimedPlane = null;
+    this.#requestedPlane = null;
+    this.#placementRequested = false;
     try {
       this.#hitTestSource?.cancel();
     } catch {
@@ -235,24 +313,64 @@ export class SurfacePlacement extends EventEmitter {
     const viewerPose = frame.getViewerPose(this.#referenceSpace);
     if (viewerPose) {
       this.#view.placeInFront(viewerPose.transform);
+      this.#source = 'in-front';
     }
   }
 
   /**
-   * Avec hit test : déplace le réticule sur la surface visée, et pose le terrain si l'utilisateur
-   * vient de toucher l'écran.
+   * Tient compte d'un choix de plan même sur un appareil sans source de hit test.
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — navigation entre secours et plan sélectionné
+   */
+  #aimInFront(frame) {
+    const plane = this.#readPlane();
+    if (!plane) {
+      this.#placeInFrontOnce(frame);
+      return;
+    }
+    if (!this.#view.needsPlacement) this.#view.liftPitch();
+    this.#aim(frame, plane);
+  }
+
+  /**
+   * Lecture isolée du choix, qui ne rend jamais le hit test ordinaire dépendant du panneau.
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — plan choisi
+   */
+  #readPlane() {
+    try {
+      return this.#getPlane() ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * Déplace le réticule d'après le plan choisi ou le hit test par défaut.
    * @param {XRFrame} frame
+   * @param {XRPlane|null} plane
    * @responsable Bilel Khlif
    * @date 2026-11-14
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
-  #aim(frame) {
-    if (!this.#hitTestSource) {
+  #aim(frame, plane) {
+    if (!plane && !this.#hitTestSource) {
+      this.#placementRequested = false;
+      this.#aimedPlane = null;
+      this.#requestedPlane = null;
+      this.#source = null;
+      this.#view.showReticle(null);
+      this.#setState(this.#normalState);
+      this.#placeInFrontOnce(frame);
       return;
     }
-    // Résultats triés du plus proche au plus lointain : on garde le premier.
-    const [hit] = frame.getHitTestResults(this.#hitTestSource);
-    const hitPose = hit?.getPose(this.#referenceSpace) ?? null;
+    const hitPose = plane
+      ? locateSelectedPlane(frame, plane, this.#referenceSpace, this.#view.scale ?? 1)
+      : frame.getHitTestResults(this.#hitTestSource)[0]?.getPose(this.#referenceSpace);
+    this.#aimedPlane = plane;
+    this.#source = hitPose ? (plane ? 'plane-detection' : 'hit-test') : null;
     this.#view.showReticle(hitPose?.transform ?? null);
     this.#setState(hitPose ? PLACEMENT_STATES.SURFACE : PLACEMENT_STATES.SEARCHING);
 
@@ -260,14 +378,43 @@ export class SurfacePlacement extends EventEmitter {
       return;
     }
     this.#placementRequested = false;
-    const viewerPose = frame.getViewerPose(this.#referenceSpace);
-    if (!hitPose || !viewerPose) {
-      return;
-    }
-    const placement = computeSurfacePlacement(hitPose.transform.position, viewerPose.transform.position);
+    const requestedPlane = this.#requestedPlane;
+    this.#requestedPlane = null;
+    if (!hitPose || requestedPlane !== plane) return;
+    const viewerPose = plane ? null : frame.getViewerPose(this.#referenceSpace);
+    const placement = plane ? hitPose.placement
+      : viewerPose && computeSurfacePlacement(hitPose.transform.position, viewerPose.transform.position);
+    if (!placement) return;
     this.#view.placeAt(placement);
     this.#setState(PLACEMENT_STATES.PLACED);
-    this.#createAnchor(frame, placement);
+    void this.#createAnchor(frame, placement);
+  }
+
+  /**
+   * Suit le repère tant qu'il livre une pose, puis masque le terrain jusqu'à sa réacquisition.
+   * @responsable Bilel Khlif
+   * @date 2026-12-05
+   * @role WebXR — pose attachée au repère imprimé
+   */
+  #followMarker(frame) {
+    let placement;
+    try {
+      placement = this.#readMarker(frame);
+    } catch {
+      // La lecture facultative peut échouer dans cette image.
+    }
+    const position = placement?.position;
+    if (![position?.x, position?.y, position?.z, placement?.rotationY].every(Number.isFinite)) {
+      if (this.#state === PLACEMENT_STATES.PLACED) this.#view.liftPitch();
+      this.#source = null;
+      this.#setState(PLACEMENT_STATES.SEARCHING);
+      return;
+    }
+    if (this.#markerPlaced) this.#view.followMarker(placement);
+    else this.#view.placeAt(placement);
+    this.#markerPlaced = true;
+    this.#source = 'marker-tracking';
+    this.#setState(PLACEMENT_STATES.PLACED);
   }
 
   /**
@@ -279,26 +426,24 @@ export class SurfacePlacement extends EventEmitter {
    * @date 2026-11-14
    * @role Réalité augmentée — hit test, pose et ancrage du terrain
    */
-  #createAnchor(frame, placement) {
-    if (typeof frame.createAnchor !== 'function') {
-      return; // navigateur sans ancres : le terrain reste à sa pose dans local-floor
+  async #createAnchor(frame, placement) {
+    try {
+      if (typeof frame.createAnchor !== 'function') return;
+      const generation = ++this.#anchorGeneration;
+      const pose = this.#createRigidTransform(placement.position, yawToQuaternion(placement.rotationY));
+      const anchor = await frame.createAnchor(pose, this.#referenceSpace);
+      if (!anchor) return;
+      // Le terrain a pu être déplacé, ou la session arrêtée, pendant la création de l'ancre.
+      if (generation !== this.#anchorGeneration || this.#stopped || this.#state !== PLACEMENT_STATES.PLACED) {
+        deleteQuietly(anchor);
+        return;
+      }
+      this.#anchor = anchor;
+      this.#emitState();
+    } catch (error) {
+      // Ancres refusées (fonctionnalité non accordée) : le terrain reste posé, sans ancre.
+      console.warn('Ancre WebXR indisponible : le terrain reste à sa pose.', error);
     }
-    const generation = ++this.#anchorGeneration;
-    const pose = this.#createRigidTransform(placement.position, yawToQuaternion(placement.rotationY));
-    frame.createAnchor(pose, this.#referenceSpace)
-      .then((anchor) => {
-        // Le terrain a pu être déplacé, ou la session arrêtée, pendant la création de l'ancre.
-        if (generation !== this.#anchorGeneration || this.#stopped || this.#state !== PLACEMENT_STATES.PLACED) {
-          deleteQuietly(anchor);
-          return;
-        }
-        this.#anchor = anchor;
-        this.#emitState();
-      })
-      .catch((error) => {
-        // Ancres refusées (fonctionnalité non accordée) : le terrain reste posé, sans ancre.
-        console.warn('Ancre WebXR indisponible : le terrain reste à sa pose.', error);
-      });
   }
 
   /**

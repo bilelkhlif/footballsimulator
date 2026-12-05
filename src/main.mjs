@@ -57,6 +57,7 @@ import { createHintController, createTacticalToolbar, describeGuidance } from '.
 import { PointerInput } from './tactics/pointer-input.mjs';
 import { routeXrSelect, SELECT_ROUTES, XrTacticalInput } from './ar/xr-input.mjs';
 import { DiagnosticsPanel, isDiagnosticsRequested } from './ui/diagnostics.mjs';
+import { bindXrOptions } from './ui/xr-options.mjs';
 import { TacticalSequence } from './animation/tactical-sequence.mjs';
 import {
   attachTacticAutosave, captureTactic, createTacticStore, isValidTactic,
@@ -67,9 +68,10 @@ import { readSharePayload } from './tactics/tactic-share.mjs';
 import { SequencePlayer } from './animation/sequence-player.mjs';
 import { createSequencePanel } from './ui/sequence-panel.mjs';
 import { installEmulatorIfRequested } from './ar/dev-emulator.mjs';
-import { isImmersiveArSupported, showXrStatus } from './ar/xr-support.mjs';
+import { showXrStatus } from './ar/xr-support.mjs';
 import { registerServiceWorker, setUpInstallButton, watchForUpdates, watchNetworkStatus } from './pwa.mjs';
 import { ArSession, AR_ERROR_REASONS, hasWebGpuXrBinding } from './ar/xr-session.mjs';
+import { isAdvancedXrRequested, XrExtensionMonitor } from './ar/xr-extensions.mjs';
 import { createArView } from './ar/ar-view.mjs';
 import { SurfacePlacement } from './ar/ar-surface.mjs';
 import { createArSizeControl } from './ar/ar-size.mjs';
@@ -132,7 +134,7 @@ const PLACEMENT_LABELS = Object.freeze({
  * Éléments de l'interface où un toucher ne doit pas devenir un select WebXR (DOM Overlay) : boutons,
  * surfaces de l'interface (barre d'outils, panneaux, pastilles, aide) et avis.
  */
-const XR_UI_SELECTOR = 'button, a, summary, .ui-surface, .notice, .workspace-panel';
+const XR_UI_SELECTOR = 'button, a, summary, .ui-surface, .notice, .workspace-panel, .xr-diagnostics';
 
 /** Libellé du bouton « Abandonner », selon ce qui est en cours. */
 const CANCEL_LABELS = Object.freeze({ selected: 'Désélectionner', 'arrow-end': 'Abandonner le tracé' });
@@ -513,7 +515,25 @@ async function init() {
   });
 
   // Session AR en cours : pose du terrain et saisie tactique, lues à chaque image.
-  const arState = { placement: null, tacticalInput: null };
+  const xrExtensionMonitor = new XrExtensionMonitor({
+    scene,
+    advanced: isAdvancedXrRequested(window.location.search),
+    emulated: new URLSearchParams(window.location.search).has('iwer'),
+  });
+  const arState = { placement: null, tacticalInput: null, endSession: null };
+  const xrOptions = xrExtensionMonitor.advanced ? bindXrOptions({
+    element: document.getElementById('xr-advanced-controls'),
+    monitor: xrExtensionMonitor,
+    getScale: () => arView.scale,
+    onPlacementChange: (marker) => {
+      xrExtensionMonitor.setMarkerPlacementMode(marker);
+      const placement = arState.placement;
+      interaction.cancel();
+      if (placement?.markerMode === marker) placement.startOver();
+      else placement?.setMarkerMode(marker);
+      refreshGuidance({ force: true });
+    },
+  }) : null;
 
   /** Aide de base : la pose du terrain en AR tant qu'il n'est pas posé, sinon l'interaction. */
   const refreshGuidance = ({ force = false } = {}) => {
@@ -532,12 +552,18 @@ async function init() {
   window.addEventListener('hashchange', () => openSharedLink(savedTactics));
 
   // Mode diagnostic à la demande : ?diagnostics ou l'espace Plus d'outils, sans rechargement.
-  let diagnostics = isDiagnosticsRequested()
-    ? new DiagnosticsPanel({ element: document.getElementById('diagnostics'), renderer, getXrState: () => describeXrState(arState) })
+  const getXrCapabilities = () => {
+    xrOptions?.sync();
+    return xrExtensionMonitor.summary(arState.placement);
+  };
+  let diagnostics = isDiagnosticsRequested() || xrOptions
+    ? new DiagnosticsPanel({ element: document.getElementById('diagnostics'), renderer, getXrState: () => describeXrState(arState), getXrCapabilities })
     : null;
 
   renderer.onDeviceLost = (info) => {
     console.error('Périphérique WebGPU perdu :', info);
+    xrExtensionMonitor.stop();
+    void arState.endSession?.();
     showStartupError(new Error('le processeur graphique a été réinitialisé ; rechargez la page.'));
   };
 
@@ -546,6 +572,7 @@ async function init() {
   // instanciés (après tout ce qui déplace les joueurs), puis comptage des images.
   const tasks = [
     { update: (time, frame) => arState.tacticalInput?.update(frame) },
+    xrExtensionMonitor,
     sequencePlayer,
     tacticalView,
     zoneLayer,
@@ -565,7 +592,7 @@ async function init() {
   diagnosticsToggle.addEventListener('click', () => {
     const element = document.getElementById('diagnostics');
     if (!diagnostics) {
-      diagnostics = new DiagnosticsPanel({ element, renderer, getXrState: () => describeXrState(arState) });
+      diagnostics = new DiagnosticsPanel({ element, renderer, getXrState: () => describeXrState(arState), getXrCapabilities });
       tasks.push(diagnostics);
     } else {
       element.hidden = !element.hidden;
@@ -594,6 +621,7 @@ async function init() {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
     sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer,
     pointOfView, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, playerAnimation,
+    xrExtensionMonitor, xrOptions,
     get diagnostics() { return diagnostics; },
   };
 }
@@ -679,6 +707,7 @@ function closeOnboarding(onboarding) {
 function guidanceFor(arState, interaction) {
   const { placement } = arState;
   if (placement && !placement.pitchReady) {
+    if (placement.markerMode) return 'Montrez le repère imprimé, posé à plat. Le terrain apparaît quand sa pose est suivie.';
     return PLACEMENT_HINTS[placement.state] ?? AR_HINT;
   }
   return describeGuidance(
@@ -701,7 +730,8 @@ function describeXrState(arState) {
     return document.body.dataset.xr === 'active' ? 'session active' : 'aucune session';
   }
   const label = PLACEMENT_LABELS[placement.state] ?? 'démarrage';
-  return `session active, ${label}${placement.anchored ? ', ancré' : ''}`;
+  const source = { 'plane-detection': ', plan détecté', 'marker-tracking': ', repère suivi' }[placement.source] ?? '';
+  return `session active, ${label}${source}${placement.anchored ? ', ancré' : ''}`;
 }
 
 /**
@@ -735,9 +765,10 @@ function showFlagHelp(text) {
  * @date 2026-11-09
  * @role Orchestration — branchement de la session AR sur la scène et l'interface
  */
-function setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation }) {
+function setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation, xrExtensionMonitor, xrOptions }) {
   const overlay = document.getElementById('overlay');
   const enterButton = document.getElementById('enter-ar');
+  const standardButton = document.getElementById('enter-ar-standard');
   const exitButton = document.getElementById('exit-ar');
   const moveButton = document.getElementById('move-pitch');
   const rotateButtons = [document.getElementById('rotate-pitch-left'), document.getElementById('rotate-pitch-right')];
@@ -746,6 +777,8 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   const message = document.getElementById('ar-message');
 
   const arSession = new ArSession({ renderer: sceneContext.renderer, overlayRoot: overlay });
+  arState.endSession = () => arSession.end();
+  let experimentalAttempt = false;
 
   // Toucher sur l'écran pendant la session : WebXR le signale par l'événement select. Tant que le
   // terrain n'est pas posé, il sert à le poser ; ensuite, à l'interaction tactique (sprint 5).
@@ -770,6 +803,7 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
     }
     const route = routeXrSelect(arState.placement);
     if (route === SELECT_ROUTES.PLACEMENT) {
+      if (event.inputSource?.hand && !arState.tacticalInput?.hasTrackedHand(event)) return;
       arState.placement.requestPlacement();
     } else if (route === SELECT_ROUTES.TACTICS) {
       arState.tacticalInput?.handleSelect(event);
@@ -777,12 +811,16 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   };
 
   // Observateurs : la scène et l'interface suivent le cycle de vie de la session.
-  arSession.on('sessionstart', ({ session, referenceSpace }) => {
+  arSession.on('sessionstart', (details) => {
+    const { session, referenceSpace } = details;
+    xrExtensionMonitor.start(details);
     arView.enter();
     onboarding?.close();
     navigation.close();
     workspaces.setUnavailable(['formations', 'tactics', 'animation']);
-    const placement = new SurfacePlacement({ session, referenceSpace, view: arView });
+    const placement = new SurfacePlacement({ session, referenceSpace, view: arView,
+      getPlane: () => xrOptions?.plane ?? null,
+      readMarker: xrOptions ? (frame) => xrExtensionMonitor.readMarker(frame) : null });
     placement.on('statechange', ({ state }) => {
       document.body.dataset.placement = state;
       moveButton.hidden = state !== 'placed';
@@ -798,6 +836,7 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
       }
     });
     arState.placement = placement;
+    xrOptions?.setSession(true);
     arState.tacticalInput = new XrTacticalInput({ session, referenceSpace, interaction, raycaster });
     interaction.setEnabled(false);
     placement.start();
@@ -815,6 +854,8 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   // Fin de session, par « Quitter l'AR » ou par le système (bouton retour du téléphone) : la
   // saisie AR se tait et lâche la session ; la tactique, elle, est gardée pour la vue 3D.
   arSession.on('sessionend', ({ session }) => {
+    xrExtensionMonitor.stop();
+    xrOptions?.setSession(false);
     session?.removeEventListener('select', onSelect);
     for (const [type, listener] of Object.entries(pointerEvents)) window.removeEventListener(type, listener, true);
     rotateButtons.forEach((button) => { button.hidden = true; });
@@ -838,9 +879,16 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
   });
 
   arSession.on('sessionerror', ({ reason, error }) => {
+    xrExtensionMonitor.stop();
+    xrOptions?.setSession(false);
     console.warn(`Entrée en AR impossible (${reason}) :`, error);
     if (reason === AR_ERROR_REASONS.WEBGPU_BINDING) {
       showFlagHelp(AR_ERROR_MESSAGES[reason]);
+    } else if (experimentalAttempt) {
+      const kind = /^(NotAllowed|NotSupported|Security|Abort|InvalidState|Operation|Type)Error$/.test(error?.name) ? ` (${error.name})` : '';
+      message.textContent = `Session expérimentale interrompue${kind}. ${AR_ERROR_MESSAGES[reason]} Vous pouvez réessayer en AR standard.`;
+      message.hidden = false;
+      standardButton.hidden = false;
     } else {
       message.textContent = AR_ERROR_MESSAGES[reason];
       message.hidden = false;
@@ -858,11 +906,23 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
     }
   });
 
-  enterButton.addEventListener('click', () => {
+  const startSession = (standard = false) => {
+    if (!standard && xrOptions && !xrOptions.ready) {
+      message.textContent = 'Le repère n’est pas prêt. Vérifiez son chargement dans les diagnostics ou continuez en AR standard.';
+      message.hidden = false;
+      standardButton.hidden = false;
+      return;
+    }
+    const selection = standard ? null : xrOptions?.request();
+    experimentalAttempt = Boolean(selection?.features.length || selection?.marker);
     enterButton.disabled = true;
+    standardButton.hidden = true;
     message.hidden = true;
-    arSession.start();
-  });
+    xrOptions?.setBusy(true);
+    void arSession.start(selection);
+  };
+  enterButton.addEventListener('click', () => startSession());
+  standardButton.addEventListener('click', () => startSession(true));
   exitButton.addEventListener('click', () => arSession.end());
   moveButton.addEventListener('click', () => arState.placement?.startOver());
 
@@ -889,10 +949,10 @@ function setUpArSession(sceneContext, arView, arState, { interaction, raycaster,
  * @date 2026-11-05
  * @role Session WebXR — détection de la prise en charge au démarrage
  */
-async function detectAugmentedReality(emulated) {
+async function detectAugmentedReality(emulated, arSession) {
   const statusElement = document.getElementById('xr-status');
   showXrStatus(statusElement, 'checking');
-  const supported = await isImmersiveArSupported();
+  const supported = window.isSecureContext && await arSession.isSupported();
   if (!supported) {
     showXrStatus(statusElement, 'unsupported');
   } else if (!hasWebGpuXrBinding()) {
@@ -982,10 +1042,10 @@ async function start() {
   }
   const {
     sceneContext, arView, arState, board, animator, history, interaction, tacticalView, hint, raycaster, refreshGuidance,
-    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView, playerAnimation,
+    sequence, sequencePlayer, teamMeshes, onboarding, workspaces, navigation, autosave, offsideLayer, markingLayer, sharedLink, pitchZones, zoneLayer, presentation, renderSuspension, pointOfView, playerAnimation, xrExtensionMonitor, xrOptions,
   } = context;
   emulator?.setRenderer(sceneContext.renderer);
-  const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation });
+  const arSession = setUpArSession(sceneContext, arView, arState, { interaction, raycaster, hint, refreshGuidance, onboarding, workspaces, navigation, xrExtensionMonitor, xrOptions });
   exposeForDebugging({
     ...sceneContext,
     arView,
@@ -1011,6 +1071,7 @@ async function start() {
     renderSuspension,
     playerAnimation,
     pointOfView,
+    xrExtensionMonitor,
     xrDevice: emulator?.xrDevice ?? null,
     get placement() {
       return arState.placement;
@@ -1019,7 +1080,7 @@ async function start() {
       return arState.tacticalInput;
     },
   });
-  await detectAugmentedReality(Boolean(emulator));
+  await detectAugmentedReality(Boolean(emulator), arSession);
 }
 
 start();

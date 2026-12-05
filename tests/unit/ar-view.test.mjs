@@ -198,3 +198,21 @@ test('rotation du terrain posé : ajoutée à la pose et à l\'ancre, sans dépl
   arView.exit();
   assert.equal(pitchGroup.quaternion.w, 1);
 });
+
+test('un repère réacquis réaffiche le terrain et garde la rotation ajoutée', () => {
+  const { arView, pitchGroup } = createScene();
+  const userYaw = Math.PI / 12;
+  const markerYaw = Math.PI / 6;
+  arView.enter();
+  arView.placeAt({ position: { x: 0, y: 0.75, z: -1 }, rotationY: 0 });
+  assert.equal(arView.rotateBy(userYaw), true);
+  arView.liftPitch();
+  assert.equal(pitchGroup.visible, false);
+  const position = { x: 0.2, y: 0.76, z: -0.9 };
+  arView.followMarker({ position, rotationY: markerYaw });
+  assert.equal(pitchGroup.visible, true);
+  assert.equal(arView.needsPlacement, false);
+  assert.deepEqual(pitchGroup.position.toArray(), [position.x, position.y, position.z]);
+  const rotation = new THREE.Euler().setFromQuaternion(pitchGroup.quaternion, 'YXZ');
+  assert.ok(Math.abs(rotation.y - (markerYaw + userYaw)) < 1e-9);
+});

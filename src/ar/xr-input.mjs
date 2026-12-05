@@ -4,8 +4,10 @@
  * Un toucher sur l'écran du téléphone produit l'événement select de la session. Son XRFrame
  * (event.frame), valable pendant l'événement, donne la pose du rayon de la source d'entrée :
  * frame.getPose(event.inputSource.targetRaySpace, espace local-floor). Sur un téléphone (mode
- * « screen »), ce rayon part de la caméra et passe par le point touché ; avec une manette
- * (« tracked-pointer »), il part de la manette. Le même code sert aux deux.
+ * « screen »), ce rayon part de la caméra et passe par le point touché. Une manette ou une
+ * main suivie utilise le rayon fourni par le navigateur. Le navigateur émet `select` quand
+ * il reconnaît l'action primaire, qui peut être un pincement. Les poses articulaires valident
+ * le suivi, sans déclencher une seconde action.
  *
  * Pose du terrain et interaction tactique sont séparées : routeXrSelect envoie un toucher à la
  * pose du terrain tant qu'il n'est pas posé, puis à l'interaction tactique. Un même toucher ne fait
@@ -38,6 +40,56 @@ export function routeXrSelect(placement) {
     return SELECT_ROUTES.IGNORED;
   }
   return placement.pitchReady ? SELECT_ROUTES.TACTICS : SELECT_ROUTES.PLACEMENT;
+}
+
+/**
+ * Vérifie le suivi d'une main pendant l'image XR active, par sa pose articulaire.
+ * @param {XRFrame} frame
+ * @param {XRInputSource} source
+ * @param {XRReferenceSpace} referenceSpace
+ * @returns {boolean}
+ * @responsable Bilel Khlif, avec assistance de Codex
+ * @date 2026-12-05
+ * @role Saisie en AR — validation d'une main suivie
+ */
+export function hasTrackedHandPose(frame, source, referenceSpace) {
+  try {
+    const joint = source?.hand?.get?.('index-finger-tip');
+    if (!joint || !referenceSpace || typeof frame?.getJointPose !== 'function') return false;
+    const pose = frame.getJointPose(joint, referenceSpace);
+    const position = pose?.transform?.position;
+    return Boolean(position && !pose.emulatedPosition && Number.isFinite(position.x)
+      && Number.isFinite(position.y) && Number.isFinite(position.z));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Lit le rayon natif valide. Pour une main, le rayon et le suivi articulaire doivent coexister.
+ * @param {XRFrame} frame
+ * @param {XRInputSource} source
+ * @param {XRReferenceSpace} referenceSpace
+ * @returns {XRRigidTransform|null}
+ * @responsable Bilel Khlif, avec assistance de Codex
+ * @date 2026-12-05
+ * @role Saisie en AR — lecture sûre du rayon d'entrée
+ */
+function readTargetTransform(frame, source, referenceSpace) {
+  try {
+    if (!source?.targetRaySpace) return null;
+    const hand = source.hand;
+    if (hand && !hasTrackedHandPose(frame, source, referenceSpace)) return null;
+    const pose = frame.getPose(source.targetRaySpace, referenceSpace);
+    if (!pose || (hand && pose.emulatedPosition)) return null;
+    const { position, orientation } = pose.transform;
+    if (!Number.isFinite(position.x) || !Number.isFinite(position.y) || !Number.isFinite(position.z)
+      || !Number.isFinite(orientation.x) || !Number.isFinite(orientation.y)
+      || !Number.isFinite(orientation.z) || !Number.isFinite(orientation.w)) return null;
+    return pose.transform;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -82,7 +134,19 @@ export class XrTacticalInput {
   }
 
   /**
-   * Traite un toucher (événement select) : rayon de sa source d'entrée, puis interaction tactique.
+   * Vérifie une source manuelle pour la pose du terrain par sélection native.
+   * @param {XRInputSourceEvent} event
+   * @returns {boolean}
+   * @responsable Bilel Khlif, avec assistance de Codex
+   * @date 2026-12-05
+   * @role Saisie en AR — filtre de la sélection manuelle pour le placement
+   */
+  hasTrackedHand(event) {
+    return this.active && hasTrackedHandPose(event?.frame, event?.inputSource, this.#referenceSpace);
+  }
+
+  /**
+   * Transmet une action primaire `select` et son rayon à l'interaction tactique.
    * @param {XRInputSourceEvent} event
    * @returns {boolean} vrai si le rayon a été transmis
    * @responsable Bilel Khlif
@@ -90,15 +154,15 @@ export class XrTacticalInput {
    * @role Saisie en AR — rayon de la source d'entrée (targetRaySpace)
    */
   handleSelect(event) {
-    if (!this.active || !event?.frame || !event.inputSource) {
+    if (!this.active || !event?.frame || !event.inputSource || (event.type && event.type !== 'select')) {
       return false;
     }
-    const pose = event.frame.getPose(event.inputSource.targetRaySpace, this.#referenceSpace);
-    if (!pose) {
-      return false; // suivi perdu à cet instant : le toucher ne vise rien
+    const transform = readTargetTransform(event.frame, event.inputSource, this.#referenceSpace);
+    if (!transform) {
+      return false;
     }
     this.#lastSource = event.inputSource;
-    setRayFromXrPose(this.#raycaster, pose.transform);
+    setRayFromXrPose(this.#raycaster, transform);
     this.#interaction.handleTap(this.#raycaster);
     return true;
   }
@@ -128,9 +192,9 @@ export class XrTacticalInput {
         guide = source;
       }
     }
-    const pose = guide ? frame.getPose(guide.targetRaySpace, this.#referenceSpace) : null;
-    if (pose) {
-      setRayFromXrPose(this.#raycaster, pose.transform);
+    const transform = readTargetTransform(frame, guide, this.#referenceSpace);
+    if (transform) {
+      setRayFromXrPose(this.#raycaster, transform);
       this.#interaction.hover(this.#raycaster);
     } else {
       this.#interaction.hover(null);

@@ -664,3 +664,22 @@ consignées avec l’analyse. [Moments, preuves et limites](docs/visualiseur/vis
 | Interface verre et démonstrations réelles (25 novembre) | voir `docs/dossier-evaluation.md` | Consignes et interdits fixés ; fusion conditionnée aux vérifications |
 
 **État de validation matérielle au 17 novembre 2026 :** rendu 3D WebGPU vérifié sur le PC ASUS TUF A15 ; parcours AR WebGPU vérifié en émulation, interaction tactique du sprint 5 et séquence animée du sprint 6 comprises ; AR rendue en WebGPU vérifiée sur un téléphone, le TECNO POVA 6 Pro 5G (essai physique réussi) ; AR sur Galaxy S10e vérifiée uniquement dans le mode de test WebGL. Aucune validation physique des sprints 4, 5 et 6 n’est consignée à cette date : la stabilité d'une minute, les 9 essais sur 10 et les 30 images par seconde restent à mesurer sur téléphone (`docs/validation/recette.md`). Les résultats automatisés ci-dessus proviennent du journal de développement.
+
+
+**Extension WebXR expérimentale — 4 décembre 2026 (branche `feature/webxr-spatial-capabilities`).** À la demande de Bilel Khlif de réaliser une partie des travaux prévus pour Codex, l'assistant ChatGPT (OpenAI) a produit les modifications de `src/ar/xr-extensions.mjs`, `src/ar/xr-session.mjs`, `src/main.mjs`, `src/ui/diagnostics.mjs`, `index.html`, les tests simulés et la documentation de validation. Les exigences et priorités ont été transmises par Bilel Khlif. Les vérifications automatisées sont à rapporter d'après la CI réelle ; **aucune validation native des extensions ni relecture humaine finale n'est revendiquée ici**. Cette modification ne change ni les déclarations des coauteurs ni leur statut de confirmation.
+
+**Poursuite par Codex, 5 décembre 2026.** Sur demande de Bilel Khlif, Codex a audité les
+descripteurs et le cycle de vie, puis ajouté le choix indépendant des options dans
+`src/ui/xr-options.mjs`, la pose sur un plan observé dans `src/ar/detected-plane.mjs` et le suivi
+du repère dans `src/ar/xr-image-tracking.mjs`. La planche de 15 cm et son bitmap dans `assets/xr/`
+sont originaux et reproductibles avec `tools/generate-xr-marker.py`. Le rendu Three.js reste WebGPU.
+Les contrôles incluent les estimations de lumière, la mesure CPU et le rayon d'une main suivie.
+L'équipe garde le cadrage et les exigences. Le dossier distingue les tests sur PC, les entrées
+simulées et la réception sur téléphone. [Audit et limites](docs/validation/webxr-extensions.md)
+
+**Reprise par Claude Code, 5 décembre 2026.** Codex ayant été interrompu avant la fin de ses tests,
+Claude Code (Anthropic), à la demande de Bilel Khlif, a repris son travail sans le réécrire : relance
+isolée des suites, correction du quaternion incomplet du montage de test du repère (refusé par IWER),
+régénération du manifeste `vendor/three-r187-webgpu/build-info.json` (modules inchangés), contrôle de la
+reprise après une vraie perte du processus GPU, en-têtes de `tools/generate-xr-marker.py` et niveaux de
+preuve de la documentation. Aucune validation sur téléphone n'est revendiquée.

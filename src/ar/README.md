@@ -23,3 +23,8 @@ Session `immersive-ar`, pose du terrain sur une surface réelle, saisie en AR, t
 **Tests.** unitaires `tests/unit/xr-session.test.mjs`, `ar-surface`, `ar-placement`, `ar-view`, `ar-size`, `ar-gestures`, `xr-input` ; AR émulée de bout en bout dans `tests/run-tests.mjs` et `tests/ar-placement-tests.mjs`.
 
 Vue d'ensemble : [guide du code](../../docs/guide-du-code.md) et [architecture](../../docs/architecture.md). Auteurs et assistance : en-têtes `@responsable` de chaque fonction et [ATTRIBUTION.md](../../ATTRIBUTION.md).
+
+**Extensions facultatives.** `?xr-advanced` ouvre les diagnostics pour choisir les fonctions à
+demander. Pour la pose, Hit Test reste le choix initial. Les plans horizontaux détectés et le repère
+imprimé deviennent sélectionnables selon les capacités observées. [Recette native et limites](../../docs/validation/webxr-extensions.md)
+· [Négociation](xr-extensions.mjs) · [Validation d'un plan](detected-plane.mjs) · [Repère](xr-image-tracking.mjs)

@@ -162,6 +162,7 @@ test('sans le mode immersive-ar, l\'entrée en AR signale « unsupported » sans
   const arSession = createArSession({ renderer: createFakeRenderer(), xr });
   const events = recordEvents(arSession);
 
+  assert.equal(await arSession.isSupported(), false);
   assert.equal(await arSession.start(), null);
   assert.equal(events[0].detail.reason, AR_ERROR_REASONS.UNSUPPORTED);
   assert.equal(xr.requests.length, 0);

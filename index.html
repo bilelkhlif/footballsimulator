@@ -260,10 +260,31 @@
         <div><dt>Triangles</dt><dd data-field="triangles">–</dd></div>
         <div><dt>Mémoire GPU</dt><dd data-field="memory">–</dd></div>
       </dl>
+      <!-- @responsable Bilel Khlif | @date 2026-12-05 | @role Extensions — préférences WebXR facultatives -->
+      <details class="xr-diagnostics">
+        <summary>Capacités WebXR</summary>
+        <div id="xr-advanced-controls" hidden>
+          <fieldset>
+            <legend>Options pour la prochaine session</legend>
+            <label><input type="checkbox" data-xr-feature="plane-detection"> Plans horizontaux</label>
+            <label><input type="checkbox" data-xr-feature="light-estimation"> Éclairage ambiant</label>
+            <label><input type="checkbox" id="xr-marker-option"> Repère imprimé</label>
+            <label><input type="checkbox" data-xr-feature="mesh-detection"> Maillages détectés</label>
+            <label><input type="checkbox" data-xr-feature="depth-sensing"> Profondeur CPU</label>
+            <label><input type="checkbox" data-xr-feature="hand-tracking"> Mains suivies</label>
+          </fieldset>
+          <a href="assets/xr/football-marker-print.svg" target="_blank" rel="noopener">Imprimer le repère à 100 %</a>
+          <span id="xr-marker-status" role="status"></span>
+          <label id="xr-placement-control" hidden>Source de pose
+            <select id="xr-placement-source"></select>
+          </label>
+        </div>
+        <p data-field="xr-capabilities">–</p>
+      </details>
     </aside>
     <p id="sequence-note" class="sequence-note" role="status" aria-live="polite" hidden><strong data-caption-step></strong><span data-caption-text></span></p>
     <button id="presentation-exit" class="presentation-exit chip-button ui-surface" type="button" aria-keyshortcuts="Escape" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg><span>Quitter la présentation</span></button>
-    <div class="global-notices"><p id="ar-message" class="notice" role="alert" hidden></p><p id="update-notice" class="notice notice--info" role="status" hidden>Nouvelle version installée.<button id="reload-app" class="button button--small" type="button">Recharger</button></p></div>
+    <div class="global-notices"><p id="ar-message" class="notice" role="alert" hidden></p><button id="enter-ar-standard" class="button button--secondary" type="button" hidden>Réessayer en AR standard</button><p id="update-notice" class="notice notice--info" role="status" hidden>Nouvelle version installée.<button id="reload-app" class="button button--small" type="button">Recharger</button></p></div>
 
     <footer class="bottombar">
       <div class="pitch-meta"><button id="active-tool" class="active-tool ui-surface" type="button" data-workspace="tactics" aria-label="Ouvrir les outils tactiques"><svg class="icon" aria-hidden="true"><use href="#i-move"/></svg><span data-mode-summary>Déplacer</span></button><span class="selection-meta" data-selection-summary>Aucune sélection</span></div>
